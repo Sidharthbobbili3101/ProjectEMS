@@ -1,0 +1,606 @@
+package com.example.main.serviceImplementation;
+
+import java.time.Duration;
+import java.time.LocalDate;
+import java.time.LocalDateTime;
+import java.time.LocalTime;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.Optional;
+import java.util.Set;
+import java.util.stream.Collectors;
+
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
+import org.springframework.stereotype.Service;
+
+import com.example.main.dto.AttendanceDTO;
+import com.example.main.entity.Attendance;
+import com.example.main.entity.AttendedSession;
+import com.example.main.entity.Course;
+import com.example.main.entity.Employee;
+import com.example.main.entity.Sessions;
+import com.example.main.entity.SubCourse;
+import com.example.main.entity.Task;
+import com.example.main.entity.Team;
+import com.example.main.repository.AttendanceRepository;
+import com.example.main.repository.AttendedSessionRepository;
+import com.example.main.repository.CourseRepository;
+import com.example.main.repository.EmployeeRepository;
+import com.example.main.repository.SessionRepository;
+import com.example.main.repository.SubCourseRepository;
+import com.example.main.repository.TaskRepository;
+import com.example.main.repository.TeamRepository;
+import com.example.main.service.EmployeeService;
+
+
+@Service
+public class EmployeeImpl implements EmployeeService {
+
+	@Autowired
+	private EmployeeRepository employeeRepository;
+
+	private BCryptPasswordEncoder passwordEncoder = new BCryptPasswordEncoder(12);
+
+	@Autowired
+	private CourseRepository courseRepository;
+
+	@Autowired
+	private TeamRepository teamRepository;
+
+	@Autowired
+	private TaskRepository taskRepository;
+
+	@Autowired
+	private SubCourseRepository subCourseRepository;
+
+	@Autowired
+	private SessionRepository sessionRepository;
+
+	@Autowired
+	private AttendanceRepository attendanceRepository;
+
+
+	@Autowired
+	private AttendedSessionRepository attendedSessionRepository;
+
+//	private final java.nio.file.Path tempLocation = Paths.get("E:\\LMS_Backup_Folder\\TaskFiles");
+//	private final Path finalLocation = Paths.get("E:\\LMS_Backup_Folder\\TaskFiles");
+
+	@Override
+	public Employee getEmployeeDetails(String employeeId) throws Exception {
+
+		Employee employee = employeeRepository.findById(employeeId)
+				.orElseThrow(() -> new Exception(" This Employee ID " + employeeId + " not found"));
+		return employee;
+	}
+
+	@Override
+	public Employee updateEmployeeDetails(String employeeId, Employee employee) throws Exception {
+
+		Employee existingEmployee = employeeRepository.findById(employeeId)
+				.orElseThrow(() -> new Exception("Employee ID " + employeeId + " not found"));
+
+		existingEmployee.setFirstName(employee.getFirstName());
+		existingEmployee.setLastName(employee.getLastName());
+		existingEmployee.setAddress(employee.getAddress());
+		existingEmployee.setEmployeeEmail(employee.getEmployeeEmail());
+		existingEmployee.setPhoneNumber(employee.getPhoneNumber());
+		return employeeRepository.save(existingEmployee);
+	}
+
+	@Override
+	public Employee resetPassword(String employeeId, String currentPassword, String newPassword) throws Exception {
+		// Retrieve the employee based on employeeId
+		Employee employee = employeeRepository.findById(employeeId)
+				.orElseThrow(() -> new Exception("Employee Id not found"));
+
+		// Check if the provided current password matches the stored encoded password
+		if (passwordEncoder.matches(currentPassword, employee.getEmployeePassword())) {
+			// If the password matches, encode the new password and save it
+			employee.setEmployeePassword(passwordEncoder.encode(newPassword));
+			employeeRepository.save(employee);
+			return employee;
+		} else {
+			// If the current password does not match, throw an exception
+			throw new Exception("Current password is incorrect");
+		}
+	}
+
+	@Override
+	public Set<Course> getCoursesByEmployeeId(String employeeId) throws Exception {
+		Employee employee = employeeRepository.findById(employeeId)
+				.orElseThrow(() -> new Exception("Employee ID not found"));
+		return employee.getTeam().getCourse();
+	}
+
+	@Override
+	public Course getCourseByCourseName(String courseName) {
+		return courseRepository.findById(courseName).orElse(null);
+	}
+
+	@Override
+	public List<Task> assignTasksToTeam(List<Task> tasks, String teamName) {
+
+		Team team = teamRepository.findById(teamName)
+				.orElseThrow(() -> new RuntimeException("Team not found with name: " + teamName));
+		tasks.forEach(task -> task.setTeam(team));
+		return taskRepository.saveAll(tasks);
+	}
+
+	@Override
+	public List<Task> getTasksByEmployeeId(String employeeId) throws Exception {
+		Employee employee = employeeRepository.findById(employeeId)
+				.orElseThrow(() -> new Exception("Employee not found...!!!"));
+		Team team = teamRepository.findById(employee.getTeam().getTeamName())
+				.orElseThrow(() -> new Exception("No Team found...!!!"));
+		return team.getTask();
+	}
+
+//	@Override
+//	public Course updateCourseProgress(String courseName, int progress) {
+//
+//		Course course = courseRepository.findById(courseName)
+//				.orElseThrow(() -> new RuntimeException("Course not found"));
+//
+//		int newProgress = Math.min(progress, 100);
+//		course.setProgress(newProgress);
+//
+//		if (newProgress == 100) {
+//
+//			List<Course> allCourses = courseRepository.findAll();
+//			for (int i = 0; i < allCourses.size(); i++) {
+//				if (allCourses.get(i).getCourseName().equals(courseName) && i < allCourses.size() - 1) {
+//					Course nextCourse = allCourses.get(i + 1);
+//					nextCourse.setProgress(Math.min(nextCourse.getProgress() + 20, 100));
+//					courseRepository.save(nextCourse);
+//					break;
+//				}
+//			}
+//
+//		}
+//		return courseRepository.save(course);
+//
+//	}
+
+	@Override
+	public String getMeetingLinkByTeamName(String teamName) throws Exception {
+
+		Team team = teamRepository.findById(teamName).orElseThrow(() -> new Exception("Team Name not found"));
+		if (team != null) {
+			return team.getMeetingLink();
+		}
+		return null;
+	}
+
+	@Override
+	public SubCourse getSubCourseBySubName(String subCourseName) {
+		return subCourseRepository.findById(subCourseName).orElse(null);
+	}
+
+//	@Override
+//	public void markSessionAsAttended(int classId) {
+//		Sessions session = sessionRepository.findById(classId)
+//				.orElseThrow(() -> new RuntimeException("Session not found"));
+//		session.setClassStatus("Session attended");
+//		sessionRepository.save(session);
+//
+//	}
+
+	@Override
+	public Team getTeamByEmployeeIdd(String employeeId) throws Exception {
+
+		Employee employee = employeeRepository.findById(employeeId)
+				.orElseThrow(() -> new Exception("Employee not found"));
+		return employee.getTeam();
+	}
+
+	@Override
+	public Sessions createSession(Sessions session) {
+		// Assign session to all employees in the team
+		Team team = session.getTeam();
+		if (team != null && team.getEmployee() != null) {
+			session = sessionRepository.save(session);
+			for (Employee employee : team.getEmployee()) {
+				employee.getSessions().add(session);
+				employeeRepository.save(employee);
+			}
+
+		}
+		return sessionRepository.save(session);
+	}
+
+	@Override
+	public long countSessions() {
+		return sessionRepository.count();
+	}
+
+	@Override
+	public List<Sessions> getAllSessions() {
+		return sessionRepository.findAll();
+	}
+
+	@Override
+	public Employee findById(String employeeId) {
+		return employeeRepository.findById(employeeId).orElse(null);
+	}
+
+	@Override
+	public Sessions updateSession(int id, Sessions updatedSession) {
+		return sessionRepository.findById(id).map(existingSession -> {
+			existingSession.setClassDuration(updatedSession.getClassDuration());
+			existingSession.setClassDate(updatedSession.getClassDate());
+//			existingSession.setClassStatus(updatedSession.getClassStatus());
+			existingSession.setStartTime(updatedSession.getStartTime());
+			existingSession.setEndTime(updatedSession.getEndTime());
+//			existingSession.setSessionNumber(updatedSession.getSessionNumber());
+//			existingSession.setMeetingLink(updatedSession.getMeetingLink());
+
+			// Update SubCourse if present
+			if (updatedSession.getSubCourse() != null) {
+				existingSession.setSubCourse(
+						subCourseRepository.findById(updatedSession.getSubCourse().getSubCourseName()).orElse(null));
+			}
+
+			// Update Team if present
+			if (updatedSession.getTeam() != null) {
+				existingSession.setTeam(teamRepository.findById(updatedSession.getTeam().getTeamName()).orElse(null));
+			}
+
+			return sessionRepository.save(existingSession);
+		}).orElse(null);
+	}
+
+	@Override
+	public List<Task> getTotalTask() {
+
+		List<Task> list = taskRepository.findAll();
+
+		return list;
+	}
+
+	public Map<String, Long> getTaskStatusCountByEmployeeId(String employeeId) {
+		Map<String, Long> taskStatusCount = new HashMap<>();
+		Employee employee = employeeRepository.findByEmployeeId(employeeId);
+
+		if (employee != null && employee.getTeam() != null) {
+			String teamName = employee.getTeam().getTeamName();
+
+			List<Task> allTasks = taskRepository.findByTeam_TeamName(teamName);
+			long completedTasks = allTasks.stream().filter(task -> "completed".equalsIgnoreCase(task.getStatus()))
+					.count();
+			long incompleteTasks = allTasks.stream().filter(task -> !"completed".equalsIgnoreCase(task.getStatus()))
+					.count();
+
+			taskStatusCount.put("completed", completedTasks);
+			taskStatusCount.put("incomplete", incompleteTasks);
+		}
+
+		return taskStatusCount;
+	}
+
+//	public double calculateCompletionPercentage(SubCourse subCourse) {
+//		int totalSessions = sessionRepository.countBySubCourse(subCourse);
+//		int completedSessions = sessionRepository.countCompletedBySubCourse(subCourse);
+//
+//		if (totalSessions == 0) {
+//			return 0;
+//		}
+//
+//		return (double) completedSessions / totalSessions * 100;
+//	}
+
+//	@Override
+//	public Attendance saveAttendance(Attendance attendance) {
+//		attendance.setCheckIn(LocalTime.now());
+//		attendance.setCheckOut(LocalTime.now().plusHours(8));
+//		return attendanceRepository.save(attendance);
+//	}
+
+	public List<AttendanceDTO> getAttendancesByEmployee(String employeeId) {
+		List<Attendance> attendances = attendanceRepository.findByEmployee_EmployeeId(employeeId);
+		return attendances.stream().map(attendance -> {
+			AttendanceDTO dto = new AttendanceDTO();
+			dto.setId(attendance.getId());
+			dto.setEmployeeId(attendance.getEmployee().getEmployeeId());
+			dto.setDate(attendance.getDate());
+			dto.setCheckIn(attendance.getCheckIn());
+			dto.setCheckOut(attendance.getCheckOut());
+			return dto;
+		}).collect(Collectors.toList());
+	}
+
+	@Override
+	public Optional<Attendance> getAttendancesById(Long id) {
+		Optional<Attendance> id2 = attendanceRepository.findById(id);
+		return id2;
+
+	}
+
+//	@Override
+//	public List<Sessions> getSessionsByTeamName(String teamName) {
+//		Team team = teamRepository.findById(teamName)
+//				.orElseThrow(() -> new RuntimeException("Team not found: " + teamName));
+//
+//		return sessionRepository.findByTeam(team); // You may need to implement this method in your repository.
+//	}
+
+	@Override
+	public List<Sessions> getSessionsByTeamName(String teamName) {
+		// Fetch the team by teamName
+		Team team = teamRepository.findById(teamName)
+				.orElseThrow(() -> new RuntimeException("Team not found: " + teamName));
+
+		List<Sessions> sessions = sessionRepository.findByTeam(team);
+		LocalDateTime now = LocalDateTime.now();
+
+		for (Sessions session : sessions) {
+			LocalDateTime sessionStart = LocalDateTime.of(session.getClassDate(), session.getStartTime());
+			LocalDateTime sessionEnd = LocalDateTime.of(session.getClassDate(), session.getEndTime());
+
+			session.setActive(now.isAfter(sessionStart) && now.isBefore(sessionEnd));
+		}
+
+		return sessions;
+	}
+
+	private void calculateWorkingHours(Attendance attendance) {
+		if (attendance.getCheckIn() != null && attendance.getCheckOut() != null) {
+			Duration duration = Duration.between(attendance.getCheckIn(), attendance.getCheckOut());
+			attendance.setWorkingHours(duration.toHours());
+		} else {
+			attendance.setWorkingHours(0L);
+		}
+	}
+
+	@Override
+	public List<Attendance> getAttendanceByEmployeeId(String employeeId) {
+		return attendanceRepository.findByEmployee_EmployeeId(employeeId);
+
+	}
+
+	@Override
+	public Attendance saveAttendance(String employeeId) {
+		Employee employee = employeeRepository.findById(employeeId)
+				.orElseThrow(() -> new RuntimeException("Employee not found with id: " + employeeId));
+
+		Attendance attendance = new Attendance();
+		attendance.setEmployee(employee);
+		attendance.setDate(LocalDate.now());
+		attendance.setCheckIn(LocalTime.now());
+		attendance.setAttendanceStatus("Checked In");
+		attendance.setCheckStatus(true);
+
+		return attendanceRepository.save(attendance);
+	}
+
+	@Override
+	public void updateAttendanceStatus() {
+		List<Attendance> attendances = attendanceRepository.findAll();
+		LocalDate today = LocalDate.now();
+
+		for (Attendance attendance : attendances) {
+			if (attendance.getDate().equals(today) && attendance.getCheckOut() == null) {
+				attendance.setCheckOut(LocalTime.now());
+				calculateWorkingHours(attendance);
+
+				long duration = attendance.getWorkingHours();
+
+				if (duration >= 6) {
+					attendance.setAttendanceStatus("Present");
+				} else if (duration >= 4) {
+					attendance.setAttendanceStatus("Half Leave");
+				} else if (duration < 4) {
+					attendance.setAttendanceStatus("Leave");
+				}
+
+				attendanceRepository.save(attendance);
+			}
+		}
+	}
+
+	@Override
+	public Attendance getCheckStatus(String employeeId) throws Exception {
+		// Find the employee by their ID
+		Employee employee = employeeRepository.findById(employeeId)
+				.orElseThrow(() -> new Exception("Employee not found with id: " + employeeId));
+
+		// Fetch the latest checked-in attendance record by sorting check-in times in
+		// descending order
+		Optional<Attendance> latestAttendance = attendanceRepository
+				.findTopByEmployeeAndCheckStatusOrderByCheckInDesc(employee, true);
+
+		// Return the attendance record if found, or throw an exception
+		return latestAttendance
+				.orElseThrow(() -> new Exception("No check-in record found for employee with id: " + employeeId));
+	}
+
+	@Override
+	public Attendance updateCheckout(Long id, LocalTime checkOutTime) {
+		Attendance attendance = attendanceRepository.findById(id)
+				.orElseThrow(() -> new RuntimeException("Attendance not found with id: " + id));
+		attendance.setCheckStatus(false);
+		attendance.setCheckOut(checkOutTime);
+		calculateWorkingHours(attendance);
+
+		long duration = attendance.getWorkingHours();
+
+		if (duration >= 6) {
+			attendance.setAttendanceStatus("Present");
+		} else if (duration >= 4) {
+			attendance.setAttendanceStatus("Half Leave");
+		} else if (duration < 4) {
+			attendance.setAttendanceStatus("Leave");
+		}
+
+		return attendanceRepository.save(attendance);
+	}
+
+	@Override
+	public Task getTaskById(String taskId) {
+		return taskRepository.findById(taskId).orElseThrow(() -> new RuntimeException("Task not found"));
+	}
+
+	@Override
+	public List<Task> getTasksByTeamLead(String employeeId) {
+		Employee employee = employeeRepository.findById(employeeId)
+				.orElseThrow(() -> new RuntimeException("Employee not found"));
+
+		return taskRepository.findAllByTeam_Employee_EmployeeId(employeeId);
+	}
+
+	@Override
+	public List<Task> getAllTasks() {
+		return taskRepository.findAll();
+	}
+
+//	@Override
+//	public void uploadTaskFile(String taskId, MultipartFile file) {
+//		try {
+//			if (file.isEmpty()) {
+//				throw new RuntimeException("Failed to store empty file.");
+//			}
+//
+//			// Create the temporary directory if it doesn't exist
+//			if (!Files.exists(tempLocation)) {
+//				Files.createDirectories(tempLocation);
+//			}
+//
+//			// Store the file in the temporary directory
+//			Path tempFile = tempLocation.resolve(Paths.get(file.getOriginalFilename())).normalize().toAbsolutePath();
+//
+//			Files.copy(file.getInputStream(), tempFile);
+//
+//			// Create the final directory if it doesn't exist
+//			if (!Files.exists(finalLocation)) {
+//				Files.createDirectories(finalLocation);
+//			}
+//
+//			// Move the file to the final directory
+//			Path finalFile = finalLocation.resolve(Paths.get(file.getOriginalFilename())).normalize().toAbsolutePath();
+//
+//			Files.move(tempFile, finalFile);
+//
+//			// Update the task entity with the file name
+//			Task task = taskRepository.findById(taskId).orElseThrow(() -> new RuntimeException("Task not found"));
+//			task.setFileName(file.getOriginalFilename());
+//			taskRepository.save(task);
+//
+//		} catch (IOException e) {
+//			throw new RuntimeException("Failed to store file.", e);
+//		}
+//	}
+//
+//	@Override
+//	public Path getTaskFile(String taskId) {
+//		Optional<Task> optionalTask = taskRepository.findById(taskId);
+//		if (optionalTask.isPresent()) {
+//			Task task = optionalTask.get();
+//			Path filePath = this.finalLocation.resolve(task.getFileName()).normalize();
+//			if (Files.exists(filePath)) {
+//				return filePath;
+//			} else {
+//				throw new RuntimeException("File not found");
+//			}
+//		} else {
+//			throw new RuntimeException("Task not found");
+//		}
+//	}
+
+	@Override
+	public List<Task> getAllCompletedTasks() {
+		return taskRepository.findAllByStatus("Completed");
+	}
+
+	@Override
+	public Task updateTaskStatus(String taskId, String status) throws Exception {
+
+		Task task = taskRepository.findById(taskId).orElseThrow(() -> new Exception("Task Id not found..!!"));
+
+		if (status.equals("Completed") || status.equals("InComplete")) {
+			task.setStatus(status);
+			return taskRepository.save(task);
+		} else {
+			throw new Exception("Only Completed and InComplete allowded");
+		}
+	}
+
+	@Override
+	public void markSessionAsAttended(int sessionId, String employeeId) {
+		Employee employee = employeeRepository.findById(employeeId)
+				.orElseThrow(() -> new RuntimeException("Employee not found"));
+
+		Sessions session = sessionRepository.findById(sessionId)
+				.orElseThrow(() -> new RuntimeException("Session not found"));
+
+		AttendedSession attendedSession = attendedSessionRepository.findByEmployeeAndSession(employee, session)
+				.orElse(new AttendedSession());
+
+		attendedSession.setEmployee(employee);
+		attendedSession.setSession(session);
+		attendedSession.markAsAttended();
+
+		attendedSessionRepository.save(attendedSession);
+	}
+
+	@Override
+	public long getTotalSessions(String employeeId) {
+		return sessionRepository.countByTeam_Employee_EmployeeId(employeeId);
+	}
+
+	@Override
+	public long getAttendedSessions(String employeeId) {
+		return attendedSessionRepository.countByEmployeeEmployeeIdAndStatus(employeeId, "Attended");
+	}
+
+	@Override
+	public List<Task> getCompletedTasksByEmployeeId(String employeeId) {
+		return taskRepository.findByEmployeeIdAndStatus(employeeId, "Completed");
+	}
+
+	@Override
+	public long countCompletedTasksByEmployeeId(String employeeId) {
+		return taskRepository.countByEmployeeIdAndStatus(employeeId, "Completed");
+	}
+
+//	Progress bar
+	@Override
+	public double calculateAttendancePercentage(String employeeId) {
+		long totalSessions = getTotalSessions(employeeId);
+		long attendedSessions = getAttendedSessions(employeeId);
+		long completedTasks = getCompletedTasks(employeeId);
+
+		long totalCount = totalSessions + completedTasks;
+
+		if (totalCount == 0) {
+			return 0.0;
+		}
+
+		long attendedCount = attendedSessions + completedTasks; // Considering all tasks are marked as completed
+		return (attendedCount / (double) totalCount) * 100;
+	}
+
+	@Override
+	public long getCompletedTasks(String employeeId) {
+		return taskRepository.countByEmployeeIdAndStatus(employeeId, "Completed");
+	}
+
+	@Override
+	public List<Sessions> getSessionsBySubCourse(String teamName, String SubCourseName) {
+		List<Sessions> sessions = sessionRepository.findByTeamNameAndSubCourseName(teamName, SubCourseName);
+		return sessions;
+	}
+
+	@Override
+	public Integer getSubCourseDuration(String subCourseName, String courseName) {
+		return subCourseRepository.findDurationBySubCourseNameAndCourseName(subCourseName, courseName);
+	}
+
+//	@Override
+//	public boolean hasEmployeeAttendedSession(Employee employee, Sessions session) {
+//	    Optional<AttendedSession> attendedSession = attendedSessionRepository.findByEmployeeAndSession(employee, session);
+//	    return attendedSession.isPresent() && attendedSession.get().isAttended();
+//	}
+
+}
