@@ -103,7 +103,6 @@ public class AdminImpl implements AdminService {
 
 	@Override
 	public Employee addAdmin(String roleName, Employee admin) {
-
 		Role role = roleRepository.findById(roleName).get();
 		Set<Role> adminRole = new HashSet<>();
 		adminRole.add(role);
