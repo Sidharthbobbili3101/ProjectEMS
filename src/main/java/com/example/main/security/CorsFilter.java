@@ -2,7 +2,6 @@ package com.example.main.security;
 
 import java.io.IOException;
 
-import org.springframework.context.annotation.Configuration;
 import org.springframework.core.Ordered;
 import org.springframework.core.annotation.Order;
 
@@ -25,24 +24,18 @@ public class CorsFilter implements Filter {
 	public void doFilter(ServletRequest request, ServletResponse response, FilterChain chain)
 			throws IOException, ServletException {
 
-		HttpServletRequest httpServletRequest = (HttpServletRequest) request;
 		HttpServletResponse httpServletResponse = (HttpServletResponse) response;
+		HttpServletRequest httpServletRequest = (HttpServletRequest) request;
+		
+		//Hello World
 
-		// Allow origins
 		httpServletResponse.setHeader("Access-Control-Allow-Origin", "*");
-
-		// Allow methods
-		httpServletResponse.setHeader("Access-Control-Allow-Methods", "GET, POST, PUT, DELETE, OPTIONS, PATCH");
-
-		// Allow headers
-		httpServletResponse.setHeader("Access-Control-Allow-Headers",
-				"Content-Type, Authorization, Accept, Origin, X-Requested-With");
-
-		// Max age
-		httpServletResponse.setHeader("Access-Control-Max-Age", "3600");
+		httpServletResponse.setHeader("Access-Control-Allow-Methods", "GET, POST, PUT, DELETE, OPTIONS");
+		httpServletResponse.setHeader("Access-Control-Allow-Headers", "Content-Type, Authorization");
+		httpServletResponse.setHeader("Access-Control-Max-Age", "3600"); // 1 hour
 
 		if ("OPTIONS".equalsIgnoreCase(httpServletRequest.getMethod())) {
-			// Handle preflight requests
+			// Handle preflight requests by immediately returning a 200 response
 			httpServletResponse.setStatus(HttpServletResponse.SC_OK);
 		} else {
 			// Pass the request along the filter chain
