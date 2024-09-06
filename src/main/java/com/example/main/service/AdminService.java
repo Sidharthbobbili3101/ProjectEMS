@@ -23,8 +23,6 @@ public interface AdminService {
 
 	public Employee addEmployee(Employee employee, String roleName) throws Exception;
 
-	public Employee addAdmin(Employee admin);
-
 	public Employee getAdmin(String employeeId) throws InvalidAdminId;
 
 	public Employee updateAdmin(String employeeId, Employee employee) throws InvalidAdminId;
@@ -99,5 +97,7 @@ public interface AdminService {
 	public List<Event> getAllEvents();
 
 	SupportRequest updateStatusSupportRequest(int ticketId) throws InvalidIdException;
+
+	Employee addAdmin(String roleName, Employee admin);
 
 }

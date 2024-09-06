@@ -50,9 +50,9 @@ public class AdminController {
 	}
 
 	@PostMapping("/addAdmin")
-	public ResponseEntity<Employee> addAdmin(@RequestBody Employee admin) {
+	public ResponseEntity<Employee> addAdmin(@RequestParam String roleName, @RequestBody Employee admin) {
 
-		Employee addAdmin = adminService.addAdmin(admin);
+		Employee addAdmin = adminService.addAdmin(roleName, admin);
 		return new ResponseEntity<Employee>(addAdmin, HttpStatus.OK);
 
 	}
@@ -133,7 +133,7 @@ public class AdminController {
 		return new ResponseEntity<Employee>(admin, HttpStatus.OK);
 	}
 
-	@PreAuthorize("hasRole('LMS Admin')")
+	@PreAuthorize("hasAnyRole('RMS Admin','LMS Admin')")
 	@PostMapping("/addEmployee/{roleName}")
 	public ResponseEntity<Employee> addEmployee(@RequestBody Employee employee, @PathVariable String roleName)
 			throws Exception {

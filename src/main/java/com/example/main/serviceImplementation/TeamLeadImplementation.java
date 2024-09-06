@@ -68,7 +68,7 @@ public class TeamLeadImplementation implements TeamLeadService {
 	@SuppressWarnings("unused")
 	private static final int MAX_IMAGE_SIZE = 1024 * 1024; // Example: 1 MB
 //	String uploadDir = "C:\\Users\\91910\\Desktop\\LMS_PROJECT\\Photos";
-	String uploadDir = "E:\\LMS_Backup_Folder\\Picture";
+	String uploadDir = "C:\\Users\\91910\\Desktop\\EMS_PROJECT\\photos";
 
 	@Override
 	public Employee getTeamLead(String employeeId) throws Exception {

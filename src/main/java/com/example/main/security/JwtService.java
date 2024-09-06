@@ -45,19 +45,20 @@ public class JwtService {
 
 //	Start LocalHost
 
-	 	private String secretkey = "";
+	@Value("${jwt.secret}")
+    private String secretkey;
 
-	    public JwtService() {
-
-	        try {
-	            KeyGenerator keyGen = KeyGenerator.getInstance("HmacSHA512");
-	            SecretKey sk = keyGen.generateKey();
-	            secretkey = Base64.getEncoder().encodeToString(sk.getEncoded());
-	            System.out.println("Jwt Secret Key :"+secretkey);
-	        } catch (NoSuchAlgorithmException e) {
-	            throw new RuntimeException(e);
-	        }
-	    }
+//	    public JwtService() {
+//
+//	        try {
+//	            KeyGenerator keyGen = KeyGenerator.getInstance("HmacSHA512");
+//	            SecretKey sk = keyGen.generateKey();
+//	            secretkey = Base64.getEncoder().encodeToString(sk.getEncoded());
+//	            System.out.println("Jwt Secret Key :"+secretkey);
+//	        } catch (NoSuchAlgorithmException e) {
+//	            throw new RuntimeException(e);
+//	        }
+//	    }
 	    
 	    private SecretKey getKey() {
 	        byte[] keyBytes = Decoders.BASE64.decode(secretkey);
