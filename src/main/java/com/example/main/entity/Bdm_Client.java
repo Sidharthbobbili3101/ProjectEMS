@@ -1,0 +1,26 @@
+package com.example.main.entity;
+
+import jakarta.persistence.Entity;
+import jakarta.persistence.Id;
+import lombok.AllArgsConstructor;
+import lombok.Data;
+import lombok.NoArgsConstructor;
+
+@Data
+@AllArgsConstructor
+@NoArgsConstructor
+@Entity
+public class Bdm_Client {
+	
+	@Id
+	private String companyId;
+	private String companyName;
+	private String companyStrength;
+	private String companyRole;
+	private String portalLink;
+	private String companyLink;
+	private String experience;
+	private String jobDescription;
+	private Long contactNumber;
+	private String location;
+}

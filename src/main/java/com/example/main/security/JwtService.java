@@ -26,43 +26,43 @@ public class JwtService {
 
 //	Start main GIT HUB
 
-	@Value("${JWT_SECRET_KEY}")
-	private String sk;
-
-	private SecretKey secretkey;
-
-	@PostConstruct
-	private void init() {
-		this.secretkey = Keys.hmacShaKeyFor(sk.getBytes());
-	}
-
-	private SecretKey getKey() {
-		SecretKey keyBytes = secretkey;
-		return keyBytes;
-	}
+//	@Value("${JWT_SECRET_KEY}")
+//	private String sk;
+//
+//	private SecretKey secretkey;
+//
+//	@PostConstruct
+//	private void init() {
+//		this.secretkey = Keys.hmacShaKeyFor(sk.getBytes());
+//	}
+//
+//	private SecretKey getKey() {
+//		SecretKey keyBytes = secretkey;
+//		return keyBytes;
+//	}
 
 //	End MAIN GITHUB
 
 //	Start LocalHost
 
-//	 	private String secretkey = "";
-//
-//	    public JwtService() {
-//
-//	        try {
-//	            KeyGenerator keyGen = KeyGenerator.getInstance("HmacSHA256");
-//	            SecretKey sk = keyGen.generateKey();
-//	            secretkey = Base64.getEncoder().encodeToString(sk.getEncoded());
-//	            System.out.println("Jwt Secret Key :"+secretkey);
-//	        } catch (NoSuchAlgorithmException e) {
-//	            throw new RuntimeException(e);
-//	        }
-//	    }
-//	    
-//	    private SecretKey getKey() {
-//	        byte[] keyBytes = Decoders.BASE64.decode(secretkey);
-//	        return Keys.hmacShaKeyFor(keyBytes);
-//	    }
+	 	private String secretkey = "";
+
+	    public JwtService() {
+
+	        try {
+	            KeyGenerator keyGen = KeyGenerator.getInstance("HmacSHA512");
+	            SecretKey sk = keyGen.generateKey();
+	            secretkey = Base64.getEncoder().encodeToString(sk.getEncoded());
+	            System.out.println("Jwt Secret Key :"+secretkey);
+	        } catch (NoSuchAlgorithmException e) {
+	            throw new RuntimeException(e);
+	        }
+	    }
+	    
+	    private SecretKey getKey() {
+	        byte[] keyBytes = Decoders.BASE64.decode(secretkey);
+	        return Keys.hmacShaKeyFor(keyBytes);
+	    }
 
 //   End LocalHost
 

@@ -7,7 +7,6 @@ import java.nio.file.Path;
 import java.nio.file.Paths;
 import java.nio.file.StandardCopyOption;
 import java.time.LocalDateTime;
-import java.time.format.DateTimeFormatter;
 import java.util.Collections;
 import java.util.Comparator;
 import java.util.HashSet;
@@ -19,7 +18,6 @@ import java.util.stream.Collectors;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
-import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
 
@@ -73,7 +71,7 @@ public class AdminImpl implements AdminService {
 	@Override
 	public String initRoleAndAdmin() {
 		Role adminRole = new Role();
-		adminRole.setRoleName("Admin");
+		adminRole.setRoleName("LMS Admin");
 		roleRepository.save(adminRole);
 
 		Role teamleadRole = new Role();
@@ -87,14 +85,26 @@ public class AdminImpl implements AdminService {
 		Role testerRole = new Role();
 		testerRole.setRoleName("Tester");
 		roleRepository.save(testerRole);
-
+		
+		Role rmsAdmin = new Role();
+		rmsAdmin.setRoleName("RMS Admin");
+		roleRepository.save(rmsAdmin);
+		
+		Role bdm = new Role();
+		bdm.setRoleName("BDM");
+		roleRepository.save(bdm);
+		
+		Role superAdmin = new Role();
+		superAdmin.setRoleName("Super Admin");
+		roleRepository.save(superAdmin);
+		
 		return "Success";
 	}
 
 	@Override
 	public Employee addAdmin(Employee admin) {
 
-		Role role = roleRepository.findById("Admin").get();
+		Role role = roleRepository.findById("LMS Admin").get();
 		Set<Role> adminRole = new HashSet<>();
 		adminRole.add(role);
 		admin.setRoles(adminRole);

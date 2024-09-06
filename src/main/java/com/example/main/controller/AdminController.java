@@ -57,35 +57,35 @@ public class AdminController {
 
 	}
 
-	@PreAuthorize("hasRole('Admin')")
+	@PreAuthorize("hasRole('LMS Admin')")
 	@GetMapping("/checkEmail/{email}")
 	public ResponseEntity<Boolean> checkEmail(@PathVariable String email) {
 		Boolean result = adminService.checkEmail(email);
 		return new ResponseEntity<Boolean>(result, HttpStatus.OK);
 	}
 
-	@PreAuthorize("hasRole('Admin')")
+	@PreAuthorize("hasRole('LMS Admin')")
 	@GetMapping("/checkWebMail/{webMail}")
 	public ResponseEntity<Boolean> checkWebMail(@PathVariable String webMail) {
 		Boolean result = adminService.checkWebMail(webMail);
 		return new ResponseEntity<Boolean>(result, HttpStatus.OK);
 	}
 
-	@PreAuthorize("hasRole('Admin')")
+	@PreAuthorize("hasRole('LMS Admin')")
 	@GetMapping("/checkPhoneNumber/{phoneNumber}")
 	public ResponseEntity<Boolean> checkPhoneNumber(@PathVariable long phoneNumber) {
 		Boolean result = adminService.checkPhoneNumber(phoneNumber);
 		return new ResponseEntity<Boolean>(result, HttpStatus.OK);
 	}
 
-	@PreAuthorize("hasRole('Admin')")
+	@PreAuthorize("hasRole('LMS Admin')")
 	@GetMapping("/checkEmailToUpdate/{employeeId}/{email}")
 	public ResponseEntity<Boolean> checkEmailToUpdate(@PathVariable String employeeId, @PathVariable String email) {
 		Boolean result = adminService.checkEmailToUpdate(employeeId, email);
 		return new ResponseEntity<Boolean>(result, HttpStatus.OK);
 	}
 
-	@PreAuthorize("hasRole('Admin')")
+	@PreAuthorize("hasRole('LMS Admin')")
 	@GetMapping("/checkPhoneNumberToUpdate/{employeeId}/{phoneNumber}")
 	public ResponseEntity<Boolean> checkPhoneNumberToUpdate(@PathVariable String employeeId,
 			@PathVariable long phoneNumber) {
@@ -93,39 +93,39 @@ public class AdminController {
 		return new ResponseEntity<Boolean>(result, HttpStatus.OK);
 	}
 
-	@PreAuthorize("hasRole('Admin')")
+	@PreAuthorize("hasRole('LMS Admin')")
 	@GetMapping("/AllEmails")
 	public List<String> getAllEmployeeEmails() {
 		return adminService.getAllEmployeeEmails();
 	}
 
-	@PreAuthorize("hasRole('Admin')")
+	@PreAuthorize("hasRole('LMS Admin')")
 	@GetMapping("/AllWebMails")
 	public List<String> getAllWebmails() {
 		return adminService.getAllWebMails();
 	}
 
-	@PreAuthorize("hasRole('Admin')")
+	@PreAuthorize("hasRole('LMS Admin')")
 	@GetMapping("/AllPhoneNumbers")
 	public List<Long> getAllPhoneNumbers() {
 		return adminService.getAllPhoneNumbers();
 	}
 
-	@PreAuthorize("hasRole('Admin')")
+	@PreAuthorize("hasRole('LMS Admin')")
 	@GetMapping("/getCourselist")
 	public ResponseEntity<List<Course>> getAllCourses() {
 		List<Course> courses = adminService.getAllCourseDetails();
 		return new ResponseEntity<List<Course>>(courses, HttpStatus.OK);
 	}
 
-	@PreAuthorize("hasRole('Admin')")
+	@PreAuthorize("hasRole('LMS Admin')")
 	@GetMapping("/getAdmin/{employeeId}")
 	public ResponseEntity<Employee> getAdmin(@PathVariable String employeeId) throws InvalidAdminId {
 		Employee admin = adminService.getAdmin(employeeId);
 		return new ResponseEntity<Employee>(admin, HttpStatus.OK);
 	}
 
-	@PreAuthorize("hasRole('Admin')")
+	@PreAuthorize("hasRole('LMS Admin')")
 	@PutMapping("/updateAdmin/{employeeId}")
 	public ResponseEntity<Employee> updateAdmin(@PathVariable String employeeId, @RequestBody Employee employee)
 			throws InvalidAdminId {
@@ -133,7 +133,7 @@ public class AdminController {
 		return new ResponseEntity<Employee>(admin, HttpStatus.OK);
 	}
 
-	@PreAuthorize("hasRole('Admin')")
+	@PreAuthorize("hasRole('LMS Admin')")
 	@PostMapping("/addEmployee/{roleName}")
 	public ResponseEntity<Employee> addEmployee(@RequestBody Employee employee, @PathVariable String roleName)
 			throws Exception {
@@ -141,21 +141,21 @@ public class AdminController {
 		Employee addEmployee = adminService.addEmployee(employee, roleName);
 		return new ResponseEntity<Employee>(addEmployee, HttpStatus.OK);
 	}
-	@PreAuthorize("hasRole('Admin')")
+	@PreAuthorize("hasRole('LMS Admin')")
 	@GetMapping("/getEmployeeList")
 	public ResponseEntity<List<Employee>> getAllEmployee() throws InvalidAdminId {
 		List<Employee> employees = adminService.getAllEmployee();
 		return new ResponseEntity<List<Employee>>(employees, HttpStatus.OK);
 	}
 
-	@PreAuthorize("hasRole('Admin')")
+	@PreAuthorize("hasRole('LMS Admin')")
 	@GetMapping("/employees/byRole")
 	public ResponseEntity<List<Employee>> getEmployeesByRole(@RequestParam String roleName) {
 		List<Employee> employees = adminService.getEmployeesByRole(roleName);
 		return ResponseEntity.ok(employees);
 	}
 
-	@PreAuthorize("hasRole('Admin')")
+	@PreAuthorize("hasRole('LMS Admin')")
 	@GetMapping("/employees/notAdmin")
 	public ResponseEntity<List<Employee>> getEmployeesNotAdmin() {
 		List<Employee> employees = adminService.getEmployeesNotAdmin();
@@ -172,7 +172,7 @@ public class AdminController {
 //		
 //	}
 
-	@PreAuthorize("hasRole('Admin')")
+	@PreAuthorize("hasRole('LMS Admin')")
 	@GetMapping("/getTotalCourses")
 	public ResponseEntity<Integer> getTotalCourses() {
 		int courses = adminService.getTotalCourses();
@@ -211,7 +211,7 @@ public class AdminController {
 //
 //	}
 
-	@PreAuthorize("hasRole('Admin')")
+	@PreAuthorize("hasRole('LMS Admin')")
 	@GetMapping("/employeesNumber/byRole/{roleName}")
 	public ResponseEntity<Integer> getEmployeesNoByRole(@PathVariable String roleName) {
 		int employees = adminService.getEmployeesNoByRole(roleName);
@@ -226,7 +226,7 @@ public class AdminController {
 //
 //	}
 //
-	@PreAuthorize("hasRole('Admin')")
+	@PreAuthorize("hasRole('LMS Admin')")
 	@GetMapping("/getAllTeam")
 	public ResponseEntity<List<Team>> getAllTeams() {
 		List<Team> teams = adminService.getAllTeams();
@@ -234,7 +234,7 @@ public class AdminController {
 
 	}
 
-	@PreAuthorize("hasRole('Admin')")
+	@PreAuthorize("hasRole('LMS Admin')")
 	@GetMapping("/getTotalTeams")
 	public ResponseEntity<Integer> getTotalTeams() {
 		int teams = adminService.getTotalTeams();
@@ -242,7 +242,7 @@ public class AdminController {
 
 	}
 
-	@PreAuthorize("hasAnyRole('Admin','Developer', 'Tester','TeamLead')")
+	@PreAuthorize("hasAnyRole('LMS Admin','Developer', 'Tester','TeamLead')")
 	@PostMapping("/addSupportRequest")
 	public ResponseEntity<SupportRequest> addSupportRequest(@RequestBody SupportRequest request) throws Exception {
 		
@@ -250,13 +250,13 @@ public class AdminController {
 		return new ResponseEntity<SupportRequest>(SupportRequest, HttpStatus.OK);
 	}
 
-	@PreAuthorize("hasAnyRole('Admin','Developer', 'Tester')")
+	@PreAuthorize("hasAnyRole('LMS Admin','Developer', 'Tester')")
 	@GetMapping("/getSupportRequest/{ticketId}")
 	public ResponseEntity<SupportRequest> getSupportRequest(@PathVariable int ticketId) throws InvalidIdException {
 		SupportRequest supportRequest = adminService.getSupportRequestById(ticketId);
 		return new ResponseEntity<SupportRequest>(supportRequest, HttpStatus.OK);
 	}
-	@PreAuthorize("hasAnyRole('Admin','Developer', 'Tester')")
+	@PreAuthorize("hasAnyRole('LMS Admin','Developer', 'Tester')")
 	@GetMapping("/getAllSupportRequest")
 	public ResponseEntity<List<SupportRequest>> getAllSupportRequest()  {
 		List<SupportRequest> supportRequest = adminService.getAllSupportRequest();
@@ -264,7 +264,7 @@ public class AdminController {
 	}
 
 
-	@PreAuthorize("hasAnyRole('Admin','TeamLead','Developer', 'Tester')")
+	@PreAuthorize("hasAnyRole('LMS Admin','TeamLead','Developer', 'Tester')")
 	@PutMapping("/updateSupportRequest/{ticketId}")
 	public ResponseEntity<SupportRequest> updateSupportRequest(@PathVariable int ticketId, @RequestBody SupportRequest request)
 			throws InvalidIdException {
@@ -272,16 +272,16 @@ public class AdminController {
 		return new ResponseEntity<SupportRequest>(supportRequest, HttpStatus.OK);
 	}
 	
-	@PreAuthorize("hasRole('Admin')")
+	@PreAuthorize("hasRole('LMS Admin')")
 	@PostMapping("/sendRequestReply/{ticketId}/{employeeId}")
 	public ResponseEntity<String> SendRequestReply(@PathVariable int ticketId, @PathVariable String employeeId, @RequestBody String replyMsg)
 			throws InvalidIdException, UnsupportedEncodingException, MessagingException {
 		String result = adminService.sendRequestReply(ticketId, employeeId, replyMsg);
-		SupportRequest updateStatusSupportRequest = adminService.updateStatusSupportRequest(ticketId);
+		adminService.updateStatusSupportRequest(ticketId);
 		return ResponseEntity.ok(result); 
 	}
 
-	@PreAuthorize("hasRole('Admin')")
+	@PreAuthorize("hasRole('LMS Admin')")
 	@PostMapping("/addEvent")
 	public ResponseEntity<Event> addEvent(@RequestBody Event event) throws Exception {
 		
@@ -289,13 +289,13 @@ public class AdminController {
 		return new ResponseEntity<Event>(save, HttpStatus.OK);
 	}
 
-	@PreAuthorize("hasAnyRole('Admin','Developer', 'Tester')")
+	@PreAuthorize("hasAnyRole('LMS Admin','Developer', 'Tester')")
 	@GetMapping("/getEvent/{eventId}")
 	public ResponseEntity<Event> getEvent(@PathVariable int eventId) throws InvalidIdException {
 		Event event = adminService.getEventById(eventId);
 		return new ResponseEntity<Event>(event, HttpStatus.OK);
 	}
-	@PreAuthorize("hasAnyRole('Admin','Developer', 'Tester')")
+	@PreAuthorize("hasAnyRole('LMS Admin','Developer', 'Tester')")
 	@GetMapping("/getAllEvents")
 	public ResponseEntity<List<Event>> getAllEvents()  {
 		List<Event> events = adminService.getAllEvents();
@@ -303,7 +303,7 @@ public class AdminController {
 	}
 
 
-	@PreAuthorize("hasRole('Admin')")
+	@PreAuthorize("hasRole('LMS Admin')")
 	@PutMapping("/updateEvent/{eventId}")
 	public ResponseEntity<Event> updateEvent(@PathVariable int eventId, @RequestBody Event event)
 			throws InvalidIdException {
@@ -318,7 +318,7 @@ public class AdminController {
 //		return new ResponseEntity<String>(result, HttpStatus.OK);
 //	}
 	
-	@PreAuthorize("hasRole('Admin')")
+	@PreAuthorize("hasRole('LMS Admin')")
 	@PostMapping("/uploadPhotoAdmin/{employeeId}")
 	public ResponseEntity<String> uploadPhoto(@PathVariable String employeeId, @RequestParam("file") MultipartFile file)
 			throws Exception {
@@ -331,7 +331,7 @@ public class AdminController {
 		}
 	}
 
-	@PreAuthorize("hasRole('Admin')")
+	@PreAuthorize("hasRole('LMS Admin')")
 	@GetMapping("/getPhotoAdmin/{employeeId}")
 	public ResponseEntity<ByteArrayResource> getPhoto(@PathVariable String employeeId) {
 		try {

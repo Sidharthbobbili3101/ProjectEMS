@@ -16,7 +16,7 @@ public class EmailUtil {
 			String roles, long phoneNumber,String dateOfJoin, String employeePassword, String employeeEmail) throws Exception {
 		MimeMessage mimeMessage = javaMailSender.createMimeMessage();
 		MimeMessageHelper mn = new MimeMessageHelper(mimeMessage);
-		mailto:mn.setFrom("sricharan824@gmail.com", "W3softech");
+		mn.setFrom("sricharan824@gmail.com", "W3softech");
 		mn.setTo(employeeEmail);
 		mn.setSubject("Welcome On Board");
 		String body = String.format("<html>" + "<body>" + "<h1>Welcome On Board </h1>"
@@ -30,6 +30,28 @@ public class EmailUtil {
 				+ "<p><strong>Employee Password: " + employeePassword + "</strong></p>"
 				+ "<p>Please keep this information secure and do not share it with anyone.</p>" + "<p>Best regards,</p>"
 				+ "<p>The W3 Softech Team</p>" + "</body>" + "</html>");
+
+		mn.setText(body, true);
+		javaMailSender.send(mimeMessage);
+	}
+	
+	public void interviewMail(String employeeId, String firstName, String lastName, String teamLeadName,
+			String interviewTitle, String interviewDescription, String interviewDateTime, String interviewLocation,
+			String employeeEmail) throws Exception {
+		MimeMessage mimeMessage = javaMailSender.createMimeMessage();
+		MimeMessageHelper mn = new MimeMessageHelper(mimeMessage);
+		mn.setFrom("sricharan824@gmail.com", "W3softech");
+		mn.setTo(employeeEmail);
+		mn.setSubject("Interview Scheduled: " + interviewTitle);
+
+		String body = String.format("<html><body>" + "<h1>Interview Scheduled</h1>" + "<p>Dear %s %s,</p>"
+				+ "<p>We are pleased to inform you that an interview has been scheduled for you. Below are the details:</p>"
+				+ "<p><strong>Interview Title: </strong>%s</p>" + "<p><strong>Interview Description: </strong>%s</p>"
+				+ "<p><strong>Date & Time: </strong>%s</p>" + "<p><strong>Location: </strong>%s</p>"
+				+ "<p><strong>Team Lead: </strong>%s</p>"
+				+ "<p>Please be prepared and arrive on time. If you have any questions, feel free to contact your team lead.</p>"
+				+ "<p>Best regards,</p>" + "<p>The W3 Softech Team</p>" + "</body></html>", firstName, lastName,
+				interviewTitle, interviewDescription, interviewDateTime, interviewLocation, teamLeadName);
 
 		mn.setText(body, true);
 		javaMailSender.send(mimeMessage);
