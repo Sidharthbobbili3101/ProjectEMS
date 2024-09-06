@@ -141,7 +141,7 @@ public class AdminController {
 		Employee addEmployee = adminService.addEmployee(employee, roleName);
 		return new ResponseEntity<Employee>(addEmployee, HttpStatus.OK);
 	}
-	@PreAuthorize("hasRole('LMS Admin')")
+	@PreAuthorize("hasAnyRole('LMS Admin','RMS Admin')")
 	@GetMapping("/getEmployeeList")
 	public ResponseEntity<List<Employee>> getAllEmployee() throws InvalidAdminId {
 		List<Employee> employees = adminService.getAllEmployee();
