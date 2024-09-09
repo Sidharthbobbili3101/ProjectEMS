@@ -1,7 +1,9 @@
 package com.example.main.security;
 
+
 import java.io.IOException;
 
+import org.springframework.context.annotation.Configuration;
 import org.springframework.core.Ordered;
 import org.springframework.core.annotation.Order;
 
@@ -11,35 +13,51 @@ import jakarta.servlet.FilterConfig;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.ServletRequest;
 import jakarta.servlet.ServletResponse;
+import jakarta.servlet.annotation.WebFilter;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 
+@WebFilter("/*")
 @Order(Ordered.HIGHEST_PRECEDENCE)
 public class CorsFilter implements Filter {
 
-    @Override
-    public void doFilter(ServletRequest request, ServletResponse response, FilterChain chain) throws IOException, ServletException {
-        HttpServletRequest httpServletRequest = (HttpServletRequest) request;
-        HttpServletResponse httpServletResponse = (HttpServletResponse) response;
+	@Override
+	public void doFilter(ServletRequest request, ServletResponse response, FilterChain chain)
+			throws IOException, ServletException {
 
-        httpServletResponse.setHeader("Access-Control-Allow-Origin", "*");
-        httpServletResponse.setHeader("Access-Control-Allow-Methods", "GET, POST, PUT, DELETE, OPTIONS, PATCH");
-        httpServletResponse.setHeader("Access-Control-Allow-Headers", "Content-Type, Authorization, Accept, Origin, X-Requested-With");
-        httpServletResponse.setHeader("Access-Control-Expose-Headers", "Location");
-        httpServletResponse.setHeader("Access-Control-Max-Age", "3600");
+		HttpServletRequest httpServletRequest = (HttpServletRequest) request;
+		HttpServletResponse httpServletResponse = (HttpServletResponse) response;
+		
+		////
 
-        if ("OPTIONS".equalsIgnoreCase(httpServletRequest.getMethod())) {
-            httpServletResponse.setStatus(HttpServletResponse.SC_OK);
-        } else {
-            chain.doFilter(request, response);
-        }
-    }
+		// Allow origins
+		httpServletResponse.setHeader("Access-Control-Allow-Origin", "*");
 
-    @Override
-    public void init(FilterConfig filterConfig) throws ServletException {
-    }
+		// Allow methods
+		httpServletResponse.setHeader("Access-Control-Allow-Methods", "GET, POST, PUT, DELETE, OPTIONS, PATCH");
 
-    @Override
-    public void destroy() {
-    }
+		// Allow headers
+		httpServletResponse.setHeader("Access-Control-Allow-Headers",
+				"Content-Type, Authorization, Accept, Origin, X-Requested-With");
+         httpServletResponse.setHeader("Access-Control-Expose-Headers", "Location");
+		// Max age
+		httpServletResponse.setHeader("Access-Control-Max-Age", "3600");
+
+		if ("OPTIONS".equalsIgnoreCase(httpServletRequest.getMethod())) {
+			// Handle preflight requests
+			httpServletResponse.setStatus(HttpServletResponse.SC_OK);
+		} else {
+			// Pass the request along the filter chain
+			chain.doFilter(request, response);
+		}
+	}
+
+	@Override
+	public void init(FilterConfig filterConfig) throws ServletException {
+	}
+
+	@Override
+	public void destroy() {
+	}
 }
+
