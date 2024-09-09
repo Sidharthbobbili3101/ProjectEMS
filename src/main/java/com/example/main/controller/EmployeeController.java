@@ -42,7 +42,7 @@ public class EmployeeController {
 	@Autowired
 	private SessionRepository sessionRepository;
 
-	@PreAuthorize("hasAnyRole('Developer', 'Tester', 'TeamLead','Admin')")
+	@PreAuthorize("hasAnyRole('Developer', 'Tester', 'TeamLead','LMS Admin')")
 	@GetMapping("/getEmployeeDetails/{employeeId}")
 	public ResponseEntity<Employee> getEmployeeDetails(@PathVariable String employeeId) throws Exception {
 
@@ -50,7 +50,7 @@ public class EmployeeController {
 		return new ResponseEntity<Employee>(employeeDetails, HttpStatus.OK);
 	}
 
-	@PreAuthorize("hasAnyRole('Developer', 'Tester', 'TeamLead','Admin')")
+	@PreAuthorize("hasAnyRole('Developer', 'Tester', 'TeamLead','LMS Admin')")
 	@PutMapping("/updateEmployeeDetails/{employeeId}")
 	public ResponseEntity<Employee> updateEmployeeDetails(@PathVariable String employeeId,
 			@RequestBody Employee employee) throws Exception {
@@ -58,7 +58,7 @@ public class EmployeeController {
 		return new ResponseEntity<Employee>(updateEmployeeDetails, HttpStatus.OK);
 	}
 
-	@PreAuthorize("hasAnyRole('Developer', 'Tester','TeamLead','Admin')")
+	@PreAuthorize("hasAnyRole('Developer', 'Tester','TeamLead','LMS Admin')")
 	@PutMapping("/resetPassword/{employeeId}/{currentPassword}/{newPassword}")
 	public ResponseEntity<Employee> resetPassword(@PathVariable String employeeId, @PathVariable String currentPassword,
 			@PathVariable String newPassword) throws Exception {
@@ -78,7 +78,7 @@ public class EmployeeController {
 		}
 	}
 
-	@PreAuthorize("hasAnyRole('Developer', 'Tester','Admin')")
+	@PreAuthorize("hasAnyRole('Developer', 'Tester','LMS Admin')")
 	@GetMapping("/getCourseByCourseName/{courseName}")
 	public ResponseEntity<Course> getCourseByCourseName(@PathVariable String courseName) {
 		Course courseByCourseName = employeeService.getCourseByCourseName(courseName);
@@ -282,6 +282,7 @@ public class EmployeeController {
 		return employeeService.getAttendedSessions(employeeId);
 	}
 
+	@PreAuthorize("hasAnyRole('Developer', 'Tester')")
 	@GetMapping("/getCompletedTasks/{employeeId}")
 	public ResponseEntity<Long> getCompletedTasks(@PathVariable String employeeId) {
 		long completedTasks = employeeService.getCompletedTasks(employeeId);
