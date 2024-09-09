@@ -55,7 +55,7 @@ public class TeamLeadController {
 		return ResponseEntity.ok(emp);
 	}
 
-	@PreAuthorize("hasAnyRole('Admin','TeamLead')")
+	@PreAuthorize("hasAnyRole('LMS Admin','TeamLead')")
 	@PostMapping("/addCourse")
 	public ResponseEntity<Course> addCourse(@RequestBody CourseDto courseDTO) {
 		try {
@@ -113,7 +113,7 @@ public class TeamLeadController {
 
 	}
 
-	@PreAuthorize("hasAnyRole('TeamLead','Admin')")
+	@PreAuthorize("hasAnyRole('TeamLead','LMS Admin')")
 	@GetMapping("/getTeamByName/{teamName}")
 	public ResponseEntity<Team> getTeamByName(@PathVariable String teamName) throws Exception {
 		Team teamByName = teamLeadService.getTeamByName(teamName);
@@ -163,7 +163,7 @@ public class TeamLeadController {
 		}
 	}
 
-	@PreAuthorize("hasAnyRole('ROLE_TeamLead', 'ROLE_Developer', 'ROLE_Tester','ROLE_Admin')")
+	@PreAuthorize("hasAnyRole('ROLE_TeamLead', 'ROLE_Developer', 'ROLE_Tester','LMS Admin')")
 	@GetMapping("/getPhoto/{employeeId}")
 	public ResponseEntity<ByteArrayResource> getPhoto(@PathVariable String employeeId) {
 		try {
@@ -181,7 +181,7 @@ public class TeamLeadController {
 		}
 	}
 
-	@PreAuthorize("hasAnyRole('ROLE_TeamLead', 'ROLE_Developer', 'ROLE_Tester','ROLE_Admin')")
+	@PreAuthorize("hasAnyRole('ROLE_TeamLead', 'ROLE_Developer', 'ROLE_Tester','LMS Admin')")
 	@PutMapping("/updatePhoto/{employeeId}")
 	public ResponseEntity<?> updatePhoto(@PathVariable String employeeId, @RequestParam("photo") MultipartFile photo)
 			throws Exception {
@@ -284,21 +284,21 @@ public class TeamLeadController {
 		return ResponseEntity.ok(createdLeave);
 	}
 
-	@PreAuthorize("hasAnyRole('Admin')")
+	@PreAuthorize("hasAnyRole('LMS Admin')")
 	@GetMapping("/getLeave/{leaveId}")
 	public ResponseEntity<Leave> getLeave(@PathVariable Long leaveId) {
 		Leave leave = teamLeadService.getLeave(leaveId);
 		return ResponseEntity.ok(leave);
 	}
 
-	@PreAuthorize("hasRole('Admin')")
+	@PreAuthorize("hasRole('LMS Admin')")
 	@GetMapping("/getAllLeaves")
 	public ResponseEntity<List<Leave>> getAllLeaves() {
 		List<Leave> leaves = teamLeadService.getAllLeaves();
 		return ResponseEntity.ok(leaves);
 	}
 
-	@PreAuthorize("hasRole('Admin')")
+	@PreAuthorize("hasRole('LMS Admin')")
 	@PutMapping("/updateLeaveStatus/{leaveId}")
 	public ResponseEntity<Leave> updateLeaveStatus(@PathVariable Long leaveId, @RequestParam String status) {
 		Leave updatedLeave = teamLeadService.updateLeaveStatus(leaveId, status);
