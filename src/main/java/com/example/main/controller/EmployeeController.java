@@ -32,8 +32,10 @@ import com.example.main.entity.Team;
 import com.example.main.repository.SessionRepository;
 import com.example.main.repository.SubCourseRepository;
 import com.example.main.service.EmployeeService;
+import org.springframework.web.bind.annotation.CrossOrigin;
 
 @RestController
+@CrossOrigin(origins = "*", allowedHeaders = "*")
 public class EmployeeController {
 	@Autowired
 	private EmployeeService employeeService;
