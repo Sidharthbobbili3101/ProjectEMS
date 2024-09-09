@@ -118,7 +118,7 @@ public class AdminController {
 		return new ResponseEntity<List<Course>>(courses, HttpStatus.OK);
 	}
 
-	@PreAuthorize("hasRole('LMS Admin')")
+	@PreAuthorize("hasAnyRole('LMS Admin','RMS Admin')")
 	@GetMapping("/getAdmin/{employeeId}")
 	public ResponseEntity<Employee> getAdmin(@PathVariable String employeeId) throws InvalidAdminId {
 		Employee admin = adminService.getAdmin(employeeId);

@@ -26,12 +26,13 @@ public class CorsFilter implements Filter {
 
 		HttpServletResponse httpServletResponse = (HttpServletResponse) response;
 		HttpServletRequest httpServletRequest = (HttpServletRequest) request;
-		
-		//Hello World
+
+		// Hello World
 
 		httpServletResponse.setHeader("Access-Control-Allow-Origin", "*");
 		httpServletResponse.setHeader("Access-Control-Allow-Methods", "GET, POST, PUT, DELETE, OPTIONS");
-		httpServletResponse.setHeader("Access-Control-Allow-Headers", "Content-Type, Authorization");
+		httpServletResponse.setHeader("Access-Control-Allow-Headers",
+				"Content-Type, Authorization, Accept, Origin, X-Requested-With");
 		httpServletResponse.setHeader("Access-Control-Max-Age", "3600"); // 1 hour
 
 		if ("OPTIONS".equalsIgnoreCase(httpServletRequest.getMethod())) {

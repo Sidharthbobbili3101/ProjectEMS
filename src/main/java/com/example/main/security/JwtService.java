@@ -60,6 +60,7 @@ public class JwtService {
 //	            throw new RuntimeException(e);
 //	        }
 //	    }
+
 	    
 	    private SecretKey getKey() {
 	        byte[] keyBytes = Decoders.BASE64.decode(secretkey);
@@ -83,7 +84,7 @@ public class JwtService {
 	}
 
 	private <T> T extractClaim(String token, Function<Claims, T> claimResolver) {
-		final Claims claims = extractAllClaims(token);
+		Claims claims = extractAllClaims(token);
 		return claimResolver.apply(claims);
 	}
 
