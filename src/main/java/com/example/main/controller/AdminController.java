@@ -32,6 +32,7 @@ import com.example.main.service.AdminService;
 
 import jakarta.annotation.PostConstruct;
 import jakarta.mail.MessagingException;
+import org.springframework.web.bind.annotation.CrossOrigin;
 
 @RestController
 @CrossOrigin(origins = "*", allowedHeaders = "*")
