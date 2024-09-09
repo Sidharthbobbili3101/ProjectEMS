@@ -32,8 +32,10 @@ import com.example.main.entity.Task;
 import com.example.main.entity.Team;
 import com.example.main.exception.InvalidDurationException;
 import com.example.main.service.TeamLeadService;
+import org.springframework.web.bind.annotation.CrossOrigin;
 
 @RestController
+@CrossOrigin(origins = "*", allowedHeaders = "*")
 public class TeamLeadController {
 
 	@Autowired
