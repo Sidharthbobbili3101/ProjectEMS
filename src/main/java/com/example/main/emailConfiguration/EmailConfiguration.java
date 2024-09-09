@@ -24,7 +24,7 @@ public class EmailConfiguration {
 	private String mailPassword;
 
 	@Bean
-	public JavaMailSender javaMailSender() {
+	JavaMailSender javaMailSender() {
 		JavaMailSenderImpl mailsender = new JavaMailSenderImpl();
 		mailsender.setHost(mailHost);
 		mailsender.setPort(Integer.parseInt(mailPort));
