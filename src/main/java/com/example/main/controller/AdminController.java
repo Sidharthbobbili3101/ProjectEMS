@@ -34,7 +34,7 @@ import jakarta.annotation.PostConstruct;
 import jakarta.mail.MessagingException;
 
 @RestController
-@CrossOrigin("*")
+@CrossOrigin(origins = "*", allowedHeaders = "*")
 public class AdminController {
 
 	@Autowired
