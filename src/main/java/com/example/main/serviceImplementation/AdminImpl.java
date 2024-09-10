@@ -253,7 +253,7 @@ public class AdminImpl implements AdminService {
 
 	@Override
 	public List<Employee> getEmployeesNotAdmin() {
-		List<Employee> list = employeeRepository.findByRolesRoleNameNot("Admin");
+		List<Employee> list = employeeRepository.findByRolesRoleNameNot("LMS Admin");
 		Collections.sort(list, (e1, e2) -> e1.getFirstName().compareTo(e2.getFirstName()));
 		// sortEmployeesDescending(list);
 		return list;
