@@ -29,13 +29,23 @@ public class SecurityConfiguration {
 	  public static AuthenticationManager authenticationManager(AuthenticationConfiguration authenticationConfiguration) throws Exception {
 	    return authenticationConfiguration.getAuthenticationManager();
 	  }
-	  
+	 
+	 @Bean
+	  public UserDetailsService userDetailsService() {
+	    return new JwtServiceImpl();
+	  }
+	 
 	  @Bean
 	  public AuthenticationProvider authenticationProvider(UserDetailsService userDetailsService) {
 	    DaoAuthenticationProvider provider = new DaoAuthenticationProvider();
 	    provider.setPasswordEncoder(passwordEncoder());
 	    provider.setUserDetailsService(userDetailsService);
 	    return provider;
+	  }
+	  
+	  @Bean
+	  public BCryptPasswordEncoder passwordEncoder() {
+	    return new BCryptPasswordEncoder(12);
 	  }
 	  
 	  @Bean
@@ -50,15 +60,5 @@ public class SecurityConfiguration {
 	      .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
 	      .addFilterBefore(jwtFilter, UsernamePasswordAuthenticationFilter.class)
 	      .build();
-	  }
-	  
-	  @Bean
-	  public UserDetailsService userDetailsService() {
-	    return new JwtServiceImpl();
-	  }
-	  
-	  @Bean
-	  public BCryptPasswordEncoder passwordEncoder() {
-	    return new BCryptPasswordEncoder(12);
 	  }
 }

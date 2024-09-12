@@ -18,8 +18,8 @@ public class JwtServiceImpl implements UserDetailsService{
 	@Autowired
 	private EmployeeRepository employeeRepository;
 	
-	@Autowired
-	private AuthenticationManager authenticationManager;
+//	@Autowired
+//	private AuthenticationManager authenticationManager;
 	
 	@Autowired
 	private JwtService jwtService;
@@ -27,7 +27,7 @@ public class JwtServiceImpl implements UserDetailsService{
 	public JwtResponse createJwtToken(JwtRequest jwtRequest) throws Exception {
 		String email = jwtRequest.getEmployeeId();
 		String password = jwtRequest.getEmployeePassword();
-		authenticate(email, password);
+//		authenticate(email, password);
 
 		loadUserByUsername(email);
 		Employee employee = employeeRepository.findByEmployeeId(email);
@@ -46,14 +46,14 @@ public class JwtServiceImpl implements UserDetailsService{
 	        return user;
 	}
 	
-	private void authenticate(String email, String password) throws Exception {
-		try {
-			authenticationManager.authenticate(new UsernamePasswordAuthenticationToken(email, password));
-		} catch (DisabledException e) {
-			throw new Exception("USER_DISABLED", e);
-		} catch (BadCredentialsException e) {
-			throw new Exception("INVALID_CREDENTIALS", e);
-		}
-	}
+//	private void authenticate(String email, String password) throws Exception {
+//		try {
+//			authenticationManager.authenticate(new UsernamePasswordAuthenticationToken(email, password));
+//		} catch (DisabledException e) {
+//			throw new Exception("USER_DISABLED", e);
+//		} catch (BadCredentialsException e) {
+//			throw new Exception("INVALID_CREDENTIALS", e);
+//		}
+//	}
 	
 }
