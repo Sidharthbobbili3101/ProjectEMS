@@ -1,6 +1,7 @@
 package com.example.main.security;
 
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.context.annotation.Lazy;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.BadCredentialsException;
 import org.springframework.security.authentication.DisabledException;
@@ -8,18 +9,19 @@ import org.springframework.security.authentication.UsernamePasswordAuthenticatio
 import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.security.core.userdetails.UserDetailsService;
 import org.springframework.security.core.userdetails.UsernameNotFoundException;
+import org.springframework.stereotype.Service;
 
 import com.example.main.entity.Employee;
 import com.example.main.repository.EmployeeRepository;
-import org.springframework.stereotype.Service;
 @Service
 public class JwtServiceImpl implements UserDetailsService{
 	
 	@Autowired
 	private EmployeeRepository employeeRepository;
 	
-//	@Autowired
-//	private AuthenticationManager authenticationManager;
+	@Autowired
+	@Lazy
+	private AuthenticationManager authenticationManager;
 	
 	@Autowired
 	private JwtService jwtService;
