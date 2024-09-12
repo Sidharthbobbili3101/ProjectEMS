@@ -3,6 +3,7 @@ package com.example.main.security;
 
 import java.io.IOException;
 
+
 import org.springframework.context.annotation.Configuration;
 import org.springframework.core.Ordered;
 import org.springframework.core.annotation.Order;
@@ -19,6 +20,7 @@ import jakarta.servlet.http.HttpServletResponse;
 
 @WebFilter("/*")
 @Order(Ordered.HIGHEST_PRECEDENCE)
+
 public class CorsFilter implements Filter {
 
 	@Override

@@ -33,7 +33,8 @@ import jakarta.mail.MessagingException;
 import org.springframework.web.bind.annotation.CrossOrigin;
 
 @RestController
-@CrossOrigin(origins = "*", allowedHeaders = "*")
+@CrossOrigin(origins = "*",allowedHeaders = "*")
+
 public class AdminController {
 
 	@Autowired

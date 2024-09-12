@@ -1,6 +1,5 @@
 package com.example.main.controller;
 
-import java.io.IOException;
 import java.time.LocalDateTime;
 import java.time.LocalTime;
 import java.util.List;
@@ -20,7 +19,6 @@ import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
-import org.springframework.web.multipart.MultipartFile;
 
 import com.example.main.dto.AttendanceDTO;
 import com.example.main.entity.Attendance;
@@ -30,8 +28,6 @@ import com.example.main.entity.Sessions;
 import com.example.main.entity.SubCourse;
 import com.example.main.entity.Task;
 import com.example.main.entity.Team;
-import com.example.main.repository.SessionRepository;
-import com.example.main.repository.SubCourseRepository;
 import com.example.main.service.EmployeeService;
 import org.springframework.web.bind.annotation.CrossOrigin;
 
@@ -40,12 +36,11 @@ import org.springframework.web.bind.annotation.CrossOrigin;
 public class EmployeeController {
 	@Autowired
 	private EmployeeService employeeService;
-	@Autowired
-	private SubCourseRepository subCourseRepository;
-	@Autowired
-	private SessionRepository sessionRepository;
+	
 
-	@PreAuthorize("hasAnyRole('Developer', 'Tester', 'TeamLead','LMS Admin')")
+	@CrossOrigin(origins = "http://localhost:60003")
+	@PreAuthorize("hasAnyRole('Developer', 'Tester', 'TeamLead','LMS Admin','BDM')")
+
 	@GetMapping("/getEmployeeDetails/{employeeId}")
 	public ResponseEntity<Employee> getEmployeeDetails(@PathVariable String employeeId) throws Exception {
 
@@ -53,7 +48,9 @@ public class EmployeeController {
 		return new ResponseEntity<Employee>(employeeDetails, HttpStatus.OK);
 	}
 
-	@PreAuthorize("hasAnyRole('Developer', 'Tester', 'TeamLead','LMS Admin')")
+	@CrossOrigin(origins = "http://localhost:60003")
+	@PreAuthorize("hasAnyRole('Developer', 'Tester', 'TeamLead','LMS Admin','BDM')")
+
 	@PutMapping("/updateEmployeeDetails/{employeeId}")
 	public ResponseEntity<Employee> updateEmployeeDetails(@PathVariable String employeeId,
 			@RequestBody Employee employee) throws Exception {
@@ -61,7 +58,9 @@ public class EmployeeController {
 		return new ResponseEntity<Employee>(updateEmployeeDetails, HttpStatus.OK);
 	}
 
-	@PreAuthorize("hasAnyRole('Developer', 'Tester','TeamLead','LMS Admin')")
+	@CrossOrigin(origins = "http://localhost:60003")
+	@PreAuthorize("hasAnyRole('Developer', 'Tester','TeamLead','LMS Admin','BDM')")
+
 	@PutMapping("/resetPassword/{employeeId}/{currentPassword}/{newPassword}")
 	public ResponseEntity<Employee> resetPassword(@PathVariable String employeeId, @PathVariable String currentPassword,
 			@PathVariable String newPassword) throws Exception {
