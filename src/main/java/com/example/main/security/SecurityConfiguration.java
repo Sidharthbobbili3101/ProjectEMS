@@ -35,25 +35,43 @@ public class SecurityConfiguration {
             .authorizeHttpRequests(request -> request
                 .requestMatchers("/login", "/addAdmin").permitAll()
                 .anyRequest().authenticated())
-            .authenticationProvider(authenticationProvider())
+            .authenticationProvider(authenticationProvider(userDetailsService))
             .httpBasic(Customizer.withDefaults())
             .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
             .addFilterBefore(jwtFilter, UsernamePasswordAuthenticationFilter.class)
             .build();
     }
 
-	@Bean
-	AuthenticationProvider authenticationProvider() {
-		DaoAuthenticationProvider provider = new DaoAuthenticationProvider();
-		provider.setPasswordEncoder(new BCryptPasswordEncoder(12));
-		provider.setUserDetailsService(userDetailsService);
-
-		return provider;
-	}
-
-	@Bean
-	AuthenticationManager authenticationManager(AuthenticationConfiguration config) throws Exception {
-		return config.getAuthenticationManager();
-
-	}
+//	@Bean
+//	AuthenticationProvider authenticationProvider() {
+//		DaoAuthenticationProvider provider = new DaoAuthenticationProvider();
+//		provider.setPasswordEncoder(new BCryptPasswordEncoder(12));
+//		provider.setUserDetailsService(userDetailsService);
+//
+//		return provider;
+//	}
+//
+//	@Bean
+//	AuthenticationManager authenticationManager(AuthenticationConfiguration config) throws Exception {
+//		return config.getAuthenticationManager();
+//
+//	}
+	 
+	 @Bean
+	  public static AuthenticationManager authenticationManager(AuthenticationConfiguration authenticationConfiguration) throws Exception {
+	    return authenticationConfiguration.getAuthenticationManager();
+	  }
+	  
+	  @Bean
+	  public UserDetailsService userDetailsService() {
+	    return new JwtServiceImpl();
+	  }
+	  
+	  @Bean
+	  public AuthenticationProvider authenticationProvider(UserDetailsService userDetailsService) {
+	    DaoAuthenticationProvider authProvider = new DaoAuthenticationProvider();
+	    authProvider.setUserDetailsService(userDetailsService);
+	    authProvider.setPasswordEncoder(new BCryptPasswordEncoder(12));
+	    return authProvider;
+	  }
 }
