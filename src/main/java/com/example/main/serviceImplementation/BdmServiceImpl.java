@@ -7,7 +7,9 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import com.example.main.entity.Bdm_Client;
+import com.example.main.entity.Deployment;
 import com.example.main.repository.Bdm_Client_Repository;
+import com.example.main.repository.DeploymentRepository;
 import com.example.main.service.BdmService;
 
 @Service
@@ -15,6 +17,9 @@ public class BdmServiceImpl implements BdmService{
 
 	@Autowired
 	private Bdm_Client_Repository bdm_Client_Repository;
+	
+	@Autowired
+	private DeploymentRepository deploymentRepository;
 	
 	@Override
 	public Bdm_Client saveClient(Bdm_Client client) {
@@ -68,4 +73,35 @@ public class BdmServiceImpl implements BdmService{
             return e.getMessage();
         }
     }
+    
+    
+
+
+@Override
+	public List<Deployment> getGoodEmployees() throws Exception {
+		List<Deployment> goodDeployments = deploymentRepository.findByDeploymentStatus("Good");
+		if (goodDeployments.isEmpty()) {
+			throw new Exception("No employees found with Good status");
+		}
+		return goodDeployments;
+	}
+
+	@Override
+	public List<Deployment> getAverageEmployees() throws Exception {
+		List<Deployment> averageDeployments = deploymentRepository.findByDeploymentStatus("Average");
+		if (averageDeployments.isEmpty()) {
+			throw new Exception("No employees found with Average status");
+		}
+		return averageDeployments;
+	}
+
+	@Override
+	public List<Deployment> getPoorEmployees() throws Exception {
+		List<Deployment> poorDeployments = deploymentRepository.findByDeploymentStatus("Poor");
+		if (poorDeployments.isEmpty()) {
+			throw new Exception("No employees found with Poor status");
+		}
+		return poorDeployments;
+	}
+
 }
