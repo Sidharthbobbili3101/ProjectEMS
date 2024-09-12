@@ -28,17 +28,19 @@ public class SecurityConfiguration {
 	@Autowired
 	private UserDetailsService userDetailsService;
 
-	@Bean
-	SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
-
-		return http.csrf(customizer -> customizer.disable())
-				.authorizeHttpRequests(request -> request.requestMatchers("/login","/addAdmin").permitAll()
-						.anyRequest().authenticated())
-				.httpBasic(Customizer.withDefaults())
-				.sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
-				.addFilterBefore(jwtFilter, UsernamePasswordAuthenticationFilter.class)
-				.build();
-	}
+	 @Bean
+    SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
+        return http
+            .csrf(customizer -> customizer.disable())
+            .authorizeHttpRequests(request -> request
+                .requestMatchers("/login", "/addAdmin").permitAll()
+                .anyRequest().authenticated())
+            .authenticationProvider(authenticationProvider())
+            .httpBasic(Customizer.withDefaults())
+            .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
+            .addFilterBefore(jwtFilter, UsernamePasswordAuthenticationFilter.class)
+            .build();
+    }
 
 	@Bean
 	AuthenticationProvider authenticationProvider() {
