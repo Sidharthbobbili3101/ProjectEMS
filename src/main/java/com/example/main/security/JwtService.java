@@ -1,13 +1,10 @@
 
 package com.example.main.security;
 
-import java.util.Base64;
 import java.util.Date;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.function.Function;
-import java.util.logging.Level;
-import java.util.logging.Logger;
 
 import javax.crypto.SecretKey;
 
@@ -17,39 +14,39 @@ import org.springframework.stereotype.Component;
 
 import io.jsonwebtoken.Claims;
 import io.jsonwebtoken.Jwts;
+import io.jsonwebtoken.io.Decoders;
 import io.jsonwebtoken.security.Keys;
-import jakarta.annotation.PostConstruct;
 
 @Component
 public class JwtService {
 
 //	Start main GIT HUB
 
-	private static final Logger LOGGER = Logger.getLogger(JwtService.class.getName());
-
-    @Value("${JWT_SECRET}")
-    private String secretKeyStr;
-
-    private SecretKey secretKey;
-
-    @PostConstruct
-    public void init() {
-        if (secretKeyStr == null || secretKeyStr.isEmpty()) {
-            LOGGER.log(Level.SEVERE, "JWT secret key is missing or empty");
-            throw new RuntimeException("JWT secret key is missing or empty");
-        }
-        try {
-            byte[] keyBytes = Base64.getDecoder().decode(secretKeyStr);
-            secretKey = Keys.hmacShaKeyFor(keyBytes);
-        } catch (Exception e) {
-            LOGGER.log(Level.SEVERE, "Failed to load JWT secret key", e);
-            throw new RuntimeException("Failed to load JWT secret key", e);
-        }
-    }
-
-    public SecretKey getSecretKey() {
-        return secretKey;
-    }
+//	private static final Logger LOGGER = Logger.getLogger(JwtService.class.getName());
+//
+//    @Value("${JWT_SECRET}")
+//    private String secretKeyStr;
+//
+//    private SecretKey secretKey;
+//
+//    @PostConstruct
+//    public void init() {
+//        if (secretKeyStr == null || secretKeyStr.isEmpty()) {
+//            LOGGER.log(Level.SEVERE, "JWT secret key is missing or empty");
+//            throw new RuntimeException("JWT secret key is missing or empty");
+//        }
+//        try {
+//            byte[] keyBytes = Base64.getDecoder().decode(secretKeyStr);
+//            secretKey = Keys.hmacShaKeyFor(keyBytes);
+//        } catch (Exception e) {
+//            LOGGER.log(Level.SEVERE, "Failed to load JWT secret key", e);
+//            throw new RuntimeException("Failed to load JWT secret key", e);
+//        }
+//    }
+//
+//    public SecretKey getSecretKey() {
+//        return secretKey;
+//    }
 
 //	End MAIN GITHUB
 
@@ -57,6 +54,7 @@ public class JwtService {
 //	Start LocalHost
 
 
+<<<<<<< HEAD
 //	@Value("${jwt.secret}")
 //    private String secretkey;
 //	    
@@ -64,6 +62,15 @@ public class JwtService {
 //	        byte[] keyBytes = Decoders.BASE64.decode(secretkey);
 //	        return Keys.hmacShaKeyFor(keyBytes);
 //	    }
+=======
+	@Value("${jwt.secret}")
+    private String secretkey;
+	    
+	    private SecretKey getSecretKey() {
+	        byte[] keyBytes = Decoders.BASE64.decode(secretkey);
+	        return Keys.hmacShaKeyFor(keyBytes);
+	    }
+>>>>>>> Sachin
 
 //   End LocalHost
 
@@ -71,7 +78,7 @@ public class JwtService {
 		Map<String, Object> claims = new HashMap<>();
 
 		return Jwts.builder().claims().add(claims).subject(username).issuedAt(new Date(System.currentTimeMillis()))
-				.expiration(new Date(System.currentTimeMillis() + 1000 * 60 * 60 * 4)) // Token Expiration Up to 4 hours
+				.expiration(new Date(System.currentTimeMillis() + 1000 *60  *60 * 4)) // Token Expiration Up to 4 hours
 				.and().signWith(getSecretKey()).compact();
 
 	}

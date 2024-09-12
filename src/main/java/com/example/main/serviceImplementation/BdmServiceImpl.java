@@ -1,5 +1,8 @@
 package com.example.main.serviceImplementation;
 
+import java.util.List;
+import java.util.NoSuchElementException;
+
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
@@ -45,4 +48,24 @@ public class BdmServiceImpl implements BdmService{
 		return bdm_Client_Repository.save(updateClient);
 	}
 
+	@Override
+	public List<Bdm_Client> getAllClient() {
+
+		 List<Bdm_Client> bdmClient = bdm_Client_Repository.findAll();
+		 return bdmClient;
+	}
+
+
+
+	
+    public String deleteClient(String companyId) {
+        try {
+            Bdm_Client d1 = bdm_Client_Repository.findById(companyId)
+                    .orElseThrow(() -> new NoSuchElementException("Client with ID " + companyId + " not found"));
+            bdm_Client_Repository.delete(d1);
+            return "Client Deleted Successfully";
+        } catch (NoSuchElementException e) {
+            return e.getMessage();
+        }
+    }
 }
