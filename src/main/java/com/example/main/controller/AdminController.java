@@ -1,5 +1,4 @@
 
-
 package com.example.main.controller;
 
 import java.io.IOException;
@@ -29,7 +28,6 @@ import com.example.main.exception.InvalidAdminId;
 import com.example.main.exception.InvalidIdException;
 import com.example.main.service.AdminService;
 
-
 import jakarta.annotation.PostConstruct;
 import jakarta.mail.MessagingException;
 import org.springframework.web.bind.annotation.CrossOrigin;
@@ -41,9 +39,7 @@ public class AdminController {
 	@Autowired
 	private AdminService adminService;
 
-
-
-	//private static final String UPLOAD_DIR = "./uploads";
+	// private static final String UPLOAD_DIR = "./uploads";
 
 	@PostConstruct
 	public void initRoleAndAdmin() {
@@ -247,7 +243,7 @@ public class AdminController {
 	@PreAuthorize("hasAnyRole('LMS Admin','Developer', 'Tester','TeamLead')")
 	@PostMapping("/addSupportRequest")
 	public ResponseEntity<SupportRequest> addSupportRequest(@RequestBody SupportRequest request) throws Exception {
-		
+
 		SupportRequest SupportRequest = adminService.createSupportRequest(request);
 		return new ResponseEntity<SupportRequest>(SupportRequest, HttpStatus.OK);
 	}
@@ -258,35 +254,35 @@ public class AdminController {
 		SupportRequest supportRequest = adminService.getSupportRequestById(ticketId);
 		return new ResponseEntity<SupportRequest>(supportRequest, HttpStatus.OK);
 	}
+
 	@PreAuthorize("hasAnyRole('LMS Admin','Developer', 'Tester')")
 	@GetMapping("/getAllSupportRequest")
-	public ResponseEntity<List<SupportRequest>> getAllSupportRequest()  {
+	public ResponseEntity<List<SupportRequest>> getAllSupportRequest() {
 		List<SupportRequest> supportRequest = adminService.getAllSupportRequest();
 		return new ResponseEntity<List<SupportRequest>>(supportRequest, HttpStatus.OK);
 	}
 
-
 	@PreAuthorize("hasAnyRole('LMS Admin','TeamLead','Developer', 'Tester')")
 	@PutMapping("/updateSupportRequest/{ticketId}")
-	public ResponseEntity<SupportRequest> updateSupportRequest(@PathVariable int ticketId, @RequestBody SupportRequest request)
-			throws InvalidIdException {
-		SupportRequest supportRequest = adminService.updateSupportRequest(ticketId,request);
+	public ResponseEntity<SupportRequest> updateSupportRequest(@PathVariable int ticketId,
+			@RequestBody SupportRequest request) throws InvalidIdException {
+		SupportRequest supportRequest = adminService.updateSupportRequest(ticketId, request);
 		return new ResponseEntity<SupportRequest>(supportRequest, HttpStatus.OK);
 	}
-	
+
 	@PreAuthorize("hasRole('LMS Admin')")
 	@PostMapping("/sendRequestReply/{ticketId}/{employeeId}")
-	public ResponseEntity<String> SendRequestReply(@PathVariable int ticketId, @PathVariable String employeeId, @RequestBody String replyMsg)
-			throws InvalidIdException, UnsupportedEncodingException, MessagingException {
+	public ResponseEntity<String> SendRequestReply(@PathVariable int ticketId, @PathVariable String employeeId,
+			@RequestBody String replyMsg) throws InvalidIdException, UnsupportedEncodingException, MessagingException {
 		String result = adminService.sendRequestReply(ticketId, employeeId, replyMsg);
 		adminService.updateStatusSupportRequest(ticketId);
-		return ResponseEntity.ok(result); 
+		return ResponseEntity.ok(result);
 	}
 
 	@PreAuthorize("hasRole('LMS Admin')")
 	@PostMapping("/addEvent")
 	public ResponseEntity<Event> addEvent(@RequestBody Event event) throws Exception {
-		
+
 		Event save = adminService.createEvent(event);
 		return new ResponseEntity<Event>(save, HttpStatus.OK);
 	}
@@ -297,19 +293,19 @@ public class AdminController {
 		Event event = adminService.getEventById(eventId);
 		return new ResponseEntity<Event>(event, HttpStatus.OK);
 	}
+
 	@PreAuthorize("hasAnyRole('LMS Admin','Developer', 'Tester')")
 	@GetMapping("/getAllEvents")
-	public ResponseEntity<List<Event>> getAllEvents()  {
+	public ResponseEntity<List<Event>> getAllEvents() {
 		List<Event> events = adminService.getAllEvents();
 		return new ResponseEntity<List<Event>>(events, HttpStatus.OK);
 	}
-
 
 	@PreAuthorize("hasRole('LMS Admin')")
 	@PutMapping("/updateEvent/{eventId}")
 	public ResponseEntity<Event> updateEvent(@PathVariable int eventId, @RequestBody Event event)
 			throws InvalidIdException {
-		Event save = adminService.updateEvent(eventId,event);
+		Event save = adminService.updateEvent(eventId, event);
 		return new ResponseEntity<Event>(save, HttpStatus.OK);
 	}
 //	@PreAuthorize("hasRole('Admin')")
@@ -319,7 +315,7 @@ public class AdminController {
 //		String result = adminService.sendRequestReply(ticketId,employeeId,replyMsg);
 //		return new ResponseEntity<String>(result, HttpStatus.OK);
 //	}
-	
+
 	@PreAuthorize("hasRole('LMS Admin')")
 	@PostMapping("/uploadPhotoAdmin/{employeeId}")
 	public ResponseEntity<String> uploadPhoto(@PathVariable String employeeId, @RequestParam("file") MultipartFile file)
@@ -353,4 +349,3 @@ public class AdminController {
 	}
 
 }
-

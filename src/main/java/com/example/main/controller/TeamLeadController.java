@@ -10,6 +10,7 @@ import org.springframework.core.io.ByteArrayResource;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
+import org.springframework.web.bind.annotation.CrossOrigin;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -79,7 +80,7 @@ public class TeamLeadController {
 		}
 	}
 
-	@PreAuthorize("hasRole('TeamLead')")
+	@PreAuthorize("hasAnyRole('LMS Admin','TeamLead')")
 	@PostMapping("/addTeamToEmployee/{employeeId}")
 	public ResponseEntity<Team> addTeamToEmployee(@RequestBody Team team, @PathVariable String employeeId)
 			throws Exception {
@@ -99,7 +100,7 @@ public class TeamLeadController {
 //        }
 //    }
 
-	@PreAuthorize("hasRole('TeamLead')")
+	@PreAuthorize("hasAnyRole('TeamLead','LMS Admin')")
 	@GetMapping("/getAllCourses")
 	public ResponseEntity<List<Course>> getAllCourses() throws Exception {
 
@@ -152,7 +153,7 @@ public class TeamLeadController {
 		return ResponseEntity.ok(course);
 	}
 
-	@PreAuthorize("hasAnyRole('ROLE_TeamLead', 'ROLE_Developer', 'ROLE_Tester','ROLE_Admin')")
+	@PreAuthorize("hasAnyRole('ROLE_TeamLead', 'ROLE_Developer', 'ROLE_Tester','LMS Admin')")
 	@PostMapping("/uploadPhoto/{employeeId}")
 	public ResponseEntity<String> uploadPhoto(@PathVariable String employeeId, @RequestParam("file") MultipartFile file)
 			throws Exception {

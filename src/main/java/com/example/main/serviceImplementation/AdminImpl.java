@@ -7,6 +7,7 @@ import java.nio.file.Path;
 import java.nio.file.Paths;
 import java.nio.file.StandardCopyOption;
 import java.time.LocalDateTime;
+import java.util.ArrayList;
 import java.util.Collections;
 import java.util.Comparator;
 import java.util.HashSet;
@@ -253,8 +254,12 @@ public class AdminImpl implements AdminService {
 
 	@Override
 	public List<Employee> getEmployeesNotAdmin() {
-		List<Employee> list = employeeRepository.findByRolesRoleNameNot("LMS Admin");
-		Collections.sort(list, (e1, e2) -> e1.getFirstName().compareTo(e2.getFirstName()));
+		List<String> roles = new ArrayList<String>();
+		roles.add("TeamLead");
+		roles.add("Developer");
+		roles.add("Tester");
+		List<Employee> list = employeeRepository.findEmployeesByRoles(roles);
+		//Collections.sort(list, (e1, e2) -> e1.getFirstName().compareTo(e2.getFirstName()));
 		// sortEmployeesDescending(list);
 		return list;
 	}

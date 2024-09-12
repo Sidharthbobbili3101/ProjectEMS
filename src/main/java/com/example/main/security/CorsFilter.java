@@ -39,6 +39,7 @@ public class CorsFilter implements Filter {
 		// Allow headers
 		httpServletResponse.setHeader("Access-Control-Allow-Headers",
 				"Content-Type, Authorization, Accept, Origin, X-Requested-With");
+
          httpServletResponse.setHeader("Access-Control-Expose-Headers", "Location");
 		// Max age
 		httpServletResponse.setHeader("Access-Control-Max-Age", "3600");
