@@ -26,4 +26,3 @@ public class Deployment {
     @JoinColumn(name = "employee_id")  // Foreign key reference to the Employee table
     private Employee employee;
 }
-

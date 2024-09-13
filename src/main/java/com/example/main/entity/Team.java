@@ -3,6 +3,7 @@ package com.example.main.entity;
 import java.util.List;
 import java.util.Set;
 
+import com.fasterxml.jackson.annotation.JsonBackReference;
 import com.fasterxml.jackson.annotation.JsonManagedReference;
 
 import jakarta.persistence.CascadeType;
@@ -28,13 +29,13 @@ public class Team {
     private String meetingLink;
 
     @OneToMany(cascade = CascadeType.ALL, fetch = FetchType.LAZY, mappedBy = "team")
-    @JsonManagedReference(value = "team-employees")
+    @JsonManagedReference
     private List<Employee> employee;
     
     
 
     @OneToMany(cascade = CascadeType.ALL, fetch = FetchType.LAZY, mappedBy = "team")
-    @JsonManagedReference(value = "team-sessions")
+    @JsonManagedReference
     private List<Sessions> sessions;
 
     @ManyToMany(fetch = FetchType.EAGER, cascade = CascadeType.ALL)

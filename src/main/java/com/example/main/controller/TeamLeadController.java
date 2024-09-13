@@ -25,6 +25,7 @@ import com.example.main.dto.CourseDto;
 import com.example.main.dto.SessionsDTO;
 import com.example.main.entity.Course;
 import com.example.main.entity.CreateSessionsRequest;
+import com.example.main.entity.Deployment;
 import com.example.main.entity.Employee;
 import com.example.main.entity.Leave;
 import com.example.main.entity.Sessions;
@@ -32,8 +33,8 @@ import com.example.main.entity.SubCourse;
 import com.example.main.entity.Task;
 import com.example.main.entity.Team;
 import com.example.main.exception.InvalidDurationException;
+import com.example.main.exception.ResourceNotFound;
 import com.example.main.service.TeamLeadService;
-import org.springframework.web.bind.annotation.CrossOrigin;
 
 @RestController
 @CrossOrigin(origins = "*", allowedHeaders = "*")
@@ -89,16 +90,6 @@ public class TeamLeadController {
 
 	}
 
-//	@PreAuthorize("hasRole('TeamLead')")
-//	 @GetMapping("/getCoursesByEmployeeId/{employeeId}")
-//    public ResponseEntity<Set<Course>> getCoursesByEmployeeId(@PathVariable String employeeId) {
-//        try {
-//            Set<Course> courses = teamLeadService.getCoursesByEmployeeId(employeeId);
-//            return ResponseEntity.ok(courses);
-//        } catch (Exception e) {
-//            return ResponseEntity.status(HttpStatus.NOT_FOUND).body(null);
-//        }
-//    }
 
 	@PreAuthorize("hasAnyRole('TeamLead','LMS Admin')")
 	@GetMapping("/getAllCourses")
@@ -108,13 +99,13 @@ public class TeamLeadController {
 		return ResponseEntity.ok(list);
 	}
 
-	@PreAuthorize("hasRole('TeamLead')")
-	@GetMapping("/getAllTeams/{employeeId}")
-	public ResponseEntity<List<Team>> getAllTeams(@PathVariable String employeeId) throws Exception {
-		List<Team> teams = teamLeadService.getAllTeams(employeeId);
-		return ResponseEntity.ok(teams);
-
-	}
+	@PreAuthorize("hasAnyRole('TeamLead','LMS Admin')")
+	 @GetMapping("/getAllTeamsByEmployeeId")
+	    public ResponseEntity<List<Team>> getAllTeamsByEmployeeId(@RequestParam String employeeId) throws Exception {
+	  
+	            List<Team> teams = teamLeadService.getAllTeams(employeeId);
+	            return new ResponseEntity<>(teams, HttpStatus.OK);
+	    }
 
 	@PreAuthorize("hasAnyRole('TeamLead','LMS Admin')")
 	@GetMapping("/getTeamByName/{teamName}")
@@ -214,28 +205,6 @@ public class TeamLeadController {
 		return ResponseEntity.ok(list);
 	}
 
-//	 @PreAuthorize("hasRole('TeamLead')")
-//	 @PostMapping("/createSessions/{teamName}/{subCourseName}/{numberOfSessions}")
-//	 public ResponseEntity<List<Sessions>> createSessions(
-//	         @PathVariable String teamName,
-//	         @PathVariable String subCourseName,
-//	         @PathVariable int numberOfSessions, 
-//	         @RequestBody List<LocalDate> dates, 
-//	         @RequestBody SessionsDTO sessionDTO) {
-//
-//	     List<Sessions> sessions = teamLeadService.createSessions(teamName, subCourseName, numberOfSessions, dates, sessionDTO);
-//	     return ResponseEntity.ok(sessions);
-//	 }
-
-//	@PreAuthorize("hasRole('TeamLead')")
-//	@PostMapping("/createSessions/{teamName}/{subCourseName}")
-//    public ResponseEntity<List<Sessions>> createSessions(
-//            @PathVariable String teamName,
-//            @PathVariable String subCourseName,
-//            @RequestBody CreateSessionsRequest request) {
-//        List<Sessions> createdSessions = teamLeadService.createSessions(teamName, subCourseName, request);
-//        return ResponseEntity.ok(createdSessions);
-//    }
 
 	@PreAuthorize("hasRole('TeamLead')")
 	@PostMapping("/createListOfSessions/{teamName}/{subCourseName}")
@@ -327,45 +296,38 @@ public class TeamLeadController {
 		return ResponseEntity.ok(allTask);
 	}
 
-//	@PreAuthorize("hasRole('TeamLead')")
-//	@PostMapping("/saveAttendance/{classId}/{employeeId}/{startTime}/{endTime}")
-//	public ResponseEntity<Attendance> createAttendance(@PathVariable int classId,@PathVariable String employeeId, @PathVariable LocalDateTime startTime,@PathVariable LocalDateTime endTime) throws Exception  {
-//		Attendance attendance = teamLeadService.createAttendance(classId, employeeId, startTime, endTime);
-//        return ResponseEntity.ok(attendance);
-//	}
-//	@PreAuthorize("hasRole('TeamLead')")
-//	@PostMapping("/saveAttendance/{classId}/{startTime}/{endTime}/{employeeId}")
-//    public ResponseEntity<Attendance> createAttendance(@PathVariable int classId,
-//                                                       @PathVariable @DateTimeFormat(iso = DateTimeFormat.ISO.DATE_TIME) LocalDateTime startTime,
-//                                                       @PathVariable @DateTimeFormat(iso = DateTimeFormat.ISO.DATE_TIME) LocalDateTime endTime,
-//                                                       @PathVariable String employeeId) {
-//        try {
-//            Attendance attendance = teamLeadService.createAttendance(classId, employeeId, startTime, endTime);
-//            return ResponseEntity.ok(attendance);
-//        } catch (Exception e) {
-//            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(null);
-//        }
-//    }
-//	
-//	@PreAuthorize("hasRole('TeamLead')")
-//	@GetMapping("/getAttendance/{employeeId}")
-//	public ResponseEntity<Set<Attendance>> getAttendance(@PathVariable String employeeId) throws Exception{
-//		Set<Attendance> attendance = teamLeadService.getAttendance(employeeId);
-//		return ResponseEntity.ok(attendance);
-//		
-//	}
+	@PreAuthorize("hasRole('TeamLead')")
+	@PostMapping("/addDeploymentStatus/{employeeId}/{deploymentStatus}")
+	public ResponseEntity<Deployment> addDeploymentStatus(@PathVariable String employeeId,
+			@PathVariable String deploymentStatus) throws Exception {
+		Deployment deployment = teamLeadService.addDeploymentStatus(employeeId, deploymentStatus);
+		return ResponseEntity.ok(deployment);
+	}
 
-//	
-//	@PreAuthorize("hasRole('TeamLead')")
-//	 @PostMapping("/updateAttendanceStatus/{employeeId}")
-//	    public void updateAttendanceStatus(@PathVariable String employeeId) {
-//	        teamLeadService.updateEmployeeAttendanceStatus(employeeId);
-//	    }
+	@PreAuthorize("hasRole('TeamLead')")
+	@GetMapping("/getDeploymentStatusById/{deploymentId}")
+	public ResponseEntity<Deployment> getDeploymentStatusById(@PathVariable Long deploymentId) throws Exception {
+		Deployment deployment = teamLeadService.getDeploymentStatusById(deploymentId);
+		return ResponseEntity.ok(deployment);
+	}
 
-//	@PreAuthorize("hasRole('TeamLead')")
-//	@GetMapping("/getTasksByTeamLead/{employeeId}")
-//	public ResponseEntity<List<Task>> getTasksByTeamLead(@PathVariable String employeeId) throws Exception {
-//		List<Task> teamlead = teamLeadService.getTasksByTeamlead(employeeId);
-//		return ResponseEntity.ok(teamlead);
-//	}
+	@PreAuthorize("hasRole('TeamLead')")
+	@GetMapping("/getAllDeploymentStatuses")
+	public ResponseEntity<List<Deployment>> getAllDeploymentStatuses() {
+		List<Deployment> deployments = teamLeadService.getAllDeploymentStatuses();
+		return ResponseEntity.ok(deployments);
+	}
+
+	@PreAuthorize("hasRole('TeamLead')")
+	@GetMapping("/getDeploymentsByTeamLead/{teamLeadId}")
+	public List<Deployment> getDeploymentsByTeamLead(@PathVariable String teamLeadId) {
+		return teamLeadService.getDeploymentsByTeamLead(teamLeadId);
+	}
+
+	@PreAuthorize("hasRole('TeamLead')")
+	@PutMapping("/updateDeploymentStatus")
+	public void updateDeploymentStatus(@RequestParam Long deploymentId, @RequestParam String status) {
+		teamLeadService.updateDeploymentStatus(deploymentId, status);
+	}
+
 }

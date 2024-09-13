@@ -2,6 +2,7 @@
 package com.example.main.security;
 
 import java.util.Base64;
+
 import java.util.Date;
 import java.util.HashMap;
 import java.util.Map;
@@ -17,6 +18,7 @@ import org.springframework.stereotype.Component;
 
 import io.jsonwebtoken.Claims;
 import io.jsonwebtoken.Jwts;
+import io.jsonwebtoken.io.Decoders;
 import io.jsonwebtoken.security.Keys;
 import jakarta.annotation.PostConstruct;
 
@@ -25,31 +27,31 @@ public class JwtService {
 
 //	Start main GIT HUB
 
-	private static final Logger LOGGER = Logger.getLogger(JwtService.class.getName());
-
-    @Value("${JWT_SECRET}")
-    private String secretKeyStr;
-
-    private SecretKey secretKey;
-
-    @PostConstruct
-    public void init() {
-        if (secretKeyStr == null || secretKeyStr.isEmpty()) {
-            LOGGER.log(Level.SEVERE, "JWT secret key is missing or empty");
-            throw new RuntimeException("JWT secret key is missing or empty");
-        }
-        try {
-            byte[] keyBytes = Base64.getDecoder().decode(secretKeyStr);
-            secretKey = Keys.hmacShaKeyFor(keyBytes);
-        } catch (Exception e) {
-            LOGGER.log(Level.SEVERE, "Failed to load JWT secret key", e);
-            throw new RuntimeException("Failed to load JWT secret key", e);
-        }
-    }
-
-    public SecretKey getSecretKey() {
-        return secretKey;
-    }
+//	private static final Logger LOGGER = Logger.getLogger(JwtService.class.getName());
+//
+//    @Value("${JWT_SECRET}")
+//    private String secretKeyStr;
+//
+//    private SecretKey secretKey;
+//
+//    @PostConstruct
+//    public void init() {
+//        if (secretKeyStr == null || secretKeyStr.isEmpty()) {
+//            LOGGER.log(Level.SEVERE, "JWT secret key is missing or empty");
+//            throw new RuntimeException("JWT secret key is missing or empty");
+//        }
+//        try {
+//            byte[] keyBytes = Base64.getDecoder().decode(secretKeyStr);
+//            secretKey = Keys.hmacShaKeyFor(keyBytes);
+//        } catch (Exception e) {
+//            LOGGER.log(Level.SEVERE, "Failed to load JWT secret key", e);
+//            throw new RuntimeException("Failed to load JWT secret key", e);
+//        }
+//    }
+//
+//    public SecretKey getSecretKey() {
+//        return secretKey;
+//    }
 
 //	End MAIN GITHUB
 

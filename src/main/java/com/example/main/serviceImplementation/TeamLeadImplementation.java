@@ -19,8 +19,10 @@ import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
 
 import com.example.main.dto.SessionsDTO;
+import com.example.main.entity.AttendedSession;
 import com.example.main.entity.Course;
 import com.example.main.entity.CreateSessionsRequest;
+import com.example.main.entity.Deployment;
 import com.example.main.entity.Employee;
 import com.example.main.entity.Leave;
 import com.example.main.entity.Role;
@@ -30,7 +32,9 @@ import com.example.main.entity.Task;
 import com.example.main.entity.Team;
 import com.example.main.exception.InvalidDurationException;
 import com.example.main.exception.ResourceNotFound;
+import com.example.main.repository.AttendedSessionRepository;
 import com.example.main.repository.CourseRepository;
+import com.example.main.repository.DeploymentRepository;
 import com.example.main.repository.EmployeeRepository;
 import com.example.main.repository.LeaveRepository;
 import com.example.main.repository.SessionRepository;
@@ -64,6 +68,12 @@ public class TeamLeadImplementation implements TeamLeadService {
 
 	@Autowired
 	private LeaveRepository leaveRepository;
+	
+	@Autowired
+	private AttendedSessionRepository attendedSessionRepository;
+	
+	@Autowired
+	private DeploymentRepository deploymentRepository;
 
 	@SuppressWarnings("unused")
 	private static final int MAX_IMAGE_SIZE = 1024 * 1024; // Example: 1 MB
@@ -334,81 +344,6 @@ public class TeamLeadImplementation implements TeamLeadService {
 		return list;
 	}
 
-//	@Override
-//    public List<Sessions> createSessions(String teamName, String subCourseName, int numberOfSessions, List<LocalDate> dates, SessionsDTO sessionDTO) {
-//        Optional<Team> teamOptional = teamRepository.findById(teamName);
-//        if (teamOptional.isEmpty()) {
-//            throw new IllegalArgumentException("Team not found: " + teamName);
-//        }
-//
-//        Team team = teamOptional.get();
-//
-//        // Fetch the SubCourse based on subCourseName
-//        Optional<SubCourse> subCourseOptional = subCourseRepository.findById(subCourseName);
-//        if (subCourseOptional.isEmpty()) {
-//            throw new IllegalArgumentException("SubCourse not found: " + subCourseName);
-//        }
-//
-//        SubCourse subCourse = subCourseOptional.get();
-//
-//        if (dates.size() != numberOfSessions) {
-//            throw new IllegalArgumentException("Number of dates does not match the number of sessions");
-//        }
-//
-//        List<Sessions> sessionsList = new ArrayList<>();
-//        for (int i = 0; i < numberOfSessions; i++) {
-//            Sessions session = new Sessions();
-//            session.setClassDate(dates.get(i));
-//            session.setStartTime(sessionDTO.getStartTime());
-//            session.setEndTime(sessionDTO.getEndTime());
-//
-//            // Calculate class duration based on start and end time
-//            Duration duration = Duration.between(sessionDTO.getStartTime(), sessionDTO.getEndTime());
-//            int classDuration = (int) duration.toMinutes();
-//            session.setClassDuration(classDuration);
-//
-//            session.setMeetingLink(sessionDTO.getMeetingLink());
-//            session.setClassStatus(sessionDTO.getClassStatus());
-//            session.setSessionNumber(i + 1); // Set session number starting from 1
-//            session.setTeam(team);
-//            session.setSubCourse(subCourse);
-//
-//            sessionsList.add(session);
-//        }
-//
-//        return sessionRepository.saveAll(sessionsList);
-//    }
-
-//	 @Override
-//	    public List<Sessions> createSessions(String teamName, String subCourseName, CreateSessionsRequest request) {
-//	        // Fetch the team and subcourse entities
-//	        Team team = teamRepository.findById(teamName)
-//	                .orElseThrow(() -> new RuntimeException("Team not found: " + teamName));
-//	        SubCourse subCourse = subCourseRepository.findById(subCourseName)
-//	                .orElseThrow(() -> new RuntimeException("SubCourse not found: " + subCourseName));
-//
-//	        List<Sessions> createdSessions = new ArrayList<>();
-//
-//	        // Create sessions for each date
-//	        for (LocalDate date : request.getDates()) {
-//	            Sessions newSession = new Sessions();
-//	            newSession.setClassDate(date);
-//	            newSession.setClassDuration(request.getSessionDTO().getClassDuration());
-////	            newSession.setClassStatus(request.getSessionDTO().getClassStatus());
-//	            newSession.setStartTime(request.getSessionDTO().getStartTime());
-//	            newSession.setEndTime(request.getSessionDTO().getEndTime());
-////	            newSession.setSessionNumber(request.getSessionDTO().getSessionNumber());
-////	            newSession.setMeetingLink(request.getSessionDTO().getMeetingLink());
-//	            newSession.setTeam(team);
-//	            newSession.setSubCourse(subCourse);
-//
-//	            Sessions savedSession = sessionRepository.save(newSession);
-//	            createdSessions.add(savedSession);
-//	        }
-//
-//	        return createdSessions;
-//	    }
-
 	@Override
 	public List<Sessions> createListOfSessions(String teamName, String subCourseName, CreateSessionsRequest request)
 			throws Exception {
@@ -568,124 +503,127 @@ public class TeamLeadImplementation implements TeamLeadService {
 
 	}
 
-//	@Override
-//	public Attendance createAttendance(int classId, String employeeId, LocalDateTime startTime, LocalDateTime endTime) throws Exception {
-//	    // Fetch session and employee
-//	    Sessions session = sessionRepository.findById(classId)
-//	            .orElseThrow(() -> new RuntimeException("Session not found"));
-//	    Employee employee = employeeRepository.findById(employeeId)
-//	            .orElseThrow(() -> new Exception("Employee not found"));
-//
-//	    // Validate session times
-//	    LocalDateTime sessionStartTime = session.getStartTime();
-//	    LocalDateTime sessionEndTime = session.getEndTime();
-//	    if (sessionStartTime == null || sessionEndTime == null) {
-//	        throw new RuntimeException("Session times are not properly set");
-//	    }
-//
-//	    // Calculate total meeting duration
-//	    long totalMeetingMinutes = Duration.between(sessionStartTime, sessionEndTime).toMinutes();
-//
-//	    // Validate attendance times
-//	    if (startTime == null || endTime == null) {
-//	        throw new RuntimeException("Attendance times cannot be null");
-//	    }
-//
-//	    // Calculate the attendance duration
-//	    long attendanceMinutes = Duration.between(startTime, endTime).toMinutes();
-//
-//	    // Determine if the employee was present for at least 75% of the meeting
-//	    boolean isPresent = (attendanceMinutes >= totalMeetingMinutes * 0.75);
-//
-//	    // Create and save attendance record
-//	    Attendance attendance = new Attendance();
-//	    attendance.setEmployee(employee);
-//	    attendance.setSession(session);
-//	    attendance.setStartTime(startTime);
-//	    attendance.setEndTime(endTime);
-//	    attendance.setPresent(isPresent);
-//
-//	    return attendanceRepository.save(attendance);
-//	}
-//	@Override
-//    public Attendance createAttendance(int classId, String employeeId, LocalDateTime startTime, LocalDateTime endTime) throws Exception {
-//        Sessions session = sessionRepository.findById(classId)
-//                .orElseThrow(() -> new RuntimeException("Session not found"));
-//        Employee employee = employeeRepository.findById(employeeId)
-//                .orElseThrow(() -> new Exception("Employee not found"));
-//
-//        if (session.getStartTime() == null || session.getEndTime() == null) {
-//            throw new RuntimeException("Session times are not properly set");
-//        }
-//
-//        session.setEmployee(employee);
-//
-//        Attendance attendance = new Attendance();
-//        attendance.setEmployee(employee);
-//        attendance.setSession(session);
-//        attendance.setStartTime(startTime);
-//        attendance.setEndTime(endTime);
-//
-//        Duration totalDuration = Duration.between(session.getStartTime(), session.getEndTime());
-//        Duration attendedDuration = Duration.between(startTime, endTime);
-//
-//        double attendancePercentage = (double) attendedDuration.toMinutes() / totalDuration.toMinutes() * 100;
-//        boolean isPresent = attendancePercentage >= 75;
-//
-//        attendance.setPresent(isPresent);
-//
-//        return attendanceRepository.save(attendance);
-//    }
-//	
-//	@Override
-//    public Set<Attendance> getAttendance(String employeeId) throws Exception {
-//        // Verify that the employee exists
-//        employeeRepository.findById(employeeId)
-//            .orElseThrow(() -> new Exception("Employee not found"));
-//
-//        // Fetch and return the attendances for the given employeeId
-//        return attendanceRepository.findByEmployee_EmployeeId(employeeId);
-//    }
-//
-//	@Override
-//	public void updateEmployeeAttendanceStatus(String employeeId) {
-//        Employee employee = employeeRepository.findById(employeeId).orElseThrow(() -> new RuntimeException("Employee not found"));
-//
-//        List<Attendance> attendances = attendanceRepository.findByEmployeeId(employeeId);
-//        if (attendances.isEmpty()) {
-//            employee.setAttendanceStatus("Absent");
-//            employeeRepository.save(employee);
-//            return;
-//        }
-//
-//        int totalMeetingTimeMinutes = 0;
-//        int attendedTimeMinutes = 0;
-//
-//        for (Attendance attendance : attendances) {
-//            if (attendance.isPresent()) {
-//                LocalDateTime startTime = attendance.getStartTime();
-//                LocalDateTime endTime = attendance.getEndTime();
-//                int durationMinutes = (int) java.time.Duration.between(startTime, endTime).toMinutes();
-//                attendedTimeMinutes += durationMinutes;
-//            }
-//
-//            Sessions session = attendance.getSession();
-//            if (session != null) {
-//                LocalDateTime sessionStart = session.getStartTime();
-//                LocalDateTime sessionEnd = session.getEndTime();
-//                int sessionDurationMinutes = (int) java.time.Duration.between(sessionStart, sessionEnd).toMinutes();
-//                totalMeetingTimeMinutes += sessionDurationMinutes;
-//            }
-//        }
-//
-//        double attendancePercentage = ((double) attendedTimeMinutes / totalMeetingTimeMinutes) * 100;
-//
-//        if (attendancePercentage >= 75) {
-//            employee.setAttendanceStatus("Present");
-//        } else {
-//            employee.setAttendanceStatus("Absent");
-//        }
-//
-//        employeeRepository.save(employee);
-//    }
+	@Override
+	public long getCompletedTasks(String employeeId) {
+		return taskRepository.countByEmployeeIdAndStatus(employeeId, "Completed");
+	}
+
+
+	@Override
+	public void markSessionAsAttended(int sessionId, String employeeId) {
+		Employee employee = employeeRepository.findById(employeeId)
+				.orElseThrow(() -> new RuntimeException("Employee not found"));
+
+		Sessions session = sessionRepository.findById(sessionId)
+				.orElseThrow(() -> new RuntimeException("Session not found"));
+
+		AttendedSession attendedSession = attendedSessionRepository.findByEmployeeAndSession(employee, session)
+				.orElse(new AttendedSession());
+
+		attendedSession.setEmployee(employee);
+		attendedSession.setSession(session);
+		attendedSession.markAsAttended();
+
+		attendedSessionRepository.save(attendedSession);
+	}
+
+
+	@Override
+	public Task getTaskById(String taskId) {
+		return taskRepository.findById(taskId).orElseThrow(() -> new RuntimeException("Task not found"));
+	}
+
+	@Override
+	public List<Task> getTasksByTeamLead(String employeeId) {
+		Employee employee = employeeRepository.findById(employeeId)
+				.orElseThrow(() -> new RuntimeException("Employee not found"));
+
+		return taskRepository.findAllByTeam_Employee_EmployeeId(employeeId);
+	}
+
+
+	@Override
+	public List<Task> getAllTasks() {
+		return taskRepository.findAll();
+	}
+
+	@Override
+	public List<Task> getAllCompletedTasks() {
+		return taskRepository.findAllByStatus("Completed");
+	}
+
+	@Override
+	public long countCompletedTasksByEmployeeId(String employeeId) {
+		return taskRepository.countByEmployeeIdAndStatus(employeeId, "Completed");
+	}
+
+	@Override
+	public List<Task> getCompletedTasksByEmployeeId(String employeeId) {
+		return taskRepository.findByEmployeeIdAndStatus(employeeId, "Completed");
+	}
+	
+	@Override
+	public double calculateAttendancePercentage(String employeeId) {
+		long totalSessions = getTotalSessions(employeeId);
+		long attendedSessions = getAttendedSessions(employeeId);
+		long completedTasks = getCompletedTasks(employeeId);
+
+		long totalCount = totalSessions + completedTasks;
+
+		if (totalCount == 0) {
+			return 0.0;
+		}
+
+		long attendedCount = attendedSessions + completedTasks; // Considering all tasks are marked as completed
+		return (attendedCount / (double) totalCount) * 100;
+	}
+	
+	@Override
+	public long getTotalSessions(String employeeId) {
+		return sessionRepository.countByTeam_Employee_EmployeeId(employeeId);
+	}
+
+	@Override
+	public long getAttendedSessions(String employeeId) {
+		return attendedSessionRepository.countByEmployeeEmployeeIdAndStatus(employeeId, "Attended");
+	}
+	
+	@Override
+	public Deployment addDeploymentStatus(String employeeId, String deploymentStatus) throws Exception {
+		Employee employee = employeeRepository.findById(employeeId)
+				.orElseThrow(() -> new Exception("Employee not found"));
+
+		Deployment deployment = new Deployment();
+		deployment.setEmployee(employee);
+		deployment.setDeploymentStatus(deploymentStatus);
+
+		return deploymentRepository.save(deployment);
+	}
+
+	@Override
+	public Deployment getDeploymentStatusById(Long deploymentId) throws Exception {
+		return deploymentRepository.findById(deploymentId).orElseThrow(() -> new Exception("Deployment not found"));
+	}
+
+	@Override
+	public List<Deployment> getAllDeploymentStatuses() {
+		return deploymentRepository.findAll();
+	}
+	
+	
+	@Override
+	public List<Deployment> getDeploymentsByTeamLead(String teamLeadId) {
+        return deploymentRepository.findByEmployee_Team_TeamLeadId(teamLeadId);
+    }
+	
+	
+	@Override
+	 public void updateDeploymentStatus(Long deploymentId, String status) {
+        Deployment deployment = deploymentRepository.findById(deploymentId).orElse(null);
+        if (deployment != null) {
+            deployment.setDeploymentStatus(status);
+            deploymentRepository.save(deployment);
+        }
+    }
+
 }

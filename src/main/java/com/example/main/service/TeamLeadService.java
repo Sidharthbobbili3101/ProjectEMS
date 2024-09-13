@@ -2,6 +2,7 @@ package com.example.main.service;
 
 import java.io.IOException;
 
+
 import java.util.List;
 import java.util.Set;
 
@@ -10,12 +11,14 @@ import org.springframework.web.multipart.MultipartFile;
 import com.example.main.dto.SessionsDTO;
 import com.example.main.entity.Course;
 import com.example.main.entity.CreateSessionsRequest;
+import com.example.main.entity.Deployment;
 import com.example.main.entity.Employee;
 import com.example.main.entity.Leave;
 import com.example.main.entity.Sessions;
 import com.example.main.entity.SubCourse;
 import com.example.main.entity.Task;
 import com.example.main.entity.Team;
+import com.example.main.exception.ResourceNotFound;
 
 public interface TeamLeadService {
 
@@ -94,4 +97,37 @@ public interface TeamLeadService {
 	public Leave rejectLeave(Long leaveId);
 	
 	public List<Task> getAllTask();
+	
+	long getCompletedTasks(String employeeId);
+
+	void markSessionAsAttended(int sessionId, String employeeId);
+
+	Task getTaskById(String taskId);
+
+	List<Task> getTasksByTeamLead(String employeeId);
+
+	List<Task> getAllTasks();
+
+	List<Task> getAllCompletedTasks();
+
+	long countCompletedTasksByEmployeeId(String employeeId);
+
+	List<Task> getCompletedTasksByEmployeeId(String employeeId);
+
+	double calculateAttendancePercentage(String employeeId);
+
+	long getTotalSessions(String employeeId);
+
+	long getAttendedSessions(String employeeId);
+
+	Deployment addDeploymentStatus(String employeeId, String deploymentStatus) throws Exception;
+
+	Deployment getDeploymentStatusById(Long deploymentId) throws Exception;
+
+	List<Deployment> getAllDeploymentStatuses();
+
+	void updateDeploymentStatus(Long deploymentId, String status);
+
+	List<Deployment> getDeploymentsByTeamLead(String teamLeadId);
+
 }

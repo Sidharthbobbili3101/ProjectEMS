@@ -9,6 +9,11 @@ import com.example.main.entity.Deployment;
 
 @Repository
 public interface DeploymentRepository extends JpaRepository<Deployment, Long>{
-	 List<Deployment> findByDeploymentStatus(String deploymentStatus);
+	  // Find deployments by employee ID
+    List<Deployment> findByEmployee_EmployeeId(String employeeId);
+
+    // Find deployments by team lead ID
+    List<Deployment> findByEmployee_Team_TeamLeadId(String teamLeadId);
+  List<Deployment> findByDeploymentStatus(String deploymentStatus);
 
 }
