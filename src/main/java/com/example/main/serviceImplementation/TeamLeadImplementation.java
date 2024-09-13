@@ -625,5 +625,25 @@ public class TeamLeadImplementation implements TeamLeadService {
             deploymentRepository.save(deployment);
         }
     }
+	
+	 @Override
+	    public List<Employee> getAllEmployeesByTeamLead(String teamLeadId) throws Exception {
+	        // Find all teams led by the given team lead
+	        List<Team> teams = teamRepository.findByTeamLeadId(teamLeadId);
+	        
+	        if (teams.isEmpty()) {
+	            throw new Exception("No teams found for the team lead with ID: " + teamLeadId);
+	        }
 
-}
+	        List<Employee> employees = new ArrayList<>();
+
+	        // Iterate through each team and collect all employees
+	        for (Team team : teams) {
+	            employees.addAll(team.getEmployee());
+	        }
+
+	        return employees;
+	    }
+	}
+
+

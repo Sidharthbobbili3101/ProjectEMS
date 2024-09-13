@@ -58,13 +58,13 @@ public class JwtService {
 	
 //	Start LocalHost
 
-//	@Value("${jwt.secret}")
-//    private String secretkey;
-//	    
-//	    private SecretKey getSecretKey() {
-//	        byte[] keyBytes = Decoders.BASE64.decode(secretkey);
-//	        return Keys.hmacShaKeyFor(keyBytes);
-//	    }
+	@Value("${jwt.secret}")
+    private String secretkey;
+	    
+	    private SecretKey getSecretKey() {
+	        byte[] keyBytes = Decoders.BASE64.decode(secretkey);
+	        return Keys.hmacShaKeyFor(keyBytes);
+	    }
 
 //   End LocalHost
 

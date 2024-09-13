@@ -8,6 +8,7 @@ import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
 
 import com.example.main.entity.Course;
+import com.example.main.entity.Employee;
 import com.example.main.entity.Team;
 
 @Repository
@@ -17,6 +18,8 @@ public interface TeamRepository extends JpaRepository<Team, String> {
 
 	@Query("SELECT DISTINCT team.course FROM Team team JOIN team.employee e WHERE e.employeeId = :employeeId")
 	List<Course> findCoursesByEmployeeId(@Param("employeeId") String employeeId);
+
+	public List<Employee> getEmployeesByTeamLeadId(String teamLeadId);
 
 //	public Team findByTeamName(String teamName);
 

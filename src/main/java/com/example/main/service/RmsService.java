@@ -9,7 +9,7 @@ public interface RmsService {
 
 	public Rms_Interview getInterviewById(int interviewId);
 
-	public List<Rms_Interview> getInterviewsByEmployeeId(String employeeId);
+//	public List<Rms_Interview> getInterviewsByEmployeeId(String employeeId);
 
 	public List<Rms_Interview> getAllInterviews();
 

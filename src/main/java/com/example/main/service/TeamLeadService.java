@@ -130,4 +130,6 @@ public interface TeamLeadService {
 
 	List<Deployment> getDeploymentsByTeamLead(String teamLeadId);
 
+	List<Employee> getAllEmployeesByTeamLead(String teamLeadId) throws Exception;
+
 }

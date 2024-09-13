@@ -100,9 +100,8 @@ public class TeamLeadController {
 	}
 
 	@PreAuthorize("hasAnyRole('TeamLead','LMS Admin')")
-	 @GetMapping("/getAllTeamsByEmployeeId")
-	    public ResponseEntity<List<Team>> getAllTeamsByEmployeeId(@RequestParam String employeeId) throws Exception {
-	  
+	 @GetMapping("/getAllTeams/{employeeId}")
+	    public ResponseEntity<List<Team>> getAllTeams(@PathVariable String employeeId) throws Exception {
 	            List<Team> teams = teamLeadService.getAllTeams(employeeId);
 	            return new ResponseEntity<>(teams, HttpStatus.OK);
 	    }
@@ -328,6 +327,12 @@ public class TeamLeadController {
 	@PutMapping("/updateDeploymentStatus")
 	public void updateDeploymentStatus(@RequestParam Long deploymentId, @RequestParam String status) {
 		teamLeadService.updateDeploymentStatus(deploymentId, status);
+	}
+  
+	@PreAuthorize("hasRole('TeamLead')")
+	@GetMapping("/getAllEmployeesByTeamLead/{teamLeadId}")
+	public List<Employee> getAllEmployeesByTeamLead(@PathVariable String teamLeadId) throws Exception{
+		return teamLeadService.getAllEmployeesByTeamLead(teamLeadId);
 	}
 
 }

@@ -9,7 +9,6 @@ import com.example.main.entity.Deployment;
 
 @Repository
 public interface DeploymentRepository extends JpaRepository<Deployment, Long>{
-
 	  // Find deployments by employee ID
     List<Deployment> findByEmployee_EmployeeId(String employeeId);
 

@@ -26,17 +26,11 @@ public class Rms_Interview {
 	@Id
 	@GeneratedValue(strategy = GenerationType.IDENTITY)
 	private Integer interviewId; // Change to Integer for consistency with auto-increment
-
-	private String interviewTitle;
-	private String interviewDescription;
 	private LocalDateTime interviewDateTime;
 	private String interviewLocation;
 	private String interviewStatus;
-
-	@ManyToOne(fetch = FetchType.LAZY)
-	@JoinColumn(name = "employee_id", nullable = false)
-	@JsonIgnore
-	private Employee employee;
+	private String employeeName;
+	private String employeeEmail;
 
 	@ManyToOne(fetch = FetchType.LAZY)
 	@JoinColumn(name = "team_lead_id", nullable = false)

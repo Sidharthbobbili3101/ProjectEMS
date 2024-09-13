@@ -55,12 +55,12 @@ public class RmsController {
 		return interview != null ? ResponseEntity.ok(interview) : ResponseEntity.notFound().build();
 	}
 
-	@PreAuthorize("hasRole('RMS Admin')")
-	@GetMapping("/getInterviewsByEmployeeId/{employeeId}")
-	public ResponseEntity<List<Rms_Interview>> getInterviewsByEmployeeId(@PathVariable String employeeId) {
-		List<Rms_Interview> interviews = rmsService.getInterviewsByEmployeeId(employeeId);
-		return ResponseEntity.ok(interviews);
-	}
+//	@PreAuthorize("hasRole('RMS Admin')")
+//	@GetMapping("/getInterviewsByEmployeeId/{employeeId}")
+//	public ResponseEntity<List<Rms_Interview>> getInterviewsByEmployeeId(@PathVariable String employeeId) {
+//		List<Rms_Interview> interviews = rmsService.getInterviewsByEmployeeId(employeeId);
+//		return ResponseEntity.ok(interviews);
+//	}
 
 	@PreAuthorize("hasRole('RMS Admin')")
 	@GetMapping("/getAllInterviews")

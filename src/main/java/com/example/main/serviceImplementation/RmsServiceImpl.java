@@ -43,28 +43,25 @@ public class RmsServiceImpl implements RmsService{
 	    Employee teamLead = teamLeadOpt.get();
 
 	    // Set the employee and team lead in the interview
-	    interview.setEmployee(employee);
 	    interview.setTeamLead(teamLead);
 
 	    // Schedule the interview and save it
 	    Rms_Interview scheduledInterview = rms_Interview_Repository.save(interview);
 
 	    // Prepare and send the interview email
-	    try {
-	        emailUtil.interviewMail(
-	            employee.getEmployeeId(),
-	            employee.getFirstName(),
-	            employee.getLastName(),
-	            teamLead.getFirstName() + " " + teamLead.getLastName(),
-	            interview.getInterviewTitle(),
-	            interview.getInterviewDescription(),
-	            interview.getInterviewDateTime().toString(),
-	            interview.getInterviewLocation(),
-	            employee.getEmployeeEmail()
-	        );
-	    } catch (Exception e) {
-	        throw new RuntimeException("Failed to send interview email", e);
-	    }
+//	    try {
+//	        emailUtil.interviewMail(
+//	            employee.getEmployeeId(),
+//	            employee.getFirstName(),
+//	            employee.getLastName(),
+//	            teamLead.getFirstName() + " " + teamLead.getLastName(),
+//	            interview.getInterviewDateTime().toString(),
+//	            interview.getInterviewLocation(),
+//	            employee.getEmployeeEmail()
+//	        );
+//	    } catch (Exception e) {
+//	        throw new RuntimeException("Failed to send interview email", e);
+//	    }
 
 	    return scheduledInterview;
 	}
@@ -75,10 +72,10 @@ public class RmsServiceImpl implements RmsService{
 	        return rms_Interview_Repository.findById(interviewId).orElse(null);
 	    }
 
-	    @Override
-	    public List<Rms_Interview> getInterviewsByEmployeeId(String employeeId) {
-	        return rms_Interview_Repository.findByEmployee_EmployeeId(employeeId);
-	    }
+//	    @Override
+//	    public List<Rms_Interview> getInterviewsByEmployeeId(String employeeId) {
+//	        return rms_Interview_Repository.findByEmployee_EmployeeId(employeeId);
+//	    }
 	   
 	    @Override
 	    public List<Employee> getEmployees() {

@@ -73,10 +73,7 @@ public class Employee implements UserDetails {
 	@OneToMany(mappedBy = "employee", fetch = FetchType.LAZY, cascade = CascadeType.ALL)
 	private Set<Attendance> attendances;
 
-	
-	@OneToOne(mappedBy = "employee")
-    private Deployment deployment;
-	
+
 	@Override
 	public Collection<? extends GrantedAuthority> getAuthorities() {
 		Set<Authority> authorities = new HashSet<>();
