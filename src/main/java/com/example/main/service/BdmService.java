@@ -11,17 +11,16 @@ public interface BdmService {
 
 	List<Bdm_Client> getAllClient();
 	
-	public Bdm_Client getClientDetails(String companyId) throws Exception;
+	public Bdm_Client getClientDetails(int companyId) throws Exception;
 
-	public Bdm_Client updateClientDetails(String companyId, Bdm_Client bdm_Client) throws Exception;
+	public Bdm_Client updateClientDetails(int companyId, Bdm_Client bdm_Client) throws Exception;
 
-	public String deleteClient(String companyId);
+	public String deleteClient(int companyId);
 	
 	List<Deployment> getGoodEmployees() throws Exception;
 
 	List<Deployment> getAverageEmployees() throws Exception;
 
 	List<Deployment> getPoorEmployees() throws Exception;
-
 
 }

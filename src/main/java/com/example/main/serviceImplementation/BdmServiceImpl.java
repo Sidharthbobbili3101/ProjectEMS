@@ -28,7 +28,7 @@ public class BdmServiceImpl implements BdmService{
 	
 
 	@Override
-	public Bdm_Client getClientDetails(String companyId) throws Exception {
+	public Bdm_Client getClientDetails(int companyId) throws Exception {
 
 		Bdm_Client getClient = bdm_Client_Repository.findById(companyId)
 				.orElseThrow(() -> new Exception(" This Employee ID " + companyId + " not found"));
@@ -36,7 +36,7 @@ public class BdmServiceImpl implements BdmService{
 	}
 
 	@Override
-	public Bdm_Client updateClientDetails(String companyId, Bdm_Client bdm_Client) throws Exception {
+	public Bdm_Client updateClientDetails(int companyId, Bdm_Client bdm_Client) throws Exception {
 
 		Bdm_Client updateClient = bdm_Client_Repository.findById(companyId)
 				.orElseThrow(() -> new Exception("Employee ID " + companyId + " not found"));
@@ -63,7 +63,7 @@ public class BdmServiceImpl implements BdmService{
 
 
 	
-    public String deleteClient(String companyId) {
+    public String deleteClient(int companyId) {
         try {
             Bdm_Client d1 = bdm_Client_Repository.findById(companyId)
                     .orElseThrow(() -> new NoSuchElementException("Client with ID " + companyId + " not found"));

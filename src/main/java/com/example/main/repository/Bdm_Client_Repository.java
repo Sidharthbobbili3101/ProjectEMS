@@ -6,6 +6,6 @@ import org.springframework.stereotype.Repository;
 import com.example.main.entity.Bdm_Client;
 
 @Repository
-public interface Bdm_Client_Repository extends JpaRepository<Bdm_Client, String>{
+public interface Bdm_Client_Repository extends JpaRepository<Bdm_Client, Integer>{
 
 }

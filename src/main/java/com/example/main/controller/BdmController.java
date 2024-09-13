@@ -43,14 +43,14 @@ public class BdmController {
 
 	@PreAuthorize("hasRole('BDM')")
 	@GetMapping("/getClientDetails/{companyId}")
-	public ResponseEntity<Bdm_Client> getClientDetails(@PathVariable String companyId) throws Exception {
+	public ResponseEntity<Bdm_Client> getClientDetails(@PathVariable int companyId) throws Exception {
 		Bdm_Client clientDetails = bdmService.getClientDetails(companyId);
 		return ResponseEntity.ok(clientDetails);
 	}
 
 	@PreAuthorize("hasRole('BDM')")
 	@PutMapping("/updateClientDetails/{companyId}")
-	public ResponseEntity<Bdm_Client> updateClientDetails(@PathVariable String companyId,
+	public ResponseEntity<Bdm_Client> updateClientDetails(@PathVariable int companyId,
 			@RequestBody Bdm_Client bdm_Client) throws Exception {
 		Bdm_Client updateClientDetails = bdmService.updateClientDetails(companyId, bdm_Client);
 		return ResponseEntity.ok(updateClientDetails);
@@ -58,7 +58,7 @@ public class BdmController {
 
 	@PreAuthorize("hasRole('BDM')")
 	@DeleteMapping("/deleteClient/{companyId}")
-	public ResponseEntity<String> deleteClient(@PathVariable String companyId) {
+	public ResponseEntity<String> deleteClient(@PathVariable int companyId) {
 		try {
 			String result = bdmService.deleteClient(companyId);
 			return ResponseEntity.ok(result);

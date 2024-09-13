@@ -36,9 +36,7 @@ import org.springframework.web.bind.annotation.CrossOrigin;
 public class EmployeeController {
 	@Autowired
 	private EmployeeService employeeService;
-	
 
-	@CrossOrigin(origins = "http://localhost:60003")
 	@PreAuthorize("hasAnyRole('Developer', 'Tester', 'TeamLead','LMS Admin','BDM')")
 
 	@GetMapping("/getEmployeeDetails/{employeeId}")
@@ -48,7 +46,6 @@ public class EmployeeController {
 		return new ResponseEntity<Employee>(employeeDetails, HttpStatus.OK);
 	}
 
-	@CrossOrigin(origins = "http://localhost:60003")
 	@PreAuthorize("hasAnyRole('Developer', 'Tester', 'TeamLead','LMS Admin','BDM')")
 
 	@PutMapping("/updateEmployeeDetails/{employeeId}")
@@ -58,7 +55,6 @@ public class EmployeeController {
 		return new ResponseEntity<Employee>(updateEmployeeDetails, HttpStatus.OK);
 	}
 
-	@CrossOrigin(origins = "http://localhost:60003")
 	@PreAuthorize("hasAnyRole('Developer', 'Tester','TeamLead','LMS Admin','BDM')")
 
 	@PutMapping("/resetPassword/{employeeId}/{currentPassword}/{newPassword}")
@@ -265,6 +261,7 @@ public class EmployeeController {
 		return new ResponseEntity<Task>(updateTaskStatus, HttpStatus.OK);
 	}
 
+	@PreAuthorize("hasAnyRole('Developer', 'Tester')")
 	@PostMapping("/markSessionAsAttended/{sessionId}/{employeeId}")
 	public ResponseEntity<String> markSessionAsAttended(@PathVariable int sessionId, @PathVariable String employeeId) {
 
