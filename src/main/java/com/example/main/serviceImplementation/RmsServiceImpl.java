@@ -82,7 +82,7 @@ public class RmsServiceImpl implements RmsService{
 	        // Fetch all employees
 	        List<Employee> allEmployees = employeeRepository.findAll();
 
-	        // Filter out employees with the "Admin" role
+	    
 	        List<Employee> nonAdminEmployees = allEmployees.stream()
 	                .filter(employee -> employee.getRoles().stream()
 	                        .noneMatch(role -> role.getRoleName().equalsIgnoreCase("Admin")|| role.getRoleName().equalsIgnoreCase("TeamLead")))
@@ -104,5 +104,15 @@ public class RmsServiceImpl implements RmsService{
 	    public List<Rms_Interview> getAllInterviews() {
 	        return rms_Interview_Repository.findAll();
 	    }
+
+
+//		@Override
+//		public List<Employee> getAllEmployees() {
+//			// TODO Auto-generated method stub
+//			return null;
+//		}
+
+
+		
 
 }

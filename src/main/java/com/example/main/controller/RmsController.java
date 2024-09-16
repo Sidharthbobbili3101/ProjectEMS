@@ -15,6 +15,7 @@ import org.springframework.web.bind.annotation.RestController;
 
 import com.example.main.entity.Employee;
 import com.example.main.entity.Rms_Interview;
+import com.example.main.exception.InvalidAdminId;
 import com.example.main.service.RmsService;
 
 @RestController
@@ -39,6 +40,7 @@ public class RmsController {
 		return new ResponseEntity<List<Employee>>(saveEmployee, HttpStatus.OK);
 
 	}
+
 
 	@PreAuthorize("hasRole('RMS Admin')")
 	@PostMapping("/scheduleInterview/{employeeId}/{teamLeadId}")
@@ -68,4 +70,11 @@ public class RmsController {
 		List<Rms_Interview> interviews = rmsService.getAllInterviews();
 		return ResponseEntity.ok(interviews);
 	}
+	
+//	@PreAuthorize("hasAnyRole('LMS Admin','RMS Admin')")
+//	@GetMapping("/getEmployeeList")
+//	public ResponseEntity<List<Employee>> getAllEmployees() throws InvalidAdminId {
+//	    List<Employee> employees = rmsService.getAllEmployees();
+//	    return new ResponseEntity<>(employees, HttpStatus.OK);
+//	}
 }

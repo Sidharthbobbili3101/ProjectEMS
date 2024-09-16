@@ -18,4 +18,6 @@ public interface RmsService {
 	List<Employee> getEmployees();
 
 	List<Employee> getTeamLeads();
+
+	//List<Employee> getAllEmployees();
 }
