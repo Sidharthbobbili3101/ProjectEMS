@@ -29,13 +29,16 @@ public class Team {
     private String meetingLink;
 
     @OneToMany(cascade = CascadeType.ALL, fetch = FetchType.LAZY, mappedBy = "team")
-    @JsonManagedReference
+//    @JsonManagedReference
+    @JsonManagedReference(value = "team-employees")
     private List<Employee> employee;
     
     
 
     @OneToMany(cascade = CascadeType.ALL, fetch = FetchType.LAZY, mappedBy = "team")
-    @JsonManagedReference
+//    @JsonManagedReference
+    @JsonManagedReference(value = "team-sessions")
+
     private List<Sessions> sessions;
 
     @ManyToMany(fetch = FetchType.EAGER, cascade = CascadeType.ALL)

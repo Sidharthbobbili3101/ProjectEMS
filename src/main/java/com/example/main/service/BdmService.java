@@ -17,10 +17,10 @@ public interface BdmService {
 
 	public String deleteClient(int companyId);
 	
-	List<Deployment> getGoodEmployees() throws Exception;
-
 	List<Deployment> getAverageEmployees() throws Exception;
 
 	List<Deployment> getPoorEmployees() throws Exception;
+	
+	List<Deployment> getGoodEmployees() throws Exception;
 
 }

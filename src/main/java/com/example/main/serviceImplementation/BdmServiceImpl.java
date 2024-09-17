@@ -13,19 +13,18 @@ import com.example.main.repository.DeploymentRepository;
 import com.example.main.service.BdmService;
 
 @Service
-public class BdmServiceImpl implements BdmService{
+public class BdmServiceImpl implements BdmService {
 
 	@Autowired
 	private Bdm_Client_Repository bdm_Client_Repository;
-	
+
 	@Autowired
 	private DeploymentRepository deploymentRepository;
-	
+
 	@Override
 	public Bdm_Client saveClient(Bdm_Client client) {
 		return bdm_Client_Repository.save(client);
 	}
-	
 
 	@Override
 	public Bdm_Client getClientDetails(int companyId) throws Exception {
@@ -56,36 +55,21 @@ public class BdmServiceImpl implements BdmService{
 	@Override
 	public List<Bdm_Client> getAllClient() {
 
-		 List<Bdm_Client> bdmClient = bdm_Client_Repository.findAll();
-		 return bdmClient;
+		List<Bdm_Client> bdmClient = bdm_Client_Repository.findAll();
+		return bdmClient;
 	}
 
-
-
-	
-    public String deleteClient(int companyId) {
-        try {
-            Bdm_Client d1 = bdm_Client_Repository.findById(companyId)
-                    .orElseThrow(() -> new NoSuchElementException("Client with ID " + companyId + " not found"));
-            bdm_Client_Repository.delete(d1);
-            return "Client Deleted Successfully";
-        } catch (NoSuchElementException e) {
-            return e.getMessage();
-        }
-    }
-    
-    
-
-
-@Override
-	public List<Deployment> getGoodEmployees() throws Exception {
-		List<Deployment> goodDeployments = deploymentRepository.findByDeploymentStatus("Good");
-		if (goodDeployments.isEmpty()) {
-			throw new Exception("No employees found with Good status");
+	public String deleteClient(int companyId) {
+		try {
+			Bdm_Client d1 = bdm_Client_Repository.findById(companyId)
+					.orElseThrow(() -> new NoSuchElementException("Client with ID " + companyId + " not found"));
+			bdm_Client_Repository.delete(d1);
+			return "Client Deleted Successfully";
+		} catch (NoSuchElementException e) {
+			return e.getMessage();
 		}
-		return goodDeployments;
 	}
-
+	
 	@Override
 	public List<Deployment> getAverageEmployees() throws Exception {
 		List<Deployment> averageDeployments = deploymentRepository.findByDeploymentStatus("Average");
@@ -102,6 +86,15 @@ public class BdmServiceImpl implements BdmService{
 			throw new Exception("No employees found with Poor status");
 		}
 		return poorDeployments;
+	}
+	
+	@Override
+	public List<Deployment> getGoodEmployees() throws Exception {
+		List<Deployment> goodDeployments = deploymentRepository.findByDeploymentStatus("Good");
+		if (goodDeployments.isEmpty()) {
+			throw new Exception("No employees found with Good status");
+		}
+		return goodDeployments;
 	}
 
 }

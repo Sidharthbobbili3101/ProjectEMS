@@ -67,6 +67,7 @@ public class BdmController {
 		}
 	}
 
+
 	@PreAuthorize("hasRole('BDM')")
 	@GetMapping("/getGoodEmployees")
 	public ResponseEntity<List<Deployment>> getGoodEmployees() throws Exception {
