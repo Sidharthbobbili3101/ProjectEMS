@@ -58,7 +58,9 @@ public class BdmController {
 
 	@PreAuthorize("hasRole('BDM')")
 	@DeleteMapping("/deleteClient/{companyId}")
+
 	public ResponseEntity<String> deleteClient(@PathVariable int companyId) {
+
 		try {
 			String result = bdmService.deleteClient(companyId);
 			return ResponseEntity.ok(result);
@@ -66,6 +68,7 @@ public class BdmController {
 			throw new ResponseStatusException(HttpStatus.NOT_FOUND, e.getMessage(), e);
 		}
 	}
+
 
 
 	@PreAuthorize("hasRole('BDM')")
@@ -88,5 +91,6 @@ public class BdmController {
 		List<Deployment> poorEmployees = bdmService.getPoorEmployees();
 		return ResponseEntity.ok(poorEmployees);
 	}
+
 
 }

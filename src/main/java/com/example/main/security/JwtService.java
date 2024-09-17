@@ -18,7 +18,6 @@ import org.springframework.stereotype.Component;
 
 import io.jsonwebtoken.Claims;
 import io.jsonwebtoken.Jwts;
-import io.jsonwebtoken.io.Decoders;
 import io.jsonwebtoken.security.Keys;
 import jakarta.annotation.PostConstruct;
 
@@ -57,6 +56,7 @@ public class JwtService
 
 //	Start LocalHost
 
+
 	@Value("${jwt.secret}")
     private String secretkey;
 	    
@@ -64,6 +64,7 @@ public class JwtService
 	        byte[] keyBytes = Decoders.BASE64.decode(secretkey);
 	        return Keys.hmacShaKeyFor(keyBytes);
 	    }
+
 
 //   End LocalHost
 
