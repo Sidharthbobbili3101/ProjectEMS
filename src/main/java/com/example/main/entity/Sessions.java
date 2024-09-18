@@ -37,12 +37,11 @@ public class Sessions {
     private LocalTime endTime;
 
     @ManyToOne
-    @JsonBackReference(value = "subcourse-sessions")
+//    @JsonBackReference(value = "subcourse-sessions")
     private SubCourse subCourse;
 
     @ManyToOne
-    @JoinColumn(name = "team_name")
-    @JsonBackReference(value = "team-sessions")
+//    @JsonBackReference(value = "team-sessions")
     private Team team;
 
     

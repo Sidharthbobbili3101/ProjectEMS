@@ -1,8 +1,6 @@
 package com.example.main.service;
 
 import java.io.IOException;
-
-
 import java.util.List;
 import java.util.Set;
 
@@ -18,7 +16,6 @@ import com.example.main.entity.Sessions;
 import com.example.main.entity.SubCourse;
 import com.example.main.entity.Task;
 import com.example.main.entity.Team;
-import com.example.main.exception.ResourceNotFound;
 
 public interface TeamLeadService {
 

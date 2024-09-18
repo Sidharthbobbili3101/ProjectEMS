@@ -1,6 +1,7 @@
 package com.example.main.controller;
 
 import java.time.LocalDateTime;
+
 import java.time.LocalTime;
 import java.util.List;
 import java.util.Map;
@@ -29,7 +30,6 @@ import com.example.main.entity.SubCourse;
 import com.example.main.entity.Task;
 import com.example.main.entity.Team;
 import com.example.main.service.EmployeeService;
-import org.springframework.web.bind.annotation.CrossOrigin;
 
 @RestController
 @CrossOrigin(origins = "*", allowedHeaders = "*")
@@ -56,7 +56,6 @@ public class EmployeeController {
 	}
 
 	@PreAuthorize("hasAnyRole('Developer', 'Tester','TeamLead','LMS Admin','BDM')")
-
 	@PutMapping("/resetPassword/{employeeId}/{currentPassword}/{newPassword}")
 	public ResponseEntity<Employee> resetPassword(@PathVariable String employeeId, @PathVariable String currentPassword,
 			@PathVariable String newPassword) throws Exception {
@@ -83,13 +82,20 @@ public class EmployeeController {
 		return new ResponseEntity<Course>(courseByCourseName, HttpStatus.OK);
 	}
 
+//	@PreAuthorize("hasRole('TeamLead')")
+//	@PostMapping("/assignTasksToTeam/{teamName}")
+//	public ResponseEntity<List<Task>> assignTasksToTeam(@RequestBody List<Task> tasks, @PathVariable String teamName) {
+//		List<Task> assignTasksToTeam = employeeService.assignTasksToTeam(tasks, teamName);
+//		return ResponseEntity.ok(assignTasksToTeam);
+//	}
+
 	@PreAuthorize("hasRole('TeamLead')")
-	@PostMapping("/assignTasksToTeam/{teamName}")
-	public ResponseEntity<List<Task>> assignTasksToTeam(@RequestBody List<Task> tasks, @PathVariable String teamName) {
-		List<Task> assignTasksToTeam = employeeService.assignTasksToTeam(tasks, teamName);
+	@PostMapping("/assignTasksToTeam/{teamName}/{subCourse}")
+	public ResponseEntity<List<Task>> assignTasksToTeam(@RequestBody List<Task> tasks, @PathVariable String teamName, @PathVariable String subCourse) {
+		List<Task> assignTasksToTeam = employeeService.assignTasksToTeam(tasks, teamName, subCourse);
 		return ResponseEntity.ok(assignTasksToTeam);
 	}
-
+	
 	@PreAuthorize("hasAnyRole('Developer', 'Tester')")
 	@GetMapping("/getTasksByEmployeeId/{employeeId}")
 	public ResponseEntity<List<Task>> getTasksByEmployeeId(@PathVariable String employeeId) throws Exception {

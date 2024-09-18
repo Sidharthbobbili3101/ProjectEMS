@@ -1,6 +1,7 @@
 package com.example.main.serviceImplementation;
 
 import java.io.IOException;
+
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
@@ -68,13 +69,14 @@ public class TeamLeadImplementation implements TeamLeadService {
 
 	@Autowired
 	private LeaveRepository leaveRepository;
-	
+
 	@Autowired
 	private AttendedSessionRepository attendedSessionRepository;
-	
+
 	@Autowired
 	private DeploymentRepository deploymentRepository;
 
+	
 	@SuppressWarnings("unused")
 	private static final int MAX_IMAGE_SIZE = 1024 * 1024; // Example: 1 MB
 //	String uploadDir = "C:\\Users\\91910\\Desktop\\LMS_PROJECT\\Photos";
@@ -508,7 +510,6 @@ public class TeamLeadImplementation implements TeamLeadService {
 		return taskRepository.countByEmployeeIdAndStatus(employeeId, "Completed");
 	}
 
-
 	@Override
 	public void markSessionAsAttended(int sessionId, String employeeId) {
 		Employee employee = employeeRepository.findById(employeeId)
@@ -527,7 +528,6 @@ public class TeamLeadImplementation implements TeamLeadService {
 		attendedSessionRepository.save(attendedSession);
 	}
 
-
 	@Override
 	public Task getTaskById(String taskId) {
 		return taskRepository.findById(taskId).orElseThrow(() -> new RuntimeException("Task not found"));
@@ -540,7 +540,6 @@ public class TeamLeadImplementation implements TeamLeadService {
 
 		return taskRepository.findAllByTeam_Employee_EmployeeId(employeeId);
 	}
-
 
 	@Override
 	public List<Task> getAllTasks() {
@@ -561,7 +560,7 @@ public class TeamLeadImplementation implements TeamLeadService {
 	public List<Task> getCompletedTasksByEmployeeId(String employeeId) {
 		return taskRepository.findByEmployeeIdAndStatus(employeeId, "Completed");
 	}
-	
+
 	@Override
 	public double calculateAttendancePercentage(String employeeId) {
 		long totalSessions = getTotalSessions(employeeId);
@@ -577,7 +576,7 @@ public class TeamLeadImplementation implements TeamLeadService {
 		long attendedCount = attendedSessions + completedTasks; // Considering all tasks are marked as completed
 		return (attendedCount / (double) totalCount) * 100;
 	}
-	
+
 	@Override
 	public long getTotalSessions(String employeeId) {
 		return sessionRepository.countByTeam_Employee_EmployeeId(employeeId);
@@ -587,7 +586,7 @@ public class TeamLeadImplementation implements TeamLeadService {
 	public long getAttendedSessions(String employeeId) {
 		return attendedSessionRepository.countByEmployeeEmployeeIdAndStatus(employeeId, "Attended");
 	}
-	
+
 	@Override
 	public Deployment addDeploymentStatus(String employeeId, String deploymentStatus) throws Exception {
 		Employee employee = employeeRepository.findById(employeeId)
@@ -609,14 +608,12 @@ public class TeamLeadImplementation implements TeamLeadService {
 	public List<Deployment> getAllDeploymentStatuses() {
 		return deploymentRepository.findAll();
 	}
-	
-	
+
 	@Override
 	public List<Deployment> getDeploymentsByTeamLead(String teamLeadId) {
-        return deploymentRepository.findByEmployee_Team_TeamLeadId(teamLeadId);
-    }
-	
-	
+		return deploymentRepository.findByEmployee_Team_TeamLeadId(teamLeadId);
+	}
+
 	@Override
 	 public void updateDeploymentStatus(Long deploymentId, String status) {
         Deployment deployment = deploymentRepository.findById(deploymentId).orElse(null);

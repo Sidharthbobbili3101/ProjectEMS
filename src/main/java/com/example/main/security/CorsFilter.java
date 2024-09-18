@@ -1,8 +1,6 @@
 package com.example.main.security;
 
-
 import java.io.IOException;
-
 
 import org.springframework.context.annotation.Configuration;
 import org.springframework.core.Ordered;
@@ -21,17 +19,14 @@ import jakarta.servlet.http.HttpServletResponse;
 @WebFilter("/*")
 @Order(Ordered.HIGHEST_PRECEDENCE)
 
-public class CorsFilter  implements Filter{
+public class CorsFilter implements Filter {
 
-	 
 	@Override
 	public void doFilter(ServletRequest request, ServletResponse response, FilterChain chain)
 			throws IOException, ServletException {
 
 		HttpServletRequest httpServletRequest = (HttpServletRequest) request;
 		HttpServletResponse httpServletResponse = (HttpServletResponse) response;
-		
-	
 
 		// Allow origins
 		httpServletResponse.setHeader("Access-Control-Allow-Origin", "*");
@@ -43,7 +38,7 @@ public class CorsFilter  implements Filter{
 		httpServletResponse.setHeader("Access-Control-Allow-Headers",
 				"Content-Type, Authorization, Accept, Origin, X-Requested-With");
 
-         httpServletResponse.setHeader("Access-Control-Expose-Headers", "Location");
+		httpServletResponse.setHeader("Access-Control-Expose-Headers", "Location");
 		// Max age
 		httpServletResponse.setHeader("Access-Control-Max-Age", "3600");
 

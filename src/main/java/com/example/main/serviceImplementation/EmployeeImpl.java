@@ -1,9 +1,11 @@
 package com.example.main.serviceImplementation;
 
 import java.time.Duration;
+
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.LocalTime;
+import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -64,7 +66,7 @@ public class EmployeeImpl implements EmployeeService {
 
 	@Autowired
 	private AttendedSessionRepository attendedSessionRepository;
-
+	
 //	private final java.nio.file.Path tempLocation = Paths.get("E:\\LMS_Backup_Folder\\TaskFiles");
 //	private final Path finalLocation = Paths.get("E:\\LMS_Backup_Folder\\TaskFiles");
 
@@ -120,14 +122,17 @@ public class EmployeeImpl implements EmployeeService {
 		return courseRepository.findById(courseName).orElse(null);
 	}
 
-	@Override
-	public List<Task> assignTasksToTeam(List<Task> tasks, String teamName) {
+//	@Override
+//	public List<Task> assignTasksToTeam(List<Task> tasks, String teamName) {
+//
+//		Team team = teamRepository.findById(teamName)
+//				.orElseThrow(() -> new RuntimeException("Team not found with name: " + teamName));
+//		tasks.forEach(task -> task.setTeam(team));
+//		return taskRepository.saveAll(tasks);
+//	}
+	
 
-		Team team = teamRepository.findById(teamName)
-				.orElseThrow(() -> new RuntimeException("Team not found with name: " + teamName));
-		tasks.forEach(task -> task.setTeam(team));
-		return taskRepository.saveAll(tasks);
-	}
+
 
 	@Override
 	public List<Task> getTasksByEmployeeId(String employeeId) throws Exception {
@@ -136,6 +141,14 @@ public class EmployeeImpl implements EmployeeService {
 		Team team = teamRepository.findById(employee.getTeam().getTeamName())
 				.orElseThrow(() -> new Exception("No Team found...!!!"));
 		return team.getTask();
+	}
+	@Override
+	public List<Task> assignTasksToTeam(List<Task> tasks, String teamName, String subCourseName) {
+
+		Team team = teamRepository.findById(teamName)
+				.orElseThrow(() -> new RuntimeException("Team not found with name: " + teamName));
+		tasks.forEach(task -> task.setTeam(team));
+		return taskRepository.saveAll(tasks);
 	}
 
 //	@Override
@@ -443,12 +456,24 @@ public class EmployeeImpl implements EmployeeService {
 	}
 
 	@Override
-	public List<Task> getTasksByTeamLead(String employeeId) {
-		Employee employee = employeeRepository.findById(employeeId)
-				.orElseThrow(() -> new RuntimeException("Employee not found"));
+	public List<Task> getTasksByTeamLead(String teamLeadId) {
+        // Step 1: Fetch all teams by teamLeadId
+        List<Team> teams = teamRepository.findByTeamLeadId(teamLeadId);
+        
+        // Step 2: Get all employees from those teams
+        List<String> employeeIds = teams.stream()
+                                        .flatMap(team -> team.getEmployee().stream())
+                                        .map(Employee::getEmployeeId)
+                                        .collect(Collectors.toList());
 
-		return taskRepository.findAllByTeam_Employee_EmployeeId(employeeId);
-	}
+        // Step 3: Fetch tasks for all employees in those teams
+        List<Task> tasks = new ArrayList<>();
+        for (String employeeId : employeeIds) {
+            List<Task> employeeTasks = taskRepository.findAllByTeam_Employee_EmployeeId(employeeId);
+            tasks.addAll(employeeTasks);
+        }
+        return tasks;
+    }
 
 	@Override
 	public List<Task> getAllTasks() {

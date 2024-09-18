@@ -1,6 +1,7 @@
 package com.example.main.controller;
 
 import java.io.IOException;
+
 import java.util.List;
 import java.util.Set;
 import java.util.stream.Collectors;
@@ -33,7 +34,6 @@ import com.example.main.entity.SubCourse;
 import com.example.main.entity.Task;
 import com.example.main.entity.Team;
 import com.example.main.exception.InvalidDurationException;
-import com.example.main.exception.ResourceNotFound;
 import com.example.main.service.TeamLeadService;
 
 @RestController
@@ -89,7 +89,6 @@ public class TeamLeadController {
 		return ResponseEntity.ok(employee);
 
 	}
-
 
 	@PreAuthorize("hasAnyRole('TeamLead','LMS Admin')")
 	@GetMapping("/getAllCourses")
@@ -203,7 +202,6 @@ public class TeamLeadController {
 		List<Task> list = teamLeadService.getTasksByTeamlead(teamName);
 		return ResponseEntity.ok(list);
 	}
-
 
 	@PreAuthorize("hasRole('TeamLead')")
 	@PostMapping("/createListOfSessions/{teamName}/{subCourseName}")
@@ -334,5 +332,19 @@ public class TeamLeadController {
 	public List<Employee> getAllEmployeesByTeamLead(@PathVariable String teamLeadId) throws Exception{
 		return teamLeadService.getAllEmployeesByTeamLead(teamLeadId);
 	}
+
+	@PreAuthorize("hasRole('TeamLead')")
+	@GetMapping("/getAllEmployeesByTeamLead/{teamLeadId}")
+	public List<Employee> getAllEmployeesByTeamLead(@PathVariable String teamLeadId) throws Exception {
+		return teamLeadService.getAllEmployeesByTeamLead(teamLeadId);
+	}
+
+	@PreAuthorize("hasRole('TeamLead')")
+	@GetMapping("/getTaskStatus/{taskId}/{employeeId}")
+	public ResponseEntity<String> getTaskStatus(@PathVariable String taskId, @PathVariable String employeeId) {
+		String status = teamLeadService.getTaskStatus(taskId, employeeId);
+		return ResponseEntity.ok(status);
+	}
+
 
 }

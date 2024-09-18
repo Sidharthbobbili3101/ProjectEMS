@@ -27,7 +27,7 @@ public interface EmployeeService {
 
 	public Course getCourseByCourseName(String courseName);
 
-	List<Task> assignTasksToTeam(List<Task> tasks, String teamName);
+//	List<Task> assignTasksToTeam(List<Task> tasks, String teamName);
 
 	public List<Task> getTasksByEmployeeId(String employeeId) throws Exception;
 
@@ -127,6 +127,8 @@ public interface EmployeeService {
 	List<Sessions> getSessionsBySubCourse(String teamName, String SubCourseName);
 
 	Integer getSubCourseDuration(String subCourseName, String courseName);
+
+	List<Task> assignTasksToTeam(List<Task> tasks, String teamName, String subCourseName);
 
 //	boolean hasEmployeeAttendedSession(Employee employee, Sessions session);
 

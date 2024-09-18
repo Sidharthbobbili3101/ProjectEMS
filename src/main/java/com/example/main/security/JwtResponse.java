@@ -16,5 +16,7 @@ public class JwtResponse {
 	private Employee employee;
 
 	private String jwtToken;
+	
+	private String employeeId;
 
 }
