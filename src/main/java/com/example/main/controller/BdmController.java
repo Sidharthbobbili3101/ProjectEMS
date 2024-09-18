@@ -19,6 +19,7 @@ import org.springframework.web.server.ResponseStatusException;
 
 import com.example.main.entity.Bdm_Client;
 import com.example.main.entity.Deployment;
+import com.example.main.entity.Employee;
 import com.example.main.service.BdmService;
 
 @RestController
@@ -35,11 +36,7 @@ public class BdmController {
 		return ResponseEntity.ok(savedClient);
 	}
 
-	@PreAuthorize("hasRole('BDM')")
-	@GetMapping("/getAllClient")
-	public List<Bdm_Client> getAllClients() {
-		return bdmService.getAllClient();
-	}
+	
 
 	@PreAuthorize("hasRole('BDM')")
 	@GetMapping("/getClientDetails/{companyId}")
@@ -69,8 +66,6 @@ public class BdmController {
 		}
 	}
 
-
-
 	@PreAuthorize("hasRole('BDM')")
 	@GetMapping("/getGoodEmployees")
 	public ResponseEntity<List<Deployment>> getGoodEmployees() throws Exception {
@@ -92,5 +87,20 @@ public class BdmController {
 		return ResponseEntity.ok(poorEmployees);
 	}
 
+
+	@PreAuthorize("hasRole('BDM')")
+	@GetMapping("/getAllClient")
+	public List<Bdm_Client> getAllClients() {
+		return bdmService.getAllClient();
+	}
+	
+	@PreAuthorize("hasRole('BDM')")
+	 @GetMapping("/employees/{roleName}/{status}")
+	    public List<Employee> getEmployeesByRoleAndStatus(
+	            @PathVariable String roleName,
+	            @PathVariable String status) {
+	        return bdmService.getEmployeesByRoleAndStatus(roleName, status);
+	    }
+	
 
 }

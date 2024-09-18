@@ -43,19 +43,19 @@ public class Employee implements UserDetails {
 	private long phoneNumber;
 	private String imagePath;
 	private String dateOfJoin;
-	private String status;
+	private String status; 
 
 //	@Column(name = "image_bytes", columnDefinition = "LONGBLOB")
 //	private byte[] imageBytes;
+
 
 	@ManyToMany(fetch = FetchType.EAGER, cascade = CascadeType.ALL)
 	@JoinTable(name = "Employee_Roles", joinColumns = { @JoinColumn(name = "Employee_Id") }, inverseJoinColumns = {
 			@JoinColumn(name = "Role_Name") })
 	private Set<Role> roles = new HashSet<>();
-	
+
 	@OneToMany(mappedBy = "employee", cascade = CascadeType.ALL, fetch = FetchType.LAZY)
 	private Set<AttendedSession> attendedSessions = new HashSet<>();
-
 
 	@ManyToOne
 	@JsonBackReference(value = "team-employees")
@@ -64,10 +64,9 @@ public class Employee implements UserDetails {
 	@ManyToMany(fetch = FetchType.LAZY)
 	@JoinTable(name = "employee_sessions", joinColumns = @JoinColumn(name = "employee_id"), inverseJoinColumns = @JoinColumn(name = "session_id"))
 	private Set<Sessions> sessions;
-	
+
 	@OneToMany(mappedBy = "employee", cascade = CascadeType.ALL, fetch = FetchType.LAZY)
 	private Set<Leave> leaves = new HashSet<>();
-
 
 	@OneToMany(mappedBy = "employee", fetch = FetchType.LAZY, cascade = CascadeType.ALL)
 	private Set<Attendance> attendances;

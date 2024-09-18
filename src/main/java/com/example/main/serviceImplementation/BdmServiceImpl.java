@@ -2,14 +2,19 @@ package com.example.main.serviceImplementation;
 
 import java.util.List;
 import java.util.NoSuchElementException;
+import java.util.stream.Collectors;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import com.example.main.entity.Bdm_Client;
 import com.example.main.entity.Deployment;
+import com.example.main.entity.Employee;
+import com.example.main.entity.Role;
 import com.example.main.repository.Bdm_Client_Repository;
 import com.example.main.repository.DeploymentRepository;
+import com.example.main.repository.EmployeeRepository;
+import com.example.main.repository.RoleRepository;
 import com.example.main.service.BdmService;
 
 @Service
@@ -20,6 +25,9 @@ public class BdmServiceImpl implements BdmService {
 
 	@Autowired
 	private DeploymentRepository deploymentRepository;
+
+	@Autowired
+	private EmployeeRepository employeeRepository;
 
 	@Override
 	public Bdm_Client saveClient(Bdm_Client client) {
@@ -69,7 +77,7 @@ public class BdmServiceImpl implements BdmService {
 			return e.getMessage();
 		}
 	}
-	
+
 	@Override
 	public List<Deployment> getAverageEmployees() throws Exception {
 		List<Deployment> averageDeployments = deploymentRepository.findByDeploymentStatus("Average");
@@ -87,7 +95,7 @@ public class BdmServiceImpl implements BdmService {
 		}
 		return poorDeployments;
 	}
-	
+
 	@Override
 	public List<Deployment> getGoodEmployees() throws Exception {
 		List<Deployment> goodDeployments = deploymentRepository.findByDeploymentStatus("Good");
@@ -95,6 +103,11 @@ public class BdmServiceImpl implements BdmService {
 			throw new Exception("No employees found with Good status");
 		}
 		return goodDeployments;
+	}
+
+	@Override
+	public List<Employee> getEmployeesByRoleAndStatus(String roleName, String status) {
+		return employeeRepository.findByRoleAndStatus(roleName, status);
 	}
 
 }

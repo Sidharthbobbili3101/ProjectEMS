@@ -4,6 +4,7 @@ import java.util.List;
 
 import com.example.main.entity.Bdm_Client;
 import com.example.main.entity.Deployment;
+import com.example.main.entity.Employee;
 
 public interface BdmService {
 
@@ -22,5 +23,9 @@ public interface BdmService {
 	List<Deployment> getPoorEmployees() throws Exception;
 	
 	List<Deployment> getGoodEmployees() throws Exception;
+
+	List<Employee> getEmployeesByRoleAndStatus(String roleName, String status);
+
+
 
 }
