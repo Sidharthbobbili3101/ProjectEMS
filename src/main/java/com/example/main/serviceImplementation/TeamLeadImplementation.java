@@ -77,6 +77,9 @@ public class TeamLeadImplementation implements TeamLeadService {
 
 	@Autowired
 	private DeploymentRepository deploymentRepository;
+	
+	@Autowired
+	private EmployeeTaskStatusRepository taskStatusRepository;
 
 
 	@SuppressWarnings("unused")
@@ -669,6 +672,13 @@ public class TeamLeadImplementation implements TeamLeadService {
 	@Override
 	public List<EmployeeTaskStatus> getTaskStatusByTaskId(String taskId) {
 		   return taskStatusRepository.findByTask_Id(taskId);
+	}
+
+	@Override
+	public void updateDeploymentStatus(Long deploymentId, String status) {
+		// TODO Auto-generated method stub
+		
+
 	}
 
 }

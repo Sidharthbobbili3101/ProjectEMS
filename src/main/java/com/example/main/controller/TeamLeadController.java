@@ -328,12 +328,6 @@ public class TeamLeadController {
 		teamLeadService.updateDeploymentStatus(deploymentId, status);
 	}
 
-	@PreAuthorize("hasRole('TeamLead')")
-	@GetMapping("/getAllEmployeesByTeamLead/{teamLeadId}")
-	public List<Employee> getAllEmployeesByTeamLead(@PathVariable String teamLeadId) throws Exception {
-		return teamLeadService.getAllEmployeesByTeamLead(teamLeadId);
-	}
-
 
 	@PreAuthorize("hasRole('TeamLead')")
 	@GetMapping("/getAllEmployeesByTeamLead/{teamLeadId}")
@@ -341,12 +335,6 @@ public class TeamLeadController {
 		return teamLeadService.getAllEmployeesByTeamLead(teamLeadId);
 	}
 
-	@PreAuthorize("hasRole('TeamLead')")
-	@GetMapping("/getTaskStatus/{taskId}/{employeeId}")
-	public ResponseEntity<String> getTaskStatus(@PathVariable String taskId, @PathVariable String employeeId) {
-		String status = teamLeadService.getTaskStatus(taskId, employeeId);
-		return ResponseEntity.ok(status);
-	}
-
+	
 
 }
