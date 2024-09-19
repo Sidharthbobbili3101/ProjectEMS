@@ -30,6 +30,6 @@ public class Task {
     @ManyToOne
     private SubCourse subCourse;
 
-    @ManyToMany(mappedBy = "tasks")
-    private Set<Employee> employees; // Many-to-many relationship with Employee
+//    @ManyToMany(mappedBy = "task")
+//    private Set<Employee> employees; // Many-to-many relationship with Employee
 }
