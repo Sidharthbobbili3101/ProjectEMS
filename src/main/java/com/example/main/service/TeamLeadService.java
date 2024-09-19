@@ -11,6 +11,7 @@ import com.example.main.entity.Course;
 import com.example.main.entity.CreateSessionsRequest;
 import com.example.main.entity.Deployment;
 import com.example.main.entity.Employee;
+import com.example.main.entity.EmployeeTaskStatus;
 import com.example.main.entity.Leave;
 import com.example.main.entity.Sessions;
 import com.example.main.entity.SubCourse;
@@ -128,5 +129,15 @@ public interface TeamLeadService {
 	List<Deployment> getDeploymentsByTeamLead(String teamLeadId);
 
 	List<Employee> getAllEmployeesByTeamLead(String teamLeadId) throws Exception;
+
+	List<EmployeeTaskStatus> getTaskStatusByEmployee(String employeeId);
+
+	EmployeeTaskStatus updateTaskStatus(Long id, String status);
+
+	List<EmployeeTaskStatus> getTaskStatusByTaskId(String taskId);
+
+	EmployeeTaskStatus assignTaskToEmployee(EmployeeTaskStatus taskStatus);
+
+	List<Employee> getEmployeesByTeam(String teamName);
 
 }

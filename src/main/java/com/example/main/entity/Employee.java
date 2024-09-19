@@ -2,6 +2,7 @@ package com.example.main.entity;
 
 import java.util.Collection;
 import java.util.HashSet;
+import java.util.List;
 import java.util.Set;
 
 import org.springframework.security.core.GrantedAuthority;
@@ -43,11 +44,10 @@ public class Employee implements UserDetails {
 	private long phoneNumber;
 	private String imagePath;
 	private String dateOfJoin;
-	private String status; 
+	private String status;
 
 //	@Column(name = "image_bytes", columnDefinition = "LONGBLOB")
 //	private byte[] imageBytes;
-
 
 	@ManyToMany(fetch = FetchType.EAGER, cascade = CascadeType.ALL)
 	@JoinTable(name = "Employee_Roles", joinColumns = { @JoinColumn(name = "Employee_Id") }, inverseJoinColumns = {
@@ -70,6 +70,10 @@ public class Employee implements UserDetails {
 
 	@OneToMany(mappedBy = "employee", fetch = FetchType.LAZY, cascade = CascadeType.ALL)
 	private Set<Attendance> attendances;
+
+	@OneToMany(mappedBy = "employee")
+	@JsonManagedReference
+	private List<EmployeeTaskStatus> taskStatuses;
 
 	@Override
 	public Collection<? extends GrantedAuthority> getAuthorities() {

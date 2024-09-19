@@ -25,6 +25,7 @@ import com.example.main.entity.Course;
 import com.example.main.entity.CreateSessionsRequest;
 import com.example.main.entity.Deployment;
 import com.example.main.entity.Employee;
+import com.example.main.entity.EmployeeTaskStatus;
 import com.example.main.entity.Leave;
 import com.example.main.entity.Role;
 import com.example.main.entity.Sessions;
@@ -37,6 +38,7 @@ import com.example.main.repository.AttendedSessionRepository;
 import com.example.main.repository.CourseRepository;
 import com.example.main.repository.DeploymentRepository;
 import com.example.main.repository.EmployeeRepository;
+import com.example.main.repository.EmployeeTaskStatusRepository;
 import com.example.main.repository.LeaveRepository;
 import com.example.main.repository.SessionRepository;
 import com.example.main.repository.SubCourseRepository;
@@ -76,7 +78,7 @@ public class TeamLeadImplementation implements TeamLeadService {
 	@Autowired
 	private DeploymentRepository deploymentRepository;
 
-	
+
 	@SuppressWarnings("unused")
 	private static final int MAX_IMAGE_SIZE = 1024 * 1024; // Example: 1 MB
 //	String uploadDir = "C:\\Users\\91910\\Desktop\\LMS_PROJECT\\Photos";
@@ -615,32 +617,58 @@ public class TeamLeadImplementation implements TeamLeadService {
 	}
 
 	@Override
-	 public void updateDeploymentStatus(Long deploymentId, String status) {
-        Deployment deployment = deploymentRepository.findById(deploymentId).orElse(null);
-        if (deployment != null) {
-            deployment.setDeploymentStatus(status);
-            deploymentRepository.save(deployment);
-        }
-    }
-	
-	 @Override
-	    public List<Employee> getAllEmployeesByTeamLead(String teamLeadId) throws Exception {
-	        // Find all teams led by the given team lead
-	        List<Team> teams = teamRepository.findByTeamLeadId(teamLeadId);
-	        
-	        if (teams.isEmpty()) {
-	            throw new Exception("No teams found for the team lead with ID: " + teamLeadId);
-	        }
+	public List<Employee> getAllEmployeesByTeamLead(String teamLeadId) throws Exception {
+		// Find all teams led by the given team lead
+		List<Team> teams = teamRepository.findByTeamLeadId(teamLeadId);
 
-	        List<Employee> employees = new ArrayList<>();
+		if (teams.isEmpty()) {
+			throw new Exception("No teams found for the team lead with ID: " + teamLeadId);
+		}
 
-	        // Iterate through each team and collect all employees
-	        for (Team team : teams) {
-	            employees.addAll(team.getEmployee());
-	        }
+		List<Employee> employees = new ArrayList<>();
 
-	        return employees;
-	    }
+		// Iterate through each team and collect all employees
+		for (Team team : teams) {
+			employees.addAll(team.getEmployee());
+		}
+
+		return employees;
 	}
 
+	@Override
+	public List<EmployeeTaskStatus> getTaskStatusByEmployee(String employeeId) {
+		
+		Employee employee = employeeRepository.findById(employeeId)
+				.orElseThrow(() -> new RuntimeException("Employee not found"));
+		List<EmployeeTaskStatus> statuses = employee.getTaskStatuses();
+		return statuses;
+		}
 
+	 public List<EmployeeTaskStatus> getTaskStatusesByTaskId(String taskId) {
+	        return taskStatusRepository.findByTask_Id(taskId);
+	    }
+
+	@Override
+	public EmployeeTaskStatus updateTaskStatus(Long id, String status) {
+		EmployeeTaskStatus taskStatus = taskStatusRepository.findById(id)
+				.orElseThrow(() -> new RuntimeException("Task not found"));
+		taskStatus.setStatus(status);
+		return taskStatusRepository.save(taskStatus);
+	}
+
+	@Override
+	public EmployeeTaskStatus assignTaskToEmployee(EmployeeTaskStatus taskStatus) {
+		return taskStatusRepository.save(taskStatus);
+	}
+	
+	 @Override
+	    public List<Employee> getEmployeesByTeam(String teamName) {
+	        return employeeRepository.findByTeam_TeamName(teamName);
+	    }
+
+	@Override
+	public List<EmployeeTaskStatus> getTaskStatusByTaskId(String taskId) {
+		   return taskStatusRepository.findByTask_Id(taskId);
+	}
+
+}

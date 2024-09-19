@@ -28,6 +28,7 @@ import com.example.main.entity.Course;
 import com.example.main.entity.CreateSessionsRequest;
 import com.example.main.entity.Deployment;
 import com.example.main.entity.Employee;
+import com.example.main.entity.EmployeeTaskStatus;
 import com.example.main.entity.Leave;
 import com.example.main.entity.Sessions;
 import com.example.main.entity.SubCourse;
@@ -99,11 +100,11 @@ public class TeamLeadController {
 	}
 
 	@PreAuthorize("hasAnyRole('TeamLead','LMS Admin')")
-	 @GetMapping("/getAllTeams/{employeeId}")
-	    public ResponseEntity<List<Team>> getAllTeams(@PathVariable String employeeId) throws Exception {
-	            List<Team> teams = teamLeadService.getAllTeams(employeeId);
-	            return new ResponseEntity<>(teams, HttpStatus.OK);
-	    }
+	@GetMapping("/getAllTeams/{employeeId}")
+	public ResponseEntity<List<Team>> getAllTeams(@PathVariable String employeeId) throws Exception {
+		List<Team> teams = teamLeadService.getAllTeams(employeeId);
+		return new ResponseEntity<>(teams, HttpStatus.OK);
+	}
 
 	@PreAuthorize("hasAnyRole('TeamLead','LMS Admin')")
 	@GetMapping("/getTeamByName/{teamName}")
@@ -326,12 +327,13 @@ public class TeamLeadController {
 	public void updateDeploymentStatus(@RequestParam Long deploymentId, @RequestParam String status) {
 		teamLeadService.updateDeploymentStatus(deploymentId, status);
 	}
-  
+
 	@PreAuthorize("hasRole('TeamLead')")
 	@GetMapping("/getAllEmployeesByTeamLead/{teamLeadId}")
-	public List<Employee> getAllEmployeesByTeamLead(@PathVariable String teamLeadId) throws Exception{
+	public List<Employee> getAllEmployeesByTeamLead(@PathVariable String teamLeadId) throws Exception {
 		return teamLeadService.getAllEmployeesByTeamLead(teamLeadId);
 	}
+
 
 	@PreAuthorize("hasRole('TeamLead')")
 	@GetMapping("/getAllEmployeesByTeamLead/{teamLeadId}")
