@@ -12,7 +12,7 @@ public interface EmployeeTaskStatusRepository extends JpaRepository<EmployeeTask
 
 //	List<EmployeeTaskStatus> findByEmployeeId(String employeeId);
 	
-    List<EmployeeTaskStatus> findByTask_Id(String taskId);
+//    List<EmployeeTaskStatus> findByTask_Id(String taskId);
 
 
 }

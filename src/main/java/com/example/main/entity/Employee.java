@@ -1,8 +1,8 @@
+
 package com.example.main.entity;
 
 import java.util.Collection;
 import java.util.HashSet;
-import java.util.List;
 import java.util.Set;
 
 import org.springframework.security.core.GrantedAuthority;
@@ -54,7 +54,7 @@ public class Employee implements UserDetails {
 	@JoinTable(name = "Employee_Roles", joinColumns = { @JoinColumn(name = "Employee_Id") }, inverseJoinColumns = {
 			@JoinColumn(name = "Role_Name") })
 	private Set<Role> roles = new HashSet<>();
-
+	
 	@OneToMany(mappedBy = "employee", cascade = CascadeType.ALL, fetch = FetchType.LAZY)
 	private Set<AttendedSession> attendedSessions = new HashSet<>();
 
@@ -66,17 +66,16 @@ public class Employee implements UserDetails {
 	@ManyToMany(fetch = FetchType.LAZY)
 	@JoinTable(name = "employee_sessions", joinColumns = @JoinColumn(name = "employee_id"), inverseJoinColumns = @JoinColumn(name = "session_id"))
 	private Set<Sessions> sessions;
-
+	
 	@OneToMany(mappedBy = "employee", cascade = CascadeType.ALL, fetch = FetchType.LAZY)
 	private Set<Leave> leaves = new HashSet<>();
 
+
 	@OneToMany(mappedBy = "employee", fetch = FetchType.LAZY, cascade = CascadeType.ALL)
 	private Set<Attendance> attendances;
-
-	@OneToMany(mappedBy = "employee")
-	@JsonManagedReference
-	private List<EmployeeTaskStatus> taskStatuses;
-
+	
+	
+	
 	@Override
 	public Collection<? extends GrantedAuthority> getAuthorities() {
 		Set<Authority> authorities = new HashSet<>();

@@ -25,13 +25,9 @@ public class EmployeeTaskStatus {
 
     private String status; // Status can be 'Complete' or 'Incomplete'
 
-    // Relationship to Employee
-    @ManyToOne(fetch = FetchType.EAGER)
-    @JsonBackReference
-    private Employee employee;
+   
 
     // Relationship to Task
     @ManyToOne
-    @JoinColumn(name = "task_id")
     private Task task;
 }

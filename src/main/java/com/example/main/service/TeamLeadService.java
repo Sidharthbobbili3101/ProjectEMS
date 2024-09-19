@@ -134,10 +134,12 @@ public interface TeamLeadService {
 
 	EmployeeTaskStatus updateTaskStatus(Long id, String status);
 
-	List<EmployeeTaskStatus> getTaskStatusByTaskId(String taskId);
+//	List<EmployeeTaskStatus> getTaskStatusByTaskId(String taskId);
 
 	EmployeeTaskStatus assignTaskToEmployee(EmployeeTaskStatus taskStatus);
 
 	List<Employee> getEmployeesByTeam(String teamName);
+
+	EmployeeTaskStatus updateTaskStatusForEmployee(String employeeId, String taskId, String newStatus);
 
 }

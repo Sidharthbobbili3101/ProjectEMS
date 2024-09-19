@@ -31,9 +31,12 @@ public class Team {
 //    @JsonManagedReference
     @JsonManagedReference(value = "team-employees")
     private List<Employee> employee;
+    
+    
 
     @OneToMany(cascade = CascadeType.ALL, fetch = FetchType.LAZY, mappedBy = "team")
     @JsonManagedReference(value = "team-sessions")
+
     private List<Sessions> sessions;
 
     
@@ -41,5 +44,6 @@ public class Team {
     private Set<Course> course;
 
     @OneToMany(cascade = CascadeType.ALL, fetch = FetchType.LAZY, mappedBy = "team")
+    @JsonManagedReference
     private List<Task> task;
 }

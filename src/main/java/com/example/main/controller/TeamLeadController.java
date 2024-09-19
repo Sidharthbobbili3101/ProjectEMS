@@ -334,6 +334,24 @@ public class TeamLeadController {
 	public List<Employee> getAllEmployeesByTeamLead(@PathVariable String teamLeadId) throws Exception {
 		return teamLeadService.getAllEmployeesByTeamLead(teamLeadId);
 	}
+	
+	
+	@PreAuthorize("hasRole('TeamLead')")
+	 @GetMapping("/getTaskStatusByEmployee/{employeeId}")
+	    public ResponseEntity<List<EmployeeTaskStatus>> getTaskStatusByEmployee(@PathVariable String employeeId) {
+	        List<EmployeeTaskStatus> statuses = teamLeadService.getTaskStatusByEmployee(employeeId);
+	        return ResponseEntity.ok(statuses);
+	    }
+
+	    // Update task status for an employee
+		@PreAuthorize("hasRole('TeamLead')")
+	    @PutMapping("/updateTaskStatusForEmployee/{employeeId}/{taskId}/{newStatus}")
+	    public ResponseEntity<EmployeeTaskStatus> updateTaskStatusForEmployee(@PathVariable String employeeId, 
+	                                                               @PathVariable String taskId, 
+	                                                               @PathVariable String newStatus) {
+	        EmployeeTaskStatus updatedStatus = teamLeadService.updateTaskStatusForEmployee(employeeId, taskId, newStatus);
+	        return ResponseEntity.ok(updatedStatus);
+	    }
 
 	
 
