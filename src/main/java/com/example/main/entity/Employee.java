@@ -61,7 +61,8 @@ public class Employee implements UserDetails {
 	@ManyToOne
 	@JsonBackReference(value = "team-employees")
 	private Team team;
-
+	
+	 
 	@ManyToMany(fetch = FetchType.LAZY)
 	@JoinTable(name = "employee_sessions", joinColumns = @JoinColumn(name = "employee_id"), inverseJoinColumns = @JoinColumn(name = "session_id"))
 	private Set<Sessions> sessions;
@@ -84,6 +85,31 @@ public class Employee implements UserDetails {
 		});
 		return authorities;
 	}
+	
+	 @ManyToMany(fetch = FetchType.LAZY, cascade = CascadeType.ALL)
+	    @JoinTable(
+	        name = "Employee_Bdm_Clients",
+	        joinColumns = @JoinColumn(name = "employee_id"),
+	        inverseJoinColumns = @JoinColumn(name = "company_id")
+	    )
+	    @JsonManagedReference
+	    private Set<Bdm_Client> bdmClients = new HashSet<>();
+
+	    @Override
+	    public int hashCode() {
+	        // Use only employeeId for hashCode, avoiding cyclic references
+	        return employeeId != null ? employeeId.hashCode() : 0;
+	    }
+
+	    @Override
+	    public boolean equals(Object obj) {
+	        if (this == obj)
+	            return true;
+	        if (obj == null || getClass() != obj.getClass())
+	            return false;
+	        Employee other = (Employee) obj;
+	        return employeeId != null && employeeId.equals(other.employeeId);
+	    }
 
 	@Override
 	public String getPassword() {

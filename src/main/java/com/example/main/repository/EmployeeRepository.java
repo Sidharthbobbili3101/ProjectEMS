@@ -58,5 +58,10 @@ public interface EmployeeRepository extends JpaRepository<Employee, String> {
     List<Employee> findByTeam_TeamName(@Param("teamName") String teamName);
 
 //	Employee getEmployeeById(String employeeId);
+	
+	
+	
+	 @Query("SELECT e FROM Employee e JOIN e.roles r WHERE r.roleName = :roleName AND e.status = :status")
+	    List<Employee> findByRoleAndStatus(@Param("roleName") String roleName, @Param("status") String status);
 
 }

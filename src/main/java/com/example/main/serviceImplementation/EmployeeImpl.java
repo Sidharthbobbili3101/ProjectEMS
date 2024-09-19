@@ -151,31 +151,6 @@ public class EmployeeImpl implements EmployeeService {
 		return taskRepository.saveAll(tasks);
 	}
 
-//	@Override
-//	public Course updateCourseProgress(String courseName, int progress) {
-//
-//		Course course = courseRepository.findById(courseName)
-//				.orElseThrow(() -> new RuntimeException("Course not found"));
-//
-//		int newProgress = Math.min(progress, 100);
-//		course.setProgress(newProgress);
-//
-//		if (newProgress == 100) {
-//
-//			List<Course> allCourses = courseRepository.findAll();
-//			for (int i = 0; i < allCourses.size(); i++) {
-//				if (allCourses.get(i).getCourseName().equals(courseName) && i < allCourses.size() - 1) {
-//					Course nextCourse = allCourses.get(i + 1);
-//					nextCourse.setProgress(Math.min(nextCourse.getProgress() + 20, 100));
-//					courseRepository.save(nextCourse);
-//					break;
-//				}
-//			}
-//
-//		}
-//		return courseRepository.save(course);
-//
-//	}
 
 	@Override
 	public String getMeetingLinkByTeamName(String teamName) throws Exception {
@@ -191,15 +166,6 @@ public class EmployeeImpl implements EmployeeService {
 	public SubCourse getSubCourseBySubName(String subCourseName) {
 		return subCourseRepository.findById(subCourseName).orElse(null);
 	}
-
-//	@Override
-//	public void markSessionAsAttended(int classId) {
-//		Sessions session = sessionRepository.findById(classId)
-//				.orElseThrow(() -> new RuntimeException("Session not found"));
-//		session.setClassStatus("Session attended");
-//		sessionRepository.save(session);
-//
-//	}
 
 	@Override
 	public Team getTeamByEmployeeIdd(String employeeId) throws Exception {
@@ -627,5 +593,11 @@ public class EmployeeImpl implements EmployeeService {
 //	    Optional<AttendedSession> attendedSession = attendedSessionRepository.findByEmployeeAndSession(employee, session);
 //	    return attendedSession.isPresent() && attendedSession.get().isAttended();
 //	}
+	
+	  @Override
+	    public String getTaskStatusByTaskId(String taskId) {
+	        Task task = taskRepository.findByTaskId(taskId);
+	        return task != null ? task.getStatus() : null;
+	    }
 
 }

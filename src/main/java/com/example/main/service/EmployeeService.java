@@ -135,6 +135,8 @@ public interface EmployeeService {
 //	public void uploadTaskFile(String taskId, MultipartFile file);
 //
 //	public Path getTaskFile(String taskId);
+	
+    String getTaskStatusByTaskId(String taskId);
 
 
 }

@@ -29,6 +29,14 @@ public class Task {
 
     @ManyToOne
     private Team team;
+    
+    @ManyToOne
+    @JoinColumn(name = "employee_id")
+    @JsonBackReference
+    private Employee employee;
+    
+}
+
 
     @ManyToOne
     private SubCourse subCourse;

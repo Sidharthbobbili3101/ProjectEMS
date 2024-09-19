@@ -26,6 +26,9 @@ public interface TaskRepository extends JpaRepository<Task, String> {
     @Query("SELECT COUNT(t) FROM Task t JOIN t.team.employee e WHERE e.employeeId = :employeeId AND t.status = :status")
     long countByEmployeeIdAndStatus(@Param("employeeId") String employeeId, @Param("status") String status);
 
+    
 
-	   
+    
+    Task findByTaskId(String taskId);
+
 }

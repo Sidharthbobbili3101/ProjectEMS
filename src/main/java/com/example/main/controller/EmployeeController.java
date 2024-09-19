@@ -47,7 +47,6 @@ public class EmployeeController {
 	}
 
 	@PreAuthorize("hasAnyRole('Developer', 'Tester', 'TeamLead','LMS Admin','BDM')")
-
 	@PutMapping("/updateEmployeeDetails/{employeeId}")
 	public ResponseEntity<Employee> updateEmployeeDetails(@PathVariable String employeeId,
 			@RequestBody Employee employee) throws Exception {
@@ -372,6 +371,17 @@ public class EmployeeController {
 			@PathVariable String subCourseName) {
 		List<Sessions> subCourse = employeeService.getSessionsBySubCourse(teamName, subCourseName);
 		return ResponseEntity.ok(subCourse);
+	}
+
+	@PreAuthorize("hasRole('TeamLead')")
+	@GetMapping("/status/{taskId}")
+	public ResponseEntity<String> getTaskStatus(@PathVariable String taskId) {
+		String status = employeeService.getTaskStatusByTaskId(taskId);
+		if (status != null) {
+			return ResponseEntity.ok(status);
+		} else {
+			return ResponseEntity.notFound().build();
+		}
 	}
 
 }
