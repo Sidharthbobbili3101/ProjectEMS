@@ -1,6 +1,7 @@
 package com.example.main.controller;
 
 import java.util.List;
+import java.util.Optional;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
@@ -13,9 +14,9 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RestController;
 
+import com.example.main.dto.EmployeeInterviewDetailsDto;
 import com.example.main.entity.Employee;
 import com.example.main.entity.Rms_Interview;
-import com.example.main.exception.InvalidAdminId;
 import com.example.main.service.RmsService;
 
 @RestController
@@ -34,47 +35,50 @@ public class RmsController {
 	}
 
 	@PreAuthorize("hasRole('RMS Admin')")
-	@GetMapping("/getEmployees")
-	public ResponseEntity<List<Employee>> getEmployees() {
-		List<Employee> saveEmployee = rmsService.getEmployees();
-		return new ResponseEntity<List<Employee>>(saveEmployee, HttpStatus.OK);
-
-	}
-
-
-	@PreAuthorize("hasRole('RMS Admin')")
-	@PostMapping("/scheduleInterview/{employeeId}/{teamLeadId}")
-	public ResponseEntity<Rms_Interview> scheduleInterview(@RequestBody Rms_Interview interview,
-			@PathVariable String employeeId, @PathVariable String teamLeadId) {
-		Rms_Interview scheduledInterview = rmsService.scheduleInterview(interview, employeeId, teamLeadId);
-		return new ResponseEntity<>(scheduledInterview, HttpStatus.CREATED);
-	}
+	@PostMapping("/scheduleInterview/{teamLeadId}")
+    public ResponseEntity<Rms_Interview> scheduleInterview(
+            @PathVariable String teamLeadId,
+            @RequestBody Rms_Interview interviewRequest) {
+        
+            Rms_Interview scheduledInterview = rmsService.scheduleInterview(interviewRequest, teamLeadId);
+            return new ResponseEntity<>(scheduledInterview, HttpStatus.CREATED);
+       
+    }
 
 	@PreAuthorize("hasRole('RMS Admin')")
-	@GetMapping("/getInterviewById/{interviewId}")
-	public ResponseEntity<Rms_Interview> getInterviewById(@PathVariable int interviewId) {
-		Rms_Interview interview = rmsService.getInterviewById(interviewId);
-		return interview != null ? ResponseEntity.ok(interview) : ResponseEntity.notFound().build();
-	}
+    @GetMapping("/getInterviewById/{id}")
+    public ResponseEntity<Rms_Interview> getInterviewById(@PathVariable Integer id) {
+        Optional<Rms_Interview> interviewData = rmsService.getInterviewById(id);
 
-//	@PreAuthorize("hasRole('RMS Admin')")
-//	@GetMapping("/getInterviewsByEmployeeId/{employeeId}")
-//	public ResponseEntity<List<Rms_Interview>> getInterviewsByEmployeeId(@PathVariable String employeeId) {
-//		List<Rms_Interview> interviews = rmsService.getInterviewsByEmployeeId(employeeId);
-//		return ResponseEntity.ok(interviews);
-//	}
+        return interviewData.map(interview -> new ResponseEntity<>(interview, HttpStatus.OK))
+                .orElseGet(() -> new ResponseEntity<>(HttpStatus.NOT_FOUND));
+    }
 
 	@PreAuthorize("hasRole('RMS Admin')")
-	@GetMapping("/getAllInterviews")
-	public ResponseEntity<List<Rms_Interview>> getAllInterviews() {
-		List<Rms_Interview> interviews = rmsService.getAllInterviews();
-		return ResponseEntity.ok(interviews);
-	}
+    @GetMapping("/getAllInterviews")
+    public ResponseEntity<List<Rms_Interview>> getAllInterviews() {
+        try {
+            List<Rms_Interview> interviews = rmsService.getAllInterviews();
+            if (interviews.isEmpty()) {
+                return new ResponseEntity<>(HttpStatus.NO_CONTENT);
+            }
+            return new ResponseEntity<>(interviews, HttpStatus.OK);
+        } catch (Exception e) {
+            return new ResponseEntity<>(null, HttpStatus.INTERNAL_SERVER_ERROR);
+        }
+    }
 	
-//	@PreAuthorize("hasAnyRole('LMS Admin','RMS Admin')")
-//	@GetMapping("/getEmployeeList")
-//	public ResponseEntity<List<Employee>> getAllEmployees() throws InvalidAdminId {
-//	    List<Employee> employees = rmsService.getAllEmployees();
-//	    return new ResponseEntity<>(employees, HttpStatus.OK);
-//	}
+	@PreAuthorize("hasRole('RMS Admin')")
+	  @GetMapping("/getAllEmployeeInterviewDetails")
+	    public ResponseEntity<List<EmployeeInterviewDetailsDto>> getAllEmployeeInterviewDetails() {
+	        try {
+	            List<EmployeeInterviewDetailsDto> employeeDetails = rmsService.getAllEmployeeInterviewDetails();
+	            if (employeeDetails.isEmpty()) {
+	                return new ResponseEntity<>(HttpStatus.NO_CONTENT);
+	            }
+	            return new ResponseEntity<>(employeeDetails, HttpStatus.OK);
+	        } catch (Exception e) {
+	            return new ResponseEntity<>(null, HttpStatus.INTERNAL_SERVER_ERROR);
+	        }
+	    }
 }

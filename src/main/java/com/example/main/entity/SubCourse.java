@@ -19,7 +19,6 @@ public class SubCourse {
 	private String subCourseName;
 	private int subCourseDuration;
 
-
 	@ManyToOne
 	@JsonBackReference
 	private Course course;

@@ -32,8 +32,6 @@ public class BdmServiceImpl implements BdmService {
 	@Autowired
 	private DeploymentRepository deploymentRepository;
 
-	@Autowired
-	private EmployeeRepository employeeRepository;
 
 	@Override
 	public Bdm_Client saveClient(Bdm_Client client) {

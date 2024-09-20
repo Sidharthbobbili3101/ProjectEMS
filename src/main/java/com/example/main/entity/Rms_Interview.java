@@ -20,17 +20,19 @@ import lombok.NoArgsConstructor;
 @Data
 @AllArgsConstructor
 @NoArgsConstructor
-@JsonIgnoreProperties({"hibernateLazyInitializer", "handler"})
+@JsonIgnoreProperties({ "hibernateLazyInitializer", "handler" })
 public class Rms_Interview {
 
 	@Id
 	@GeneratedValue(strategy = GenerationType.IDENTITY)
-	private Integer interviewId; // Change to Integer for consistency with auto-increment
-	private LocalDateTime interviewDateTime;
-	private String interviewLocation;
-	private String interviewStatus;
+	private Integer interviewId;
+
 	private String employeeName;
 	private String employeeEmail;
+	private String reference;
+	private LocalDateTime interviewDateTime;
+	private String interviewLocation;
+	private String interviewStatus = "Pending";
 
 	@ManyToOne(fetch = FetchType.LAZY)
 	@JoinColumn(name = "team_lead_id", nullable = false)

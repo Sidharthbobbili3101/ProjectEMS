@@ -714,11 +714,5 @@ public class TeamLeadImplementation implements TeamLeadService {
 
 	}
 
-	@Override
-	public void updateDeploymentStatus(Long deploymentId, String status) {
-		// TODO Auto-generated method stub
-		
-
-	}
 
 }
