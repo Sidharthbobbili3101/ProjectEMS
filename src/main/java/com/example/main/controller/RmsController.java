@@ -17,6 +17,7 @@ import org.springframework.web.bind.annotation.RestController;
 import com.example.main.dto.EmployeeInterviewDetailsDto;
 import com.example.main.entity.Employee;
 import com.example.main.entity.Rms_Interview;
+import com.example.main.exception.InvalidAdminId;
 import com.example.main.service.RmsService;
 
 @RestController
@@ -45,6 +46,7 @@ public class RmsController {
        
     }
 
+
 	@PreAuthorize("hasRole('RMS Admin')")
     @GetMapping("/getInterviewById/{id}")
     public ResponseEntity<Rms_Interview> getInterviewById(@PathVariable Integer id) {
@@ -55,6 +57,7 @@ public class RmsController {
     }
 
 	@PreAuthorize("hasRole('RMS Admin')")
+
     @GetMapping("/getAllInterviews")
     public ResponseEntity<List<Rms_Interview>> getAllInterviews() {
         try {
@@ -81,4 +84,5 @@ public class RmsController {
 	            return new ResponseEntity<>(null, HttpStatus.INTERNAL_SERVER_ERROR);
 	        }
 	    }
+
 }

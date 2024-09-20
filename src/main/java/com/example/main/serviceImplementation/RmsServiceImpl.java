@@ -37,6 +37,7 @@ public class RmsServiceImpl implements RmsService {
 //	        return rms_Interview_Repository.findByEmployee_EmployeeId(employeeId);
 //	    }
 
+
 	@Override
 	public List<Employee> getEmployees() {
 		// Fetch all employees
@@ -120,5 +121,15 @@ public class RmsServiceImpl implements RmsService {
 	            .collect(Collectors.toList());
 	}
 
+
+
+//		@Override
+//		public List<Employee> getAllEmployees() {
+//			// TODO Auto-generated method stub
+//			return null;
+//		}
+
+
+		
 
 }
