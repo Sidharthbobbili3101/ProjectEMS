@@ -1,7 +1,9 @@
 package com.example.main.entity;
 
 import java.util.List;
+
 import java.util.Set;
+import java.lang.String;
 
 import com.fasterxml.jackson.annotation.JsonManagedReference;
 
@@ -21,29 +23,22 @@ import lombok.NoArgsConstructor;
 @AllArgsConstructor
 @NoArgsConstructor
 public class Team {
-    @Id
-    @Column(name = "team_name")
-    private String teamName;
-    private String teamLeadId;
-    private String meetingLink;
+	@Id
+	private String teamName;
 
-    @OneToMany(cascade = CascadeType.ALL, fetch = FetchType.LAZY, mappedBy = "team")
-//    @JsonManagedReference
-    @JsonManagedReference(value = "team-employees")
-    private List<Employee> employee;
-    
-    
+	private String teamLeadId;
+	private String meetingLink;
 
-    @OneToMany(cascade = CascadeType.ALL, fetch = FetchType.LAZY, mappedBy = "team")
-    @JsonManagedReference(value = "team-sessions")
+	@OneToMany(cascade = CascadeType.ALL, fetch = FetchType.LAZY, mappedBy = "team")
+	private List<Employee> employee;
 
-    private List<Sessions> sessions;
+	@OneToMany(cascade = CascadeType.ALL, fetch = FetchType.LAZY, mappedBy = "team")
+	private List<Sessions> sessions;
 
-    
-    @ManyToMany(fetch = FetchType.EAGER, cascade = CascadeType.ALL)
-    private Set<Course> course;
+	@ManyToMany(fetch = FetchType.EAGER, cascade = CascadeType.ALL)
+	private Set<Course> course;
 
-    @OneToMany(cascade = CascadeType.ALL, fetch = FetchType.LAZY, mappedBy = "team")
-    @JsonManagedReference
-    private List<Task> task;
+	@OneToMany(cascade = CascadeType.ALL, fetch = FetchType.LAZY, mappedBy = "team")
+	private List<Task> task;
 }
+

@@ -61,6 +61,7 @@ public class BdmServiceImpl implements BdmService {
 		updateClient.setJobDescription(bdm_Client.getJobDescription());
 		updateClient.setContactNumber(bdm_Client.getContactNumber());
 		updateClient.setLocation(bdm_Client.getLocation());
+		updateClient.setCompanyEmail(bdm_Client.getCompanyEmail());
 		return bdm_Client_Repository.save(updateClient);
 	}
 

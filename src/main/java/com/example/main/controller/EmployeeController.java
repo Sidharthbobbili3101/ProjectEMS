@@ -383,5 +383,15 @@ public class EmployeeController {
 			return ResponseEntity.notFound().build();
 		}
 	}
+	
+	 // Assign Task
+	@PreAuthorize("hasRole('TeamLead')")
+    @PostMapping("/assignTaskToTeamAndSubCourse")
+    public ResponseEntity<Task> assignTaskToTeamAndSubCourse(@RequestBody Task task,
+                                           @RequestParam String teamName,
+                                           @RequestParam String subCourseName) {
+        Task assignedTask = employeeService.assignTaskToTeamAndSubCourse(task, teamName, subCourseName);
+        return ResponseEntity.ok(assignedTask);
+    }
 
 }

@@ -138,5 +138,10 @@ public interface EmployeeService {
 	
     String getTaskStatusByTaskId(String taskId);
 
+	Task getTaskById(int taskId);
+
+	Task assignTaskToTeamAndSubCourse(Task task, String teamName, String subCourseName);
+
+
 
 }

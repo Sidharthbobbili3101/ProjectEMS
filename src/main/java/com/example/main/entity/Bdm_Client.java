@@ -32,6 +32,7 @@ public class Bdm_Client {
 	private String experience;
 	private String jobDescription;
 	private Long contactNumber;
+	private String companyEmail;
 	private String location;
 
 	@ManyToMany(mappedBy = "bdmClients", fetch = FetchType.LAZY, cascade = CascadeType.ALL)
@@ -53,5 +54,4 @@ public class Bdm_Client {
 		Bdm_Client other = (Bdm_Client) obj;
 		return companyId == other.companyId;
 	}
-
 }

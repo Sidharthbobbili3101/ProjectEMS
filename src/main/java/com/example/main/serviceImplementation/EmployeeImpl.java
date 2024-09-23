@@ -1,12 +1,10 @@
 package com.example.main.serviceImplementation;
 
 import java.time.Duration;
-
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.LocalTime;
 import java.util.ArrayList;
-import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -22,6 +20,7 @@ import com.example.main.entity.Attendance;
 import com.example.main.entity.AttendedSession;
 import com.example.main.entity.Course;
 import com.example.main.entity.Employee;
+import com.example.main.entity.EmployeeTask;
 import com.example.main.entity.Sessions;
 import com.example.main.entity.SubCourse;
 import com.example.main.entity.Task;
@@ -30,12 +29,12 @@ import com.example.main.repository.AttendanceRepository;
 import com.example.main.repository.AttendedSessionRepository;
 import com.example.main.repository.CourseRepository;
 import com.example.main.repository.EmployeeRepository;
+import com.example.main.repository.EmployeeTaskRepository;
 import com.example.main.repository.SessionRepository;
 import com.example.main.repository.SubCourseRepository;
 import com.example.main.repository.TaskRepository;
 import com.example.main.repository.TeamRepository;
 import com.example.main.service.EmployeeService;
-
 
 @Service
 public class EmployeeImpl implements EmployeeService {
@@ -63,10 +62,12 @@ public class EmployeeImpl implements EmployeeService {
 	@Autowired
 	private AttendanceRepository attendanceRepository;
 
-
 	@Autowired
 	private AttendedSessionRepository attendedSessionRepository;
 	
+	@Autowired
+	private EmployeeTaskRepository employeeTaskRepository;
+
 //	private final java.nio.file.Path tempLocation = Paths.get("E:\\LMS_Backup_Folder\\TaskFiles");
 //	private final Path finalLocation = Paths.get("E:\\LMS_Backup_Folder\\TaskFiles");
 
@@ -130,9 +131,6 @@ public class EmployeeImpl implements EmployeeService {
 //		tasks.forEach(task -> task.setTeam(team));
 //		return taskRepository.saveAll(tasks);
 //	}
-	
-
-
 
 	@Override
 	public List<Task> getTasksByEmployeeId(String employeeId) throws Exception {
@@ -142,6 +140,7 @@ public class EmployeeImpl implements EmployeeService {
 				.orElseThrow(() -> new Exception("No Team found...!!!"));
 		return team.getTask();
 	}
+
 	@Override
 	public List<Task> assignTasksToTeam(List<Task> tasks, String teamName, String subCourseName) {
 
@@ -238,26 +237,26 @@ public class EmployeeImpl implements EmployeeService {
 
 		return list;
 	}
-
-	public Map<String, Long> getTaskStatusCountByEmployeeId(String employeeId) {
-		Map<String, Long> taskStatusCount = new HashMap<>();
-		Employee employee = employeeRepository.findByEmployeeId(employeeId);
-
-		if (employee != null && employee.getTeam() != null) {
-			String teamName = employee.getTeam().getTeamName();
-
-			List<Task> allTasks = taskRepository.findByTeam_TeamName(teamName);
-			long completedTasks = allTasks.stream().filter(task -> "completed".equalsIgnoreCase(task.getStatus()))
-					.count();
-			long incompleteTasks = allTasks.stream().filter(task -> !"completed".equalsIgnoreCase(task.getStatus()))
-					.count();
-
-			taskStatusCount.put("completed", completedTasks);
-			taskStatusCount.put("incomplete", incompleteTasks);
-		}
-
-		return taskStatusCount;
-	}
+//
+//	public Map<String, Long> getTaskStatusCountByEmployeeId(String employeeId) {
+//		Map<String, Long> taskStatusCount = new HashMap<>();
+//		Employee employee = employeeRepository.findByEmployeeId(employeeId);
+//
+//		if (employee != null && employee.getTeam() != null) {
+//			String teamName = employee.getTeam().getTeamName();
+//
+//			List<Task> allTasks = taskRepository.findByTeam_TeamName(teamName);
+//			long completedTasks = allTasks.stream().filter(task -> "completed".equalsIgnoreCase(task.getStatus()))
+//					.count();
+//			long incompleteTasks = allTasks.stream().filter(task -> !"completed".equalsIgnoreCase(task.getStatus()))
+//					.count();
+//
+//			taskStatusCount.put("completed", completedTasks);
+//			taskStatusCount.put("incomplete", incompleteTasks);
+//		}
+//
+//		return taskStatusCount;
+//	}
 
 //	public double calculateCompletionPercentage(SubCourse subCourse) {
 //		int totalSessions = sessionRepository.countBySubCourse(subCourse);
@@ -417,29 +416,27 @@ public class EmployeeImpl implements EmployeeService {
 	}
 
 	@Override
-	public Task getTaskById(String taskId) {
+	public Task getTaskById(int taskId) {
 		return taskRepository.findById(taskId).orElseThrow(() -> new RuntimeException("Task not found"));
 	}
 
 	@Override
 	public List<Task> getTasksByTeamLead(String teamLeadId) {
-        // Step 1: Fetch all teams by teamLeadId
-        List<Team> teams = teamRepository.findByTeamLeadId(teamLeadId);
-        
-        // Step 2: Get all employees from those teams
-        List<String> employeeIds = teams.stream()
-                                        .flatMap(team -> team.getEmployee().stream())
-                                        .map(Employee::getEmployeeId)
-                                        .collect(Collectors.toList());
+		// Step 1: Fetch all teams by teamLeadId
+		List<Team> teams = teamRepository.findByTeamLeadId(teamLeadId);
 
-        // Step 3: Fetch tasks for all employees in those teams
-        List<Task> tasks = new ArrayList<>();
-        for (String employeeId : employeeIds) {
-            List<Task> employeeTasks = taskRepository.findAllByTeam_Employee_EmployeeId(employeeId);
-            tasks.addAll(employeeTasks);
-        }
-        return tasks;
-    }
+		// Step 2: Get all employees from those teams
+		List<String> employeeIds = teams.stream().flatMap(team -> team.getEmployee().stream())
+				.map(Employee::getEmployeeId).collect(Collectors.toList());
+
+		// Step 3: Fetch tasks for all employees in those teams
+		List<Task> tasks = new ArrayList<>();
+		for (String employeeId : employeeIds) {
+			List<Task> employeeTasks = taskRepository.findAllByTeam_Employee_EmployeeId(employeeId);
+			tasks.addAll(employeeTasks);
+		}
+		return tasks;
+	}
 
 	@Override
 	public List<Task> getAllTasks() {
@@ -499,23 +496,23 @@ public class EmployeeImpl implements EmployeeService {
 //		}
 //	}
 
-	@Override
-	public List<Task> getAllCompletedTasks() {
-		return taskRepository.findAllByStatus("Completed");
-	}
+//	@Override
+//	public List<Task> getAllCompletedTasks() {
+//		return taskRepository.findAllByStatus("Completed");
+//	}
 
-	@Override
-	public Task updateTaskStatus(String taskId, String status) throws Exception {
-
-		Task task = taskRepository.findById(taskId).orElseThrow(() -> new Exception("Task Id not found..!!"));
-
-		if (status.equals("Completed") || status.equals("InComplete")) {
-			task.setStatus(status);
-			return taskRepository.save(task);
-		} else {
-			throw new Exception("Only Completed and InComplete allowded");
-		}
-	}
+//	@Override
+//	public Task updateTaskStatus(String taskId, String status) throws Exception {
+//
+//		Task task = taskRepository.findById(taskId).orElseThrow(() -> new Exception("Task Id not found..!!"));
+//
+//		if (status.equals("Completed") || status.equals("InComplete")) {
+//			task.setStatus(status);
+//			return taskRepository.save(task);
+//		} else {
+//			throw new Exception("Only Completed and InComplete allowded");
+//		}
+//	}
 
 	@Override
 	public void markSessionAsAttended(int sessionId, String employeeId) {
@@ -545,15 +542,15 @@ public class EmployeeImpl implements EmployeeService {
 		return attendedSessionRepository.countByEmployeeEmployeeIdAndStatus(employeeId, "Attended");
 	}
 
-	@Override
-	public List<Task> getCompletedTasksByEmployeeId(String employeeId) {
-		return taskRepository.findByEmployeeIdAndStatus(employeeId, "Completed");
-	}
-
-	@Override
-	public long countCompletedTasksByEmployeeId(String employeeId) {
-		return taskRepository.countByEmployeeIdAndStatus(employeeId, "Completed");
-	}
+//	@Override
+//	public List<Task> getCompletedTasksByEmployeeId(String employeeId) {
+//		return taskRepository.findByEmployeeIdAndStatus(employeeId, "Completed");
+//	}
+//
+//	@Override
+//	public long countCompletedTasksByEmployeeId(String employeeId) {
+//		return taskRepository.countByEmployeeIdAndStatus(employeeId, "Completed");
+//	}
 
 //	Progress bar
 	@Override
@@ -572,10 +569,10 @@ public class EmployeeImpl implements EmployeeService {
 		return (attendedCount / (double) totalCount) * 100;
 	}
 
-	@Override
-	public long getCompletedTasks(String employeeId) {
-		return taskRepository.countByEmployeeIdAndStatus(employeeId, "Completed");
-	}
+//	@Override
+//	public long getCompletedTasks(String employeeId) {
+//		return taskRepository.countByEmployeeIdAndStatus(employeeId, "Completed");
+//	}
 
 	@Override
 	public List<Sessions> getSessionsBySubCourse(String teamName, String SubCourseName) {
@@ -586,6 +583,54 @@ public class EmployeeImpl implements EmployeeService {
 	@Override
 	public Integer getSubCourseDuration(String subCourseName, String courseName) {
 		return subCourseRepository.findDurationBySubCourseNameAndCourseName(subCourseName, courseName);
+	}
+
+	@Override
+	public Task updateTaskStatus(String taskId, String status) throws Exception {
+		// TODO Auto-generated method stub
+		return null;
+	}
+
+	@Override
+	public Map<String, Long> getTaskStatusCountByEmployeeId(String employeeId) {
+		// TODO Auto-generated method stub
+		return null;
+	}
+
+	@Override
+	public String getTaskStatusByTaskId(String taskId) {
+		// TODO Auto-generated method stub
+		return null;
+	}
+
+	@Override
+	public long getCompletedTasks(String employeeId) {
+		// TODO Auto-generated method stub
+		return 0;
+	}
+
+	@Override
+	public List<Task> getAllCompletedTasks() {
+		// TODO Auto-generated method stub
+		return null;
+	}
+
+	@Override
+	public long countCompletedTasksByEmployeeId(String employeeId) {
+		// TODO Auto-generated method stub
+		return 0;
+	}
+
+	@Override
+	public List<Task> getCompletedTasksByEmployeeId(String employeeId) {
+		// TODO Auto-generated method stub
+		return null;
+	}
+
+	@Override
+	public Task getTaskById(String taskId) {
+		// TODO Auto-generated method stub
+		return null;
 	}
 
 //	@Override
@@ -599,5 +644,45 @@ public class EmployeeImpl implements EmployeeService {
 	        Task task = taskRepository.findByTaskId(taskId);
 	        return task != null ? task.getStatus() : null;
 	    }
+
+//	  @Override
+//	    public String getTaskStatusByTaskId(String taskId) {
+//	        Task task = taskRepository.findByTaskId(taskId);
+//	        return task != null ? task.getStatus() : null;
+//	    }
+	
+	@Override
+	public Task assignTaskToTeamAndSubCourse(Task task, String teamName, String subCourseName) {
+	    // Find the team and sub-course
+	    Team team = teamRepository.findById(teamName).orElseThrow(() -> new RuntimeException("Team not found"));
+	    SubCourse subCourse = subCourseRepository.findById(subCourseName).orElseThrow(() -> new RuntimeException("SubCourse not found"));
+
+	    // Set team and sub-course in the task
+	    task.setTeam(team);
+	    task.setSubCourse(subCourse);
+	    
+	    // Save the task first
+	    Task savedTask = taskRepository.save(task);
+
+	    // Create a new EmployeeTask with status "pending"
+	    EmployeeTask employeeTask = new EmployeeTask();
+	    employeeTask.setTask(savedTask);
+	    employeeTask.setTaskStatus("pending");
+
+	    // Assuming that you're associating this with the task's assigned employee(s)
+	    Employee employee = savedTask.getEmployee(); // Or however you're determining the employee
+	    if (employee != null) {
+	        employeeTask.setEmployee(employee);
+	    }
+	    
+	    // Save the employee task
+	    employeeTaskRepository.save(employeeTask);
+
+	    // Set the employee task in the task and save the task again if needed
+	    savedTask.setEmployeeTask(employeeTask);
+	    
+	    return taskRepository.save(savedTask);
+	}
+
 
 }

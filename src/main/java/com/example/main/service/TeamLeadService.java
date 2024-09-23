@@ -100,8 +100,6 @@ public interface TeamLeadService {
 
 	void markSessionAsAttended(int sessionId, String employeeId);
 
-	Task getTaskById(String taskId);
-
 	List<Task> getTasksByTeamLead(String employeeId);
 
 	List<Task> getAllTasks();

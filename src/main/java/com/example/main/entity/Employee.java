@@ -1,4 +1,3 @@
-
 package com.example.main.entity;
 
 import java.util.Collection;
@@ -91,7 +90,7 @@ public class Employee implements UserDetails {
 	        joinColumns = @JoinColumn(name = "employee_id"),
 	        inverseJoinColumns = @JoinColumn(name = "company_id")
 	    )
-	    @JsonManagedReference
+
 	    private Set<Bdm_Client> bdmClients = new HashSet<>();
 
 	    @Override

@@ -19,15 +19,20 @@ import lombok.NoArgsConstructor;
 @NoArgsConstructor
 public class EmployeeTaskStatus {
 
-	 @Id
-	    @GeneratedValue(strategy = GenerationType.IDENTITY)
-	    private Long id;
+	@Id
+	@GeneratedValue(strategy = GenerationType.IDENTITY)
+	private Long id;
 
-    private String status; // Status can be 'Complete' or 'Incomplete'
+	private String status; // Status can be 'Complete' or 'Incomplete'
+	
+	
+//	// Relationship to Employee
+//	@ManyToOne(fetch = FetchType.EAGER)
+//	@JsonBackReference
+//	private Employee employee;
+//
+//	// Relationship to Task
+//	@ManyToOne
+//	private Task task;
 
-   
-
-    // Relationship to Task
-    @ManyToOne
-    private Task task;
 }
