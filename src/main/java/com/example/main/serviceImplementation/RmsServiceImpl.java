@@ -120,16 +120,18 @@ public class RmsServiceImpl implements RmsService {
 	            ))
 	            .collect(Collectors.toList());
 	}
+	
+	@Override
+	 public Rms_Interview updateInterviewStatus(Integer interviewId, String status) {
+	        Optional<Rms_Interview> interviewOpt = rms_Interview_Repository.findById(interviewId);
 
-
-
-//		@Override
-//		public List<Employee> getAllEmployees() {
-//			// TODO Auto-generated method stub
-//			return null;
-//		}
-
-
-		
+	        if (interviewOpt.isPresent()) {
+	            Rms_Interview interview = interviewOpt.get();
+	            interview.setInterviewStatus(status);
+	            return rms_Interview_Repository.save(interview);
+	        } else {
+	            throw new RuntimeException("Interview not found with id: " + interviewId);
+	        }
+	    }
 
 }

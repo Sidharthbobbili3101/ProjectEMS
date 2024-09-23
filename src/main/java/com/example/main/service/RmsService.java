@@ -23,12 +23,13 @@ public interface RmsService {
 
 	List<Employee> getTeamLeads();
 
-
 	Rms_Interview scheduleInterview(Rms_Interview interview, String teamLeadId);
 
 	Optional<Rms_Interview> getInterviewById(Integer interviewId);
 
 	List<EmployeeInterviewDetailsDto> getAllEmployeeInterviewDetails();
+
+	Rms_Interview updateInterviewStatus(Integer interviewId, String status);
 
 	//List<Employee> getAllEmployees();
 	
