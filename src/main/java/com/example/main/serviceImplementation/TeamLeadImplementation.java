@@ -666,11 +666,7 @@ public class TeamLeadImplementation implements TeamLeadService {
 	        return employeeRepository.findByTeam_TeamName(teamName);
 	    }
 
-	@Override
-	public List<EmployeeTaskStatus> getTaskStatusByTaskId(String taskId) {
 
-		return null;
-	}
 
 	@Override
 	public void updateDeploymentStatus(Long deploymentId, String status) {
@@ -685,6 +681,7 @@ public class TeamLeadImplementation implements TeamLeadService {
 		return 0;
 	}
 
+
 	@Override
 	public List<Task> getAllCompletedTasks() {
 		// TODO Auto-generated method stub
@@ -696,9 +693,20 @@ public class TeamLeadImplementation implements TeamLeadService {
 		// TODO Auto-generated method stub
 		return 0;
 	}
+	
+	 @Override
+	    public List<Employee> getEmployeesByTeam(String teamName) {
+	        return employeeRepository.findByTeam_TeamName(teamName);
+	    }
 
 	@Override
 	public List<Task> getCompletedTasksByEmployeeId(String employeeId) {
+		// TODO Auto-generated method stub
+		return null;
+	}
+
+	@Override
+	public EmployeeTaskStatus updateTaskStatusForEmployee(String employeeId, String taskId, String newStatus) {
 		// TODO Auto-generated method stub
 		return null;
 	}

@@ -88,35 +88,4 @@ public class EmailUtil {
 		mn.setText(body, true); // true indicates HTML content
 		javaMailSender.send(mimeMessage);
 	}
-
-	public void clientDetailsMail(Bdm_Client client, String recipientEmail) throws Exception {
-		MimeMessage mimeMessage = javaMailSender.createMimeMessage();
-		MimeMessageHelper mn = new MimeMessageHelper(mimeMessage, "UTF-8");
-
-		mn.setFrom("sricharan824@gmail.com", "W3softech");
-		mn.setTo(recipientEmail);
-		mn.setSubject("Client Details: " + client.getCompanyName());
-		String[] email = { "amanmulla6499@gmail.com", client.getCompanyEmail() };
-
-		// Add CC recipients
-//		mn.setCc("hr@w3softech.com");
-		mn.setCc(email);
-
-		String body = String.format("<html><body>" + "<h1>Client Details</h1>" + "<p>Dear Partner,</p>"
-				+ "<p>We are pleased to share the details of one of our esteemed clients. Below are the client details:</p>"
-				+ "<p><strong>Company Name:</strong> %s</p>" + "<p><strong>Company Strength:</strong> %s</p>"
-				+ "<p><strong>Company Role:</strong> %s</p>"
-				+ "<p><strong>Portal Link:</strong> <a href='%s'>%s</a></p>"
-				+ "<p><strong>Company Link:</strong> <a href='%s'>%s</a></p>"
-				+ "<p><strong>Experience Required:</strong> %s</p>" + "<p><strong>Job Description:</strong> %s</p>"
-				+ "<p><strong>Contact Number:</strong> %s</p>" + "<p><strong>Location:</strong> %s</p>"
-				+ "<p>For further inquiries, feel free to reach out.</p>" + "<p>Best regards,</p>"
-				+ "<p>The W3 Softech Team</p>" + "</body></html>", client.getCompanyName(), client.getCompanyStrength(),
-				client.getCompanyRole(), client.getPortalLink(), client.getPortalLink(), client.getCompanyLink(),
-				client.getCompanyLink(), client.getExperience(), client.getJobDescription(), client.getContactNumber(),
-				client.getLocation());
-
-		mn.setText(body, true); // true indicates HTML content
-		javaMailSender.send(mimeMessage);
-	}
 }

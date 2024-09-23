@@ -1,5 +1,8 @@
 package com.example.main.entity;
 
+import org.springframework.scheduling.config.Task;
+
+
 import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
