@@ -655,6 +655,42 @@ public class TeamLeadImplementation implements TeamLeadService {
 		return taskStatuses;
 	}
 
+//	@Override
+//	public EmployeeTaskStatus updateTaskStatusForEmployee(String employeeId, String taskId, String newStatus) {
+//		// Fetch the employee and task by their respective IDs
+//		Employee employee = employeeRepository.findById(employeeId)
+//				.orElseThrow(() -> new RuntimeException("Employee not found"));
+//
+//		Task task = taskRepository.findById(taskId).orElseThrow(() -> new RuntimeException("Task not found"));
+//
+//		// Find the EmployeeTaskStatus entry for this task and employee
+//		EmployeeTaskStatus employeeTaskStatus = task.getEmployeeTaskStatus().stream()
+//				.filter(status -> status.getTask().getEmployee().equals(employee)).findFirst()
+//				.orElseThrow(() -> new RuntimeException("Task status for employee not found"));
+//
+//		// Update the status
+//		employeeTaskStatus.setStatus(newStatus);
+//
+//		// Save and return the updated status
+//		return taskStatusRepository.save(employeeTaskStatus);
+//	}
+
+
+
+	@Override
+	public void updateDeploymentStatus(Long deploymentId, String status) {
+		// TODO Auto-generated method stub
+		
+	}
+
+	@Override
+	public EmployeeTaskStatus updateTaskStatus(Long id, String status) {
+		// TODO Auto-generated method stub
+		return null;
+	}
+
+
+
 	@Override
 	public long getCompletedTasks(String employeeId) {
 		// TODO Auto-generated method stub
@@ -663,6 +699,7 @@ public class TeamLeadImplementation implements TeamLeadService {
 
 	@Override
 	public List<Task> getAllCompletedTasks() {
+
 		// TODO Auto-generated method stub
 		return null;
 	}
@@ -680,15 +717,16 @@ public class TeamLeadImplementation implements TeamLeadService {
 	}
 
 	@Override
-	public void updateDeploymentStatus(Long deploymentId, String status) {
-		// TODO Auto-generated method stub
-		
-	}
-
-	@Override
-	public EmployeeTaskStatus updateTaskStatus(Long id, String status) {
+	public EmployeeTaskStatus updateTaskStatusForEmployee(String employeeId, String taskId, String newStatus) {
 		// TODO Auto-generated method stub
 		return null;
+	}
+
+
+	@Override
+	public EmployeeTaskStatus updateTaskStatusForEmployee(String employeeId, String taskId, String newStatus) {
+		// TODO Auto-generated method stub
+		
 	}
 
 	@Override
@@ -699,12 +737,6 @@ public class TeamLeadImplementation implements TeamLeadService {
 
 	@Override
 	public List<Employee> getEmployeesByTeam(String teamName) {
-		// TODO Auto-generated method stub
-		return null;
-	}
-
-	@Override
-	public EmployeeTaskStatus updateTaskStatusForEmployee(String employeeId, String taskId, String newStatus) {
 		// TODO Auto-generated method stub
 		return null;
 	}
