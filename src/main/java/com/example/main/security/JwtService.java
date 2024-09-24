@@ -76,7 +76,7 @@ public class JwtService {
 
 		return Jwts.builder().claims().add(claims).subject(username).issuedAt(new Date(System.currentTimeMillis()))
 				.expiration(new Date(System.currentTimeMillis() + 1000 *60  *60 * 4)) // Token Expiration Up to 4 hours
-				.and().signWith(getKey()).compact();
+				.and().signWith(getSecretKey()).compact();
 
 	}
 

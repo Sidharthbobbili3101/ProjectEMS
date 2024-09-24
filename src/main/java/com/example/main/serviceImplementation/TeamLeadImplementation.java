@@ -655,6 +655,60 @@ public class TeamLeadImplementation implements TeamLeadService {
 		return taskStatuses;
 	}
 
+	@Override
+	public long getCompletedTasks(String employeeId) {
+		// TODO Auto-generated method stub
+		return 0;
+	}
+
+	@Override
+	public List<Task> getAllCompletedTasks() {
+		// TODO Auto-generated method stub
+		return null;
+	}
+
+	@Override
+	public long countCompletedTasksByEmployeeId(String employeeId) {
+		// TODO Auto-generated method stub
+		return 0;
+	}
+
+	@Override
+	public List<Task> getCompletedTasksByEmployeeId(String employeeId) {
+		// TODO Auto-generated method stub
+		return null;
+	}
+
+	@Override
+	public void updateDeploymentStatus(Long deploymentId, String status) {
+		// TODO Auto-generated method stub
+		
+	}
+
+	@Override
+	public EmployeeTaskStatus updateTaskStatus(Long id, String status) {
+		// TODO Auto-generated method stub
+		return null;
+	}
+
+	@Override
+	public EmployeeTaskStatus assignTaskToEmployee(EmployeeTaskStatus taskStatus) {
+		// TODO Auto-generated method stub
+		return null;
+	}
+
+	@Override
+	public List<Employee> getEmployeesByTeam(String teamName) {
+		// TODO Auto-generated method stub
+		return null;
+	}
+
+	@Override
+	public EmployeeTaskStatus updateTaskStatusForEmployee(String employeeId, String taskId, String newStatus) {
+		// TODO Auto-generated method stub
+		return null;
+	}
+
 //	@Override
 //	public EmployeeTaskStatus updateTaskStatusForEmployee(String employeeId, String taskId, String newStatus) {
 //		// Fetch the employee and task by their respective IDs
@@ -675,75 +729,7 @@ public class TeamLeadImplementation implements TeamLeadService {
 //		return taskStatusRepository.save(employeeTaskStatus);
 //	}
 
-	public List<EmployeeTaskStatus> getTaskStatusesByTaskId(String taskId) {
-		return null;
-	}
 
-
-		// Extract task statuses of the employee from the tasks
-		List<EmployeeTaskStatus> taskStatuses = new ArrayList<>();
-
-		for (Task task : tasks) {
-			// Filter the statuses for this specific employee
-			task.getEmployeeTaskStatus().stream().filter(status -> status.getTask().getEmployee().equals(employee))
-					.forEach(taskStatuses::add);
-		}
-
-		return taskStatuses;
-	}
-
-	@Override
-	public EmployeeTaskStatus assignTaskToEmployee(EmployeeTaskStatus taskStatus) {
-		return taskStatusRepository.save(taskStatus);
-	}
-
-	@Override
-	public List<Employee> getEmployeesByTeam(String teamName) {
-		return employeeRepository.findByTeam_TeamName(teamName);
-	}
-
-
-		// Find the EmployeeTaskStatus entry for this task and employee
-		EmployeeTaskStatus employeeTaskStatus = task.getEmployeeTaskStatus().stream()
-				.filter(status -> status.getTask().getEmployee().equals(employee)).findFirst()
-				.orElseThrow(() -> new RuntimeException("Task status for employee not found"));
-
-	@Override
-	public void updateDeploymentStatus(Long deploymentId, String status) {
-		// TODO Auto-generated method stub
-
-		// Save and return the updated status
-		return taskStatusRepository.save(employeeTaskStatus);
-	}
-
-	public List<EmployeeTaskStatus> getTaskStatusesByTaskId(String taskId) {
-		return null;
-	}
-
-	@Override
-	public EmployeeTaskStatus updateTaskStatus(Long id, String status) {
-		EmployeeTaskStatus taskStatus = taskStatusRepository.findById(id)
-				.orElseThrow(() -> new RuntimeException("Task not found"));
-		taskStatus.setStatus(status);
-		return taskStatusRepository.save(taskStatus);
-	}
-
-	@Override
-	public EmployeeTaskStatus assignTaskToEmployee(EmployeeTaskStatus taskStatus) {
-		return taskStatusRepository.save(taskStatus);
-	}
-
-	@Override
-	public List<Employee> getEmployeesByTeam(String teamName) {
-		return employeeRepository.findByTeam_TeamName(teamName);
-	}
-
-
-	@Override
-	public void updateDeploymentStatus(Long deploymentId, String status) {
-		// TODO Auto-generated method stub
-
-	}
 
 
 }
