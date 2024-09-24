@@ -697,38 +697,7 @@ public class EmployeeImpl implements EmployeeService {
 //	        return task != null ? task.getStatus() : null;
 //	    }
 	
-	@Override
-	public Task assignTaskToTeamAndSubCourse(Task task, String teamName, String subCourseName) {
-	    // Find the team and sub-course
-	    Team team = teamRepository.findById(teamName).orElseThrow(() -> new RuntimeException("Team not found"));
-	    SubCourse subCourse = subCourseRepository.findById(subCourseName).orElseThrow(() -> new RuntimeException("SubCourse not found"));
 
-	    // Set team and sub-course in the task
-	    task.setTeam(team);
-	    task.setSubCourse(subCourse);
-	    
-	    // Save the task first
-	    Task savedTask = taskRepository.save(task);
-
-	    // Create a new EmployeeTask with status "pending"
-	    EmployeeTask employeeTask = new EmployeeTask();
-	    employeeTask.setTask(savedTask);
-	    employeeTask.setTaskStatus("pending");
-
-	    // Assuming that you're associating this with the task's assigned employee(s)
-	    Employee employee = savedTask.getEmployee(); // Or however you're determining the employee
-	    if (employee != null) {
-	        employeeTask.setEmployee(employee);
-	    }
-	    
-	    // Save the employee task
-	    employeeTaskRepository.save(employeeTask);
-
-	    // Set the employee task in the task and save the task again if needed
-	    savedTask.setEmployeeTask(employeeTask);
-	    
-	    return taskRepository.save(savedTask);
-	}
 
 
 }
