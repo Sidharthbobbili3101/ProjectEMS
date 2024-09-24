@@ -59,13 +59,13 @@ public class JwtService {
 
 	
 //	Start LocalHost
-//	@Value("${jwt.secret}")
-//    private String secretkey;
-//	    
-//	    private SecretKey getSecretKey() {
-//	        byte[] keyBytes = Decoders.BASE64.decode(secretkey);
-//	        return Keys.hmacShaKeyFor(keyBytes);
-//	    }
+	@Value("${jwt.secret}")
+    private String secretkey;
+	    
+	    private SecretKey getKey() {
+	        byte[] keyBytes = Decoders.BASE64.decode(secretkey);
+	        return Keys.hmacShaKeyFor(keyBytes);
+	    }
 
 //   End LocalHost
 
@@ -74,7 +74,7 @@ public class JwtService {
 
 		return Jwts.builder().claims().add(claims).subject(username).issuedAt(new Date(System.currentTimeMillis()))
 				.expiration(new Date(System.currentTimeMillis() + 1000 *60  *60 * 4)) // Token Expiration Up to 4 hours
-				.and().signWith(getSecretKey()).compact();
+				.and().signWith(getKey()).compact();
 
 	}
 

@@ -26,39 +26,38 @@ public class SecurityConfiguration {
 	private JwtFilter jwtFilter;
 
 	@Bean
-	  public static AuthenticationManager authenticationManager(AuthenticationConfiguration authenticationConfiguration) throws Exception {
-	    return authenticationConfiguration.getAuthenticationManager();
-	  }
-	 
-	 @Bean
-	  public UserDetailsService userDetailsService() {
-	    return new JwtServiceImpl();
-	  }
-	 
-	  @Bean
-	  public AuthenticationProvider authenticationProvider(UserDetailsService userDetailsService) {
-	    DaoAuthenticationProvider provider = new DaoAuthenticationProvider();
-	    provider.setPasswordEncoder(passwordEncoder());
-	    provider.setUserDetailsService(userDetailsService);
-	    return provider;
-	  }
-	  
-	  @Bean
-	  public BCryptPasswordEncoder passwordEncoder() {
-	    return new BCryptPasswordEncoder(12);
-	  }
-	  
-	  @Bean
-	  public SecurityFilterChain securityFilterChain(HttpSecurity http, AuthenticationManager authenticationManager) throws Exception {
-	    return http
-	      .csrf(customizer -> customizer.disable())
-	      .authorizeHttpRequests(request -> request
-	        .requestMatchers("/login", "/addAdmin").permitAll()
-	        .anyRequest().authenticated())
-	      .authenticationProvider(authenticationProvider(userDetailsService()))
-	      .httpBasic(Customizer.withDefaults())
-	      .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
-	      .addFilterBefore(jwtFilter, UsernamePasswordAuthenticationFilter.class)
-	      .build();
-	  }
+	public static AuthenticationManager authenticationManager(AuthenticationConfiguration authenticationConfiguration)
+			throws Exception {
+		return authenticationConfiguration.getAuthenticationManager();
+	}
+
+	@Bean
+	public UserDetailsService userDetailsService() {
+		return new JwtServiceImpl();
+	}
+
+	@Bean
+	public AuthenticationProvider authenticationProvider(UserDetailsService userDetailsService) {
+		DaoAuthenticationProvider provider = new DaoAuthenticationProvider();
+		provider.setPasswordEncoder(passwordEncoder());
+		provider.setUserDetailsService(userDetailsService);
+		return provider;
+	}
+
+	@Bean
+	public BCryptPasswordEncoder passwordEncoder() {
+		return new BCryptPasswordEncoder(12);
+	}
+
+	@Bean
+	public SecurityFilterChain securityFilterChain(HttpSecurity http, AuthenticationManager authenticationManager)
+			throws Exception {
+		return http.csrf(customizer -> customizer.disable())
+				.authorizeHttpRequests(request -> request.requestMatchers("/login", "/addAdmin").permitAll()
+						.anyRequest().authenticated())
+				.authenticationProvider(authenticationProvider(userDetailsService()))
+				.httpBasic(Customizer.withDefaults())
+				.sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
+				.addFilterBefore(jwtFilter, UsernamePasswordAuthenticationFilter.class).build();
+	}
 }

@@ -77,10 +77,9 @@ public class TeamLeadImplementation implements TeamLeadService {
 
 	@Autowired
 	private DeploymentRepository deploymentRepository;
-	
+
 	@Autowired
 	private EmployeeTaskStatusRepository taskStatusRepository;
-
 
 	@SuppressWarnings("unused")
 	private static final int MAX_IMAGE_SIZE = 1024 * 1024; // Example: 1 MB
@@ -637,16 +636,49 @@ public class TeamLeadImplementation implements TeamLeadService {
 
 	@Override
 	public List<EmployeeTaskStatus> getTaskStatusByEmployee(String employeeId) {
-		
-//		Employee employee = employeeRepository.findById(employeeId)
-//				.orElseThrow(() -> new RuntimeException("Employee not found"));
-//		List<EmployeeTaskStatus> statuses = employee.getTaskStatuses();
-		return null;
+		// Fetch employee by ID and ensure they exist
+		Employee employee = employeeRepository.findById(employeeId)
+				.orElseThrow(() -> new RuntimeException("Employee not found"));
+
+		// Get the tasks associated with the employee
+		List<Task> tasks = employee.getTeam().getTask();
+
+		// Extract task statuses of the employee from the tasks
+		List<EmployeeTaskStatus> taskStatuses = new ArrayList<>();
+
+		for (Task task : tasks) {
+			// Filter the statuses for this specific employee
+			task.getEmployeeTaskStatus().stream().filter(status -> status.getTask().getEmployee().equals(employee))
+					.forEach(taskStatuses::add);
 		}
 
-	 public List<EmployeeTaskStatus> getTaskStatusesByTaskId(String taskId) {
-	        return null;
-	    }
+		return taskStatuses;
+	}
+
+	@Override
+	public EmployeeTaskStatus updateTaskStatusForEmployee(String employeeId, String taskId, String newStatus) {
+		// Fetch the employee and task by their respective IDs
+		Employee employee = employeeRepository.findById(employeeId)
+				.orElseThrow(() -> new RuntimeException("Employee not found"));
+
+		Task task = taskRepository.findById(taskId).orElseThrow(() -> new RuntimeException("Task not found"));
+
+		// Find the EmployeeTaskStatus entry for this task and employee
+		EmployeeTaskStatus employeeTaskStatus = task.getEmployeeTaskStatus().stream()
+				.filter(status -> status.getTask().getEmployee().equals(employee)).findFirst()
+				.orElseThrow(() -> new RuntimeException("Task status for employee not found"));
+
+		// Update the status
+		employeeTaskStatus.setStatus(newStatus);
+
+		// Save and return the updated status
+		return taskStatusRepository.save(employeeTaskStatus);
+	}
+
+	public List<EmployeeTaskStatus> getTaskStatusesByTaskId(String taskId) {
+		return null;
+	}
+
 
 	@Override
 	public EmployeeTaskStatus updateTaskStatus(Long id, String status) {
@@ -660,55 +692,18 @@ public class TeamLeadImplementation implements TeamLeadService {
 	public EmployeeTaskStatus assignTaskToEmployee(EmployeeTaskStatus taskStatus) {
 		return taskStatusRepository.save(taskStatus);
 	}
-	
-	 @Override
-	    public List<Employee> getEmployeesByTeam(String teamName) {
-	        return employeeRepository.findByTeam_TeamName(teamName);
-	    }
 
+	@Override
+	public List<Employee> getEmployeesByTeam(String teamName) {
+		return employeeRepository.findByTeam_TeamName(teamName);
+	}
 
 
 	@Override
 	public void updateDeploymentStatus(Long deploymentId, String status) {
 		// TODO Auto-generated method stub
-		
 
 	}
 
-	@Override
-	public long getCompletedTasks(String employeeId) {
-		// TODO Auto-generated method stub
-		return 0;
-	}
-
-
-	@Override
-	public List<Task> getAllCompletedTasks() {
-		// TODO Auto-generated method stub
-		return null;
-	}
-
-	@Override
-	public long countCompletedTasksByEmployeeId(String employeeId) {
-		// TODO Auto-generated method stub
-		return 0;
-	}
-	
-	 @Override
-	    public List<Employee> getEmployeesByTeam(String teamName) {
-	        return employeeRepository.findByTeam_TeamName(teamName);
-	    }
-
-	@Override
-	public List<Task> getCompletedTasksByEmployeeId(String employeeId) {
-		// TODO Auto-generated method stub
-		return null;
-	}
-
-	@Override
-	public EmployeeTaskStatus updateTaskStatusForEmployee(String employeeId, String taskId, String newStatus) {
-		// TODO Auto-generated method stub
-		return null;
-	}
 
 }

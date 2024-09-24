@@ -2,6 +2,7 @@
 package com.example.main.controller;
 
 import java.io.IOException;
+
 import java.io.UnsupportedEncodingException;
 import java.util.List;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -33,7 +34,7 @@ import jakarta.mail.MessagingException;
 import org.springframework.web.bind.annotation.CrossOrigin;
 
 @RestController
-@CrossOrigin(origins = "*",allowedHeaders = "*")
+@CrossOrigin(origins = "*", allowedHeaders = "*")
 
 public class AdminController {
 
@@ -344,12 +345,7 @@ public class AdminController {
 		} catch (IOException e) {
 
 			return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).build();
-		} catch (IllegalArgumentException e) {
-			return ResponseEntity.notFound().build();
 		}
 	}
-	
-	
-
 
 }
