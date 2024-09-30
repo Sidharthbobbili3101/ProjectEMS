@@ -57,9 +57,10 @@ public class Employee implements UserDetails {
 	@OneToMany(mappedBy = "employee", cascade = CascadeType.ALL, fetch = FetchType.LAZY)
 	private Set<AttendedSession> attendedSessions = new HashSet<>();
 
-	@ManyToOne
-	@JsonBackReference(value = "team-employees")
+	@ManyToOne(fetch = FetchType.LAZY)
+	@JsonBackReference
 	private Team team;
+
 	
 	 
 	@ManyToMany(fetch = FetchType.LAZY)

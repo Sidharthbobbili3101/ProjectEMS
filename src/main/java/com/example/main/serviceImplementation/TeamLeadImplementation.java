@@ -710,24 +710,19 @@ public class TeamLeadImplementation implements TeamLeadService {
 		return 0;
 	}
 
+
 	@Override
 	public List<Task> getCompletedTasksByEmployeeId(String employeeId) {
 		// TODO Auto-generated method stub
-		return null;
-	}
-
-	@Override
-	public EmployeeTaskStatus updateTaskStatusForEmployee(String employeeId, String taskId, String newStatus) {
-		// TODO Auto-generated method stub
-		return null;
-	}
-
-
-	@Override
-	public EmployeeTaskStatus updateTaskStatusForEmployee(String employeeId, String taskId, String newStatus) {
-		// TODO Auto-generated method stub
 		
 	}
+
+	@Override
+	public EmployeeTaskStatus updateTaskStatusForEmployee(String employeeId, String taskId, String newStatus) {
+		// TODO Auto-generated method stub
+		return null;
+	}
+
 
 	@Override
 	public EmployeeTaskStatus assignTaskToEmployee(EmployeeTaskStatus taskStatus) {

@@ -8,6 +8,7 @@ import lombok.NoArgsConstructor;
 @NoArgsConstructor
 @AllArgsConstructor
 public class EmployeeInterviewDetailsDto {
+    private Integer interviewId; // Add interviewId here
 	 private String employeeName;
 	    private String employeeEmail;
 	    private String reference;

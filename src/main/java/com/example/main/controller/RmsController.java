@@ -84,9 +84,9 @@ public class RmsController {
 	}
 
 	@PreAuthorize("hasRole('RMS Admin')")
-	@PutMapping("/updateInterviewStatus/{interviewId}")
+	@PutMapping("/updateInterviewStatus/{interviewId}/{status}")
 	public ResponseEntity<Rms_Interview> updateInterviewStatus(@PathVariable Integer interviewId,
-			@RequestParam String status) {
+			@PathVariable String status) {
 
 		Rms_Interview updatedInterview = rmsService.updateInterviewStatus(interviewId, status);
 		return ResponseEntity.ok(updatedInterview);

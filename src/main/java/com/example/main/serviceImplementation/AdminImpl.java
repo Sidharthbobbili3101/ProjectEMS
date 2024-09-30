@@ -86,19 +86,19 @@ public class AdminImpl implements AdminService {
 		Role testerRole = new Role();
 		testerRole.setRoleName("Tester");
 		roleRepository.save(testerRole);
-		
+
 		Role rmsAdmin = new Role();
 		rmsAdmin.setRoleName("RMS Admin");
 		roleRepository.save(rmsAdmin);
-		
+
 		Role bdm = new Role();
 		bdm.setRoleName("BDM");
 		roleRepository.save(bdm);
-		
+
 		Role superAdmin = new Role();
 		superAdmin.setRoleName("Super Admin");
 		roleRepository.save(superAdmin);
-		
+
 		return "Success";
 	}
 
@@ -160,7 +160,6 @@ public class AdminImpl implements AdminService {
 		// Encode the password and set it to the employee object
 		String encodedPassword = encoder.encode(originalPassword);
 		employee.setEmployeePassword(encodedPassword);
-		
 
 		// Send the original password in the email
 		emailUtil.sendMail(employee.getEmployeeId(), employee.getFirstName(), employee.getLastName(),
@@ -259,7 +258,8 @@ public class AdminImpl implements AdminService {
 		roles.add("Developer");
 		roles.add("Tester");
 		List<Employee> list = employeeRepository.findEmployeesByRoles(roles);
-		//Collections.sort(list, (e1, e2) -> e1.getFirstName().compareTo(e2.getFirstName()));
+		// Collections.sort(list, (e1, e2) ->
+		// e1.getFirstName().compareTo(e2.getFirstName()));
 		// sortEmployeesDescending(list);
 		return list;
 	}

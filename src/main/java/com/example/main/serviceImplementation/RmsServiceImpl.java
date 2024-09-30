@@ -113,6 +113,7 @@ public class RmsServiceImpl implements RmsService {
 	    return rms_Interview_Repository.findAll()
 	            .stream()
 	            .map((Rms_Interview interview) -> new EmployeeInterviewDetailsDto(
+	            		interview.getInterviewId(),
 	                    interview.getEmployeeName(),
 	                    interview.getEmployeeEmail(),
 	                    interview.getReference(),
