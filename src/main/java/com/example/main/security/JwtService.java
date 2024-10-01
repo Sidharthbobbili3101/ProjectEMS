@@ -26,9 +26,10 @@ import jakarta.annotation.PostConstruct;
 //import jakarta.annotation.PostConstruct;
 
 @Component
-public class JwtService {
-
+public class JwtService 
+{
 //	Start main GIT HUB
+
 
 //	private static final Logger LOGGER = Logger.getLogger(JwtService.class.getName());
 //
@@ -58,11 +59,9 @@ public class JwtService {
 
 //	End MAIN GITHUB
 
-	
 //	Start LocalHost
 	@Value("${jwt.secret}")
     private String secretkey;
-	    
 	    private SecretKey getSecretKey() {
 
 	        byte[] keyBytes = Decoders.BASE64.decode(secretkey);
@@ -75,8 +74,9 @@ public class JwtService {
 		Map<String, Object> claims = new HashMap<>();
 
 		return Jwts.builder().claims().add(claims).subject(username).issuedAt(new Date(System.currentTimeMillis()))
+
 				.expiration(new Date(System.currentTimeMillis() + 1000 *60  *60 * 4)) // Token Expiration Up to 4 hours
-				.and().signWith(getSecretKey()).compact();
+				.and().signWith(getKey()).compact();
 
 	}
 
@@ -86,12 +86,12 @@ public class JwtService {
 	}
 
 	private <T> T extractClaim(String token, Function<Claims, T> claimResolver) {
-		Claims claims = extractAllClaims(token);
+		final Claims claims = extractAllClaims(token);
 		return claimResolver.apply(claims);
 	}
 
 	private Claims extractAllClaims(String token) {
-		return Jwts.parser().verifyWith(getSecretKey()).build().parseSignedClaims(token).getPayload();
+		return Jwts.parser().verifyWith(getKey()).build().parseSignedClaims(token).getPayload();
 	}
 
 	public boolean validateToken(String token, UserDetails userDetails) {
@@ -106,4 +106,6 @@ public class JwtService {
 	private Date extractExpiration(String token) {
 		return extractClaim(token, Claims::getExpiration);
 	}
+
+
 }

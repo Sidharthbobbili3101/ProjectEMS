@@ -19,6 +19,7 @@ import org.springframework.web.bind.annotation.RestController;
 import com.example.main.dto.EmployeeInterviewDetailsDto;
 import com.example.main.entity.Employee;
 import com.example.main.entity.Rms_Interview;
+import com.example.main.exception.InvalidAdminId;
 import com.example.main.service.RmsService;
 
 @RestController
@@ -45,6 +46,7 @@ public class RmsController {
 		return new ResponseEntity<>(scheduledInterview, HttpStatus.CREATED);
 
 	}
+
 
 	@PreAuthorize("hasRole('RMS Admin')")
 	@GetMapping("/getInterviewById/{id}")
@@ -87,7 +89,6 @@ public class RmsController {
 	@PutMapping("/updateInterviewStatus/{interviewId}/{status}")
 	public ResponseEntity<Rms_Interview> updateInterviewStatus(@PathVariable Integer interviewId,
 			@PathVariable String status) {
-
 		Rms_Interview updatedInterview = rmsService.updateInterviewStatus(interviewId, status);
 		return ResponseEntity.ok(updatedInterview);
 	}

@@ -121,7 +121,7 @@ public class RmsServiceImpl implements RmsService {
 	            ))
 	            .collect(Collectors.toList());
 	}
-	
+
 	@Override
 	 public Rms_Interview updateInterviewStatus(Integer interviewId, String status) {
 	        Optional<Rms_Interview> interviewOpt = rms_Interview_Repository.findById(interviewId);
@@ -134,5 +134,6 @@ public class RmsServiceImpl implements RmsService {
 	            throw new RuntimeException("Interview not found with id: " + interviewId);
 	        }
 	    }
+
 
 }
