@@ -76,6 +76,7 @@ public class RmsServiceImpl implements RmsService {
 			throw new RuntimeException("Team Lead not found or does not have TeamLead role with ID: " + teamLeadId);
 		}
 		Employee teamLead = teamLeadOpt.get();
+<<<<<<< HEAD
 
 		// Set the team lead in the interview
 		interview.setTeamLead(teamLead);
@@ -134,5 +135,66 @@ public class RmsServiceImpl implements RmsService {
 	            throw new RuntimeException("Interview not found with id: " + interviewId);
 	        }
 	    }
+=======
+
+		// Set the team lead in the interview
+		interview.setTeamLead(teamLead);
+
+		// Schedule the interview and save it
+		Rms_Interview scheduledInterview = rms_Interview_Repository.save(interview);
+
+		// Send the interview email
+		try {
+			emailUtil.sendInterviewEmail(interview.getEmployeeName(), interview.getEmployeeEmail(),
+					teamLead.getFirstName() + " " + teamLead.getLastName(), interview.getInterviewDateTime(),
+					interview.getInterviewLocation());
+		} catch (Exception e) {
+			throw new RuntimeException("Failed to send interview email", e);
+		}
+
+		return scheduledInterview;
+	}
+
+	// Get a specific interview by its ID
+	@Override
+	public Optional<Rms_Interview> getInterviewById(Integer interviewId) {
+		return rms_Interview_Repository.findById(interviewId);
+	}
+
+	// Get all interviews
+	@Override
+	public List<Rms_Interview> getAllInterviews() {
+		return rms_Interview_Repository.findAll();
+	}
+
+	@Override
+	public List<EmployeeInterviewDetailsDto> getAllEmployeeInterviewDetails() {
+	    // Fetch all Rms_Interview records and map to DTO
+	    return rms_Interview_Repository.findAll()
+	            .stream()
+	            .map((Rms_Interview interview) -> new EmployeeInterviewDetailsDto(
+	            		interview.getInterviewId(),
+	                    interview.getEmployeeName(),
+	                    interview.getEmployeeEmail(),
+	                    interview.getReference(),
+	                    interview.getInterviewStatus()
+	            ))
+	            .collect(Collectors.toList());
+	}
+
+	@Override
+	 public Rms_Interview updateInterviewStatus(Integer interviewId, String status) {
+	        Optional<Rms_Interview> interviewOpt = rms_Interview_Repository.findById(interviewId);
+
+	        if (interviewOpt.isPresent()) {
+	            Rms_Interview interview = interviewOpt.get();
+	            interview.setInterviewStatus(status);
+	            return rms_Interview_Repository.save(interview);
+	        } else {
+	            throw new RuntimeException("Interview not found with id: " + interviewId);
+	        }
+	    }
+
+>>>>>>> a214df6d8478bc95cc72bb2c57ddf74f7ec8da85
 
 }

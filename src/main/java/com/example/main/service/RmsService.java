@@ -23,6 +23,10 @@ public interface RmsService {
 
 	List<Employee> getTeamLeads();
 
+<<<<<<< HEAD
+=======
+
+>>>>>>> a214df6d8478bc95cc72bb2c57ddf74f7ec8da85
 	Rms_Interview scheduleInterview(Rms_Interview interview, String teamLeadId);
 
 	Optional<Rms_Interview> getInterviewById(Integer interviewId);
@@ -32,5 +36,9 @@ public interface RmsService {
 	Rms_Interview updateInterviewStatus(Integer interviewId, String status);
 
 	//List<Employee> getAllEmployees();
+<<<<<<< HEAD
+=======
+	Rms_Interview updateInterviewStatus(Integer interviewId, String status);
+>>>>>>> a214df6d8478bc95cc72bb2c57ddf74f7ec8da85
 	
 }

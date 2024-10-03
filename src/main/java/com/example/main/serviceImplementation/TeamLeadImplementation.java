@@ -547,7 +547,24 @@ public class TeamLeadImplementation implements TeamLeadService {
 		return taskRepository.findAll();
 	}
 
+<<<<<<< HEAD
 
+=======
+//	@Override
+//	public List<Task> getAllCompletedTasks() {
+//		return taskRepository.findAllByStatus("Completed");
+//	}
+//
+//	@Override
+//	public long countCompletedTasksByEmployeeId(String employeeId) {
+//		return taskRepository.countByEmployeeIdAndStatus(employeeId, "Completed");
+//	}
+//
+//	@Override
+//	public List<Task> getCompletedTasksByEmployeeId(String employeeId) {
+//		return taskRepository.findByEmployeeIdAndStatus(employeeId, "Completed");
+//	}
+>>>>>>> a214df6d8478bc95cc72bb2c57ddf74f7ec8da85
 
 	@Override
 	public double calculateAttendancePercentage(String employeeId) {
@@ -633,13 +650,58 @@ public class TeamLeadImplementation implements TeamLeadService {
 		// Extract task statuses of the employee from the tasks
 		List<EmployeeTaskStatus> taskStatuses = new ArrayList<>();
 
+<<<<<<< HEAD
 
+
+		return taskStatuses;
+=======
+//		for (Task task : tasks) {
+//			// Filter the statuses for this specific employee
+//			task.getEmployeeTaskStatus().stream().filter(status -> status.getTask().getEmployee().equals(employee))
+//					.forEach(taskStatuses::add);
+//		}
 
 		return taskStatuses;
 	}
 
+//	@Override
+//	public EmployeeTaskStatus updateTaskStatusForEmployee(String employeeId, String taskId, String newStatus) {
+//		// Fetch the employee and task by their respective IDs
+//		Employee employee = employeeRepository.findById(employeeId)
+//				.orElseThrow(() -> new RuntimeException("Employee not found"));
+//
+//		Task task = taskRepository.findById(taskId).orElseThrow(() -> new RuntimeException("Task not found"));
+//
+//		// Find the EmployeeTaskStatus entry for this task and employee
+//		EmployeeTaskStatus employeeTaskStatus = task.getEmployeeTaskStatus().stream()
+//				.filter(status -> status.getTask().getEmployee().equals(employee)).findFirst()
+//				.orElseThrow(() -> new RuntimeException("Task status for employee not found"));
+//
+//		// Update the status
+//		employeeTaskStatus.setStatus(newStatus);
+//
+//		// Save and return the updated status
+//		return taskStatusRepository.save(employeeTaskStatus);
+//	}
 
 
+
+	@Override
+	public void updateDeploymentStatus(Long deploymentId, String status) {
+		// TODO Auto-generated method stub
+		
+	}
+
+	@Override
+	public EmployeeTaskStatus updateTaskStatus(Long id, String status) {
+		// TODO Auto-generated method stub
+		return null;
+>>>>>>> a214df6d8478bc95cc72bb2c57ddf74f7ec8da85
+	}
+
+
+
+<<<<<<< HEAD
 
 
 	@Override
@@ -656,6 +718,8 @@ public class TeamLeadImplementation implements TeamLeadService {
 
 
 
+=======
+>>>>>>> a214df6d8478bc95cc72bb2c57ddf74f7ec8da85
 	@Override
 	public long getCompletedTasks(String employeeId) {
 		// TODO Auto-generated method stub
@@ -676,7 +740,16 @@ public class TeamLeadImplementation implements TeamLeadService {
 	}
 
 
+<<<<<<< HEAD
 	
+=======
+	@Override
+	public List<Task> getCompletedTasksByEmployeeId(String employeeId) {
+		// TODO Auto-generated method stub
+		
+	}
+
+>>>>>>> a214df6d8478bc95cc72bb2c57ddf74f7ec8da85
 	@Override
 	public EmployeeTaskStatus updateTaskStatusForEmployee(String employeeId, String taskId, String newStatus) {
 		// TODO Auto-generated method stub
@@ -696,11 +769,33 @@ public class TeamLeadImplementation implements TeamLeadService {
 		return null;
 	}
 
+<<<<<<< HEAD
 	@Override
 	public List<Task> getCompletedTasksByEmployeeId(String employeeId) {
 		// TODO Auto-generated method stub
 		return null;
 	}
+=======
+//	@Override
+//	public EmployeeTaskStatus updateTaskStatusForEmployee(String employeeId, String taskId, String newStatus) {
+//		// Fetch the employee and task by their respective IDs
+//		Employee employee = employeeRepository.findById(employeeId)
+//				.orElseThrow(() -> new RuntimeException("Employee not found"));
+//
+//		Task task = taskRepository.findById(taskId).orElseThrow(() -> new RuntimeException("Task not found"));
+//
+//		// Find the EmployeeTaskStatus entry for this task and employee
+//		EmployeeTaskStatus employeeTaskStatus = task.getEmployeeTaskStatus().stream()
+//				.filter(status -> status.getTask().getEmployee().equals(employee)).findFirst()
+//				.orElseThrow(() -> new RuntimeException("Task status for employee not found"));
+//
+//		// Update the status
+//		employeeTaskStatus.setStatus(newStatus);
+//
+//		// Save and return the updated status
+//		return taskStatusRepository.save(employeeTaskStatus);
+//	}
+>>>>>>> a214df6d8478bc95cc72bb2c57ddf74f7ec8da85
 
 
 

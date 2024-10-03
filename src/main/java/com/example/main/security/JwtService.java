@@ -1,11 +1,23 @@
 
 package com.example.main.security;
 
+<<<<<<< HEAD
 import java.security.Key;
+=======
+
+import java.util.Base64;
+>>>>>>> a214df6d8478bc95cc72bb2c57ddf74f7ec8da85
 import java.util.Date;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.function.Function;
+<<<<<<< HEAD
+=======
+//import java.util.logging.Level;
+//import java.util.logging.Logger;
+import java.util.logging.Level;
+import java.util.logging.Logger;
+>>>>>>> a214df6d8478bc95cc72bb2c57ddf74f7ec8da85
 
 import javax.crypto.SecretKey;
 
@@ -17,11 +29,16 @@ import io.jsonwebtoken.Claims;
 import io.jsonwebtoken.Jwts;
 import io.jsonwebtoken.io.Decoders;
 import io.jsonwebtoken.security.Keys;
+<<<<<<< HEAD
 
+=======
+import jakarta.annotation.PostConstruct;
+//import jakarta.annotation.PostConstruct;
+>>>>>>> a214df6d8478bc95cc72bb2c57ddf74f7ec8da85
 
 @Component
-public class JwtService {
-
+public class JwtService 
+{
 //	Start main GIT HUB
 
 
@@ -70,7 +87,7 @@ public class JwtService {
 		return Jwts.builder().claims().add(claims).subject(username).issuedAt(new Date(System.currentTimeMillis()))
 
 				.expiration(new Date(System.currentTimeMillis() + 1000 *60  *60 * 4)) // Token Expiration Up to 4 hours
-				.and().signWith(getSecretKey()).compact();
+				.and().signWith(getKey()).compact();
 
 	}
 
@@ -85,7 +102,7 @@ public class JwtService {
 	}
 
 	private Claims extractAllClaims(String token) {
-		return Jwts.parser().verifyWith(getSecretKey()).build().parseSignedClaims(token).getPayload();
+		return Jwts.parser().verifyWith(getKey()).build().parseSignedClaims(token).getPayload();
 	}
 
 	public boolean validateToken(String token, UserDetails userDetails) {
@@ -102,4 +119,8 @@ public class JwtService {
 	}
 
 
+<<<<<<< HEAD
 }
+=======
+}
+>>>>>>> a214df6d8478bc95cc72bb2c57ddf74f7ec8da85
