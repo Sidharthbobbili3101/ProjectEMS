@@ -2,19 +2,19 @@ package com.example.main.serviceImplementation;
 
 import java.util.List;
 import java.util.NoSuchElementException;
-import java.util.stream.Collectors;
+import java.util.Optional;
+import java.util.Set;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
+import com.example.main.emailUtil.EmailUtil;
 import com.example.main.entity.Bdm_Client;
 import com.example.main.entity.Deployment;
 import com.example.main.entity.Employee;
-import com.example.main.entity.Role;
 import com.example.main.repository.Bdm_Client_Repository;
 import com.example.main.repository.DeploymentRepository;
 import com.example.main.repository.EmployeeRepository;
-import com.example.main.repository.RoleRepository;
 import com.example.main.service.BdmService;
 
 @Service
@@ -24,10 +24,14 @@ public class BdmServiceImpl implements BdmService {
 	private Bdm_Client_Repository bdm_Client_Repository;
 
 	@Autowired
-	private DeploymentRepository deploymentRepository;
+	private EmployeeRepository employeeRepository;
+  
+	@Autowired
+	private EmailUtil emailUtil;
 
 	@Autowired
-	private EmployeeRepository employeeRepository;
+	private DeploymentRepository deploymentRepository;
+
 
 	@Override
 	public Bdm_Client saveClient(Bdm_Client client) {
@@ -57,6 +61,7 @@ public class BdmServiceImpl implements BdmService {
 		updateClient.setJobDescription(bdm_Client.getJobDescription());
 		updateClient.setContactNumber(bdm_Client.getContactNumber());
 		updateClient.setLocation(bdm_Client.getLocation());
+		updateClient.setCompanyEmail(bdm_Client.getCompanyEmail());
 		return bdm_Client_Repository.save(updateClient);
 	}
 
@@ -110,4 +115,58 @@ public class BdmServiceImpl implements BdmService {
 		return employeeRepository.findByRoleAndStatus(roleName, status);
 	}
 
+	@Override
+	public Bdm_Client sendDeployementmail(String employeeId, Bdm_Client bdm_Client) throws Exception {
+	    // Fetch the employee using the employeeId
+	    Employee employee = employeeRepository.findById(employeeId)
+	            .orElseThrow(() -> new Exception("Employee ID not found"));
+
+	    // Fetch the Bdm_Client using the companyId
+	    Bdm_Client bdm = bdm_Client_Repository.findById(bdm_Client.getCompanyId())
+	            .orElseThrow(() -> new Exception("BDM Client not found"));
+
+	    // Add the employee to the BDM client's employee set
+	    bdm.getEmployees().add(employee);
+
+	    // Add the BDM client to the employee's bdmClients set (for bidirectional update)
+	    employee.getBdmClients().add(bdm);
+
+	    // Save the updated BDM client back to the repository
+	    bdm_Client_Repository.save(bdm);
+
+	    // Also save the employee back to its repository to reflect the bidirectional relationship
+	    employeeRepository.save(employee);
+
+	    // Optionally, send the deployment email to the employee
+	    // emailService.sendDeploymentEmail(employee, bdm);
+
+	    return bdm;
+	}
+	
+	@Override
+	public Bdm_Client addEmployeeToClient(int companyId, String employeeId) throws Exception {
+	    // Fetch the employee by employeeId
+	    Employee employee = employeeRepository.findById(employeeId)
+	            .orElseThrow(() -> new Exception("Employee ID not found"));
+
+	    // Fetch the BDM client by companyId
+	    Bdm_Client bdmClient = bdm_Client_Repository.findById(companyId)
+	            .orElseThrow(() -> new Exception("Company ID not found"));
+
+	    // Add the employee to the BDM client's employee set
+	    bdmClient.getEmployees().add(employee);
+
+	    // Also, add the BDM client to the employee's BDM clients set
+	    employee.getBdmClients().add(bdmClient);
+
+	    // Save the updated employee and BDM client
+	    employeeRepository.save(employee);
+	    bdm_Client_Repository.save(bdmClient);
+
+	    // Send email to the employee with client details
+	    emailUtil.clientDetailsMail(bdmClient, employee.getEmployeeEmail());
+
+	    return bdmClient;
+	}
+	
 }

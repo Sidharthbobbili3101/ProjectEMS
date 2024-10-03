@@ -53,25 +53,24 @@ public class Employee implements UserDetails {
 	@JoinTable(name = "Employee_Roles", joinColumns = { @JoinColumn(name = "Employee_Id") }, inverseJoinColumns = {
 			@JoinColumn(name = "Role_Name") })
 	private Set<Role> roles = new HashSet<>();
-	
+
 	@OneToMany(mappedBy = "employee", cascade = CascadeType.ALL, fetch = FetchType.LAZY)
 	private Set<AttendedSession> attendedSessions = new HashSet<>();
 
-	@ManyToOne
-	@JsonBackReference(value = "team-employees")
+	@ManyToOne(fetch = FetchType.LAZY)
+	@JsonBackReference
 	private Team team;
 
 	@ManyToMany(fetch = FetchType.LAZY)
 	@JoinTable(name = "employee_sessions", joinColumns = @JoinColumn(name = "employee_id"), inverseJoinColumns = @JoinColumn(name = "session_id"))
 	private Set<Sessions> sessions;
-	
+
 	@OneToMany(mappedBy = "employee", cascade = CascadeType.ALL, fetch = FetchType.LAZY)
 	private Set<Leave> leaves = new HashSet<>();
 
-
 	@OneToMany(mappedBy = "employee", fetch = FetchType.LAZY, cascade = CascadeType.ALL)
 	private Set<Attendance> attendances;
-	
+
 	@Override
 	public Collection<? extends GrantedAuthority> getAuthorities() {
 		Set<Authority> authorities = new HashSet<>();
@@ -79,6 +78,27 @@ public class Employee implements UserDetails {
 			authorities.add(new Authority("ROLE_" + userRole.getRoleName()));
 		});
 		return authorities;
+	}
+
+	@ManyToMany(fetch = FetchType.LAZY, cascade = CascadeType.ALL)
+	@JoinTable(name = "Employee_Bdm_Clients", joinColumns = @JoinColumn(name = "employee_id"), inverseJoinColumns = @JoinColumn(name = "company_id"))
+
+	private Set<Bdm_Client> bdmClients = new HashSet<>();
+
+	@Override
+	public int hashCode() {
+		// Use only employeeId for hashCode, avoiding cyclic references
+		return employeeId != null ? employeeId.hashCode() : 0;
+	}
+
+	@Override
+	public boolean equals(Object obj) {
+		if (this == obj)
+			return true;
+		if (obj == null || getClass() != obj.getClass())
+			return false;
+		Employee other = (Employee) obj;
+		return employeeId != null && employeeId.equals(other.employeeId);
 	}
 
 	@Override

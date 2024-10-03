@@ -23,5 +23,4 @@ public interface TeamRepository extends JpaRepository<Team, String> {
 
 //	public Team findByTeamName(String teamName);
 
-
 }

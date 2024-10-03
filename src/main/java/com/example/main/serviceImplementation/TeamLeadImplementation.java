@@ -25,6 +25,7 @@ import com.example.main.entity.Course;
 import com.example.main.entity.CreateSessionsRequest;
 import com.example.main.entity.Deployment;
 import com.example.main.entity.Employee;
+import com.example.main.entity.EmployeeTaskStatus;
 import com.example.main.entity.Leave;
 import com.example.main.entity.Role;
 import com.example.main.entity.Sessions;
@@ -37,6 +38,7 @@ import com.example.main.repository.AttendedSessionRepository;
 import com.example.main.repository.CourseRepository;
 import com.example.main.repository.DeploymentRepository;
 import com.example.main.repository.EmployeeRepository;
+import com.example.main.repository.EmployeeTaskStatusRepository;
 import com.example.main.repository.LeaveRepository;
 import com.example.main.repository.SessionRepository;
 import com.example.main.repository.SubCourseRepository;
@@ -76,7 +78,9 @@ public class TeamLeadImplementation implements TeamLeadService {
 	@Autowired
 	private DeploymentRepository deploymentRepository;
 
-	
+	@Autowired
+	private EmployeeTaskStatusRepository taskStatusRepository;
+
 	@SuppressWarnings("unused")
 	private static final int MAX_IMAGE_SIZE = 1024 * 1024; // Example: 1 MB
 //	String uploadDir = "C:\\Users\\91910\\Desktop\\LMS_PROJECT\\Photos";
@@ -505,10 +509,10 @@ public class TeamLeadImplementation implements TeamLeadService {
 
 	}
 
-	@Override
-	public long getCompletedTasks(String employeeId) {
-		return taskRepository.countByEmployeeIdAndStatus(employeeId, "Completed");
-	}
+//	@Override
+//	public long getCompletedTasks(String employeeId) {
+//		return taskRepository.countByEmployeeIdAndStatus(employeeId, "Completed");
+//	}
 
 	@Override
 	public void markSessionAsAttended(int sessionId, String employeeId) {
@@ -528,10 +532,7 @@ public class TeamLeadImplementation implements TeamLeadService {
 		attendedSessionRepository.save(attendedSession);
 	}
 
-	@Override
-	public Task getTaskById(String taskId) {
-		return taskRepository.findById(taskId).orElseThrow(() -> new RuntimeException("Task not found"));
-	}
+	
 
 	@Override
 	public List<Task> getTasksByTeamLead(String employeeId) {
@@ -546,20 +547,7 @@ public class TeamLeadImplementation implements TeamLeadService {
 		return taskRepository.findAll();
 	}
 
-	@Override
-	public List<Task> getAllCompletedTasks() {
-		return taskRepository.findAllByStatus("Completed");
-	}
 
-	@Override
-	public long countCompletedTasksByEmployeeId(String employeeId) {
-		return taskRepository.countByEmployeeIdAndStatus(employeeId, "Completed");
-	}
-
-	@Override
-	public List<Task> getCompletedTasksByEmployeeId(String employeeId) {
-		return taskRepository.findByEmployeeIdAndStatus(employeeId, "Completed");
-	}
 
 	@Override
 	public double calculateAttendancePercentage(String employeeId) {
@@ -573,7 +561,7 @@ public class TeamLeadImplementation implements TeamLeadService {
 			return 0.0;
 		}
 
-		long attendedCount = attendedSessions + completedTasks; // Considering all tasks are marked as completed
+		long attendedCount = attendedSessions + completedTasks; 
 		return (attendedCount / (double) totalCount) * 100;
 	}
 
@@ -615,32 +603,106 @@ public class TeamLeadImplementation implements TeamLeadService {
 	}
 
 	@Override
-	 public void updateDeploymentStatus(Long deploymentId, String status) {
-        Deployment deployment = deploymentRepository.findById(deploymentId).orElse(null);
-        if (deployment != null) {
-            deployment.setDeploymentStatus(status);
-            deploymentRepository.save(deployment);
-        }
-    }
-	
-	 @Override
-	    public List<Employee> getAllEmployeesByTeamLead(String teamLeadId) throws Exception {
-	        // Find all teams led by the given team lead
-	        List<Team> teams = teamRepository.findByTeamLeadId(teamLeadId);
-	        
-	        if (teams.isEmpty()) {
-	            throw new Exception("No teams found for the team lead with ID: " + teamLeadId);
-	        }
+	public List<Employee> getAllEmployeesByTeamLead(String teamLeadId) throws Exception {
+		// Find all teams led by the given team lead
+		List<Team> teams = teamRepository.findByTeamLeadId(teamLeadId);
 
-	        List<Employee> employees = new ArrayList<>();
+		if (teams.isEmpty()) {
+			throw new Exception("No teams found for the team lead with ID: " + teamLeadId);
+		}
 
-	        // Iterate through each team and collect all employees
-	        for (Team team : teams) {
-	            employees.addAll(team.getEmployee());
-	        }
+		List<Employee> employees = new ArrayList<>();
 
-	        return employees;
-	    }
+		// Iterate through each team and collect all employees
+		for (Team team : teams) {
+			employees.addAll(team.getEmployee());
+		}
+
+		return employees;
+	}
+
+	@Override
+	public List<EmployeeTaskStatus> getTaskStatusByEmployee(String employeeId) {
+		// Fetch employee by ID and ensure they exist
+		Employee employee = employeeRepository.findById(employeeId)
+				.orElseThrow(() -> new RuntimeException("Employee not found"));
+
+		// Get the tasks associated with the employee
+		List<Task> tasks = employee.getTeam().getTask();
+
+		// Extract task statuses of the employee from the tasks
+		List<EmployeeTaskStatus> taskStatuses = new ArrayList<>();
+
+
+
+		return taskStatuses;
 	}
 
 
+
+
+
+	@Override
+	public void updateDeploymentStatus(Long deploymentId, String status) {
+		// TODO Auto-generated method stub
+		
+	}
+
+	@Override
+	public EmployeeTaskStatus updateTaskStatus(Long id, String status) {
+		// TODO Auto-generated method stub
+		return null;
+	}
+
+
+
+	@Override
+	public long getCompletedTasks(String employeeId) {
+		// TODO Auto-generated method stub
+		return 0;
+	}
+
+	@Override
+	public List<Task> getAllCompletedTasks() {
+
+		// TODO Auto-generated method stub
+		return null;
+	}
+
+	@Override
+	public long countCompletedTasksByEmployeeId(String employeeId) {
+		// TODO Auto-generated method stub
+		return 0;
+	}
+
+
+	
+	@Override
+	public EmployeeTaskStatus updateTaskStatusForEmployee(String employeeId, String taskId, String newStatus) {
+		// TODO Auto-generated method stub
+		return null;
+	}
+
+
+	@Override
+	public EmployeeTaskStatus assignTaskToEmployee(EmployeeTaskStatus taskStatus) {
+		// TODO Auto-generated method stub
+		return null;
+	}
+
+	@Override
+	public List<Employee> getEmployeesByTeam(String teamName) {
+		// TODO Auto-generated method stub
+		return null;
+	}
+
+	@Override
+	public List<Task> getCompletedTasksByEmployeeId(String employeeId) {
+		// TODO Auto-generated method stub
+		return null;
+	}
+
+
+
+
+}

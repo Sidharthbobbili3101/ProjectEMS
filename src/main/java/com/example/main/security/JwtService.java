@@ -1,10 +1,12 @@
 
 package com.example.main.security;
 
+import java.security.Key;
 import java.util.Date;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.function.Function;
+
 import javax.crypto.SecretKey;
 
 import org.springframework.beans.factory.annotation.Value;
@@ -16,10 +18,12 @@ import io.jsonwebtoken.Jwts;
 import io.jsonwebtoken.io.Decoders;
 import io.jsonwebtoken.security.Keys;
 
+
 @Component
 public class JwtService {
 
 //	Start main GIT HUB
+
 
 //	private static final Logger LOGGER = Logger.getLogger(JwtService.class.getName());
 //
@@ -49,13 +53,11 @@ public class JwtService {
 
 //	End MAIN GITHUB
 
-	
 //	Start LocalHost
-
 	@Value("${jwt.secret}")
     private String secretkey;
-	    
 	    private SecretKey getSecretKey() {
+
 	        byte[] keyBytes = Decoders.BASE64.decode(secretkey);
 	        return Keys.hmacShaKeyFor(keyBytes);
 	    }
@@ -66,7 +68,8 @@ public class JwtService {
 		Map<String, Object> claims = new HashMap<>();
 
 		return Jwts.builder().claims().add(claims).subject(username).issuedAt(new Date(System.currentTimeMillis()))
-				.expiration(new Date(System.currentTimeMillis() + 1000* 60 *  60 * 4)) // Token Expiration Up to 4 hours
+
+				.expiration(new Date(System.currentTimeMillis() + 1000 *60  *60 * 4)) // Token Expiration Up to 4 hours
 				.and().signWith(getSecretKey()).compact();
 
 	}
@@ -77,7 +80,7 @@ public class JwtService {
 	}
 
 	private <T> T extractClaim(String token, Function<Claims, T> claimResolver) {
-		Claims claims = extractAllClaims(token);
+		final Claims claims = extractAllClaims(token);
 		return claimResolver.apply(claims);
 	}
 
@@ -97,4 +100,6 @@ public class JwtService {
 	private Date extractExpiration(String token) {
 		return extractClaim(token, Claims::getExpiration);
 	}
+
+
 }
