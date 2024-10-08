@@ -2,6 +2,7 @@
 package com.example.main.entity;
 
 import java.util.Collection;
+
 import java.util.HashSet;
 import java.util.Set;
 
@@ -9,10 +10,8 @@ import org.springframework.security.core.GrantedAuthority;
 import org.springframework.security.core.userdetails.UserDetails;
 
 import com.fasterxml.jackson.annotation.JsonBackReference;
-<<<<<<< HEAD
-=======
+
 import com.fasterxml.jackson.annotation.JsonManagedReference;
->>>>>>> a214df6d8478bc95cc72bb2c57ddf74f7ec8da85
 
 import jakarta.persistence.CascadeType;
 import jakarta.persistence.Entity;
@@ -96,7 +95,7 @@ public class Employee implements UserDetails {
 	        inverseJoinColumns = @JoinColumn(name = "company_id")
 	    )
 
-	    private Set<Bdm_Client> bdmClients = new HashSet<>();
+	    private Set<Bdm_Client> bdmClients1 = new HashSet<>();
 
 	    @Override
 	    public int hashCode() {
@@ -119,21 +118,7 @@ public class Employee implements UserDetails {
 
 	private Set<Bdm_Client> bdmClients = new HashSet<>();
 
-	@Override
-	public int hashCode() {
-		// Use only employeeId for hashCode, avoiding cyclic references
-		return employeeId != null ? employeeId.hashCode() : 0;
-	}
 
-	@Override
-	public boolean equals(Object obj) {
-		if (this == obj)
-			return true;
-		if (obj == null || getClass() != obj.getClass())
-			return false;
-		Employee other = (Employee) obj;
-		return employeeId != null && employeeId.equals(other.employeeId);
-	}
 
 	@Override
 	public String getPassword() {

@@ -15,11 +15,7 @@ import lombok.NoArgsConstructor;
 @AllArgsConstructor
 @NoArgsConstructor
 public class Task {
-
-
-public class Task {
-
-
+  
 	@Id
 	@GeneratedValue(strategy = GenerationType.IDENTITY)
 	private int taskId;
@@ -30,8 +26,6 @@ public class Task {
 	@ManyToOne
 	@JoinColumn(name = "team_team_name")
 	private Team team;  // Correctly mapped as a String
-<<<<<<< HEAD
-
 
 	@ManyToOne
 	private Employee employee;
@@ -42,22 +36,6 @@ public class Task {
 	@ManyToOne
 	private SubCourse subCourse; // Many tasks can belong to one sub-course
 
-
-//    @ManyToMany(mappedBy = "task")
-//    private Set<Employee> employees; // Many-to-many relationship with Employee
-=======
-
-
-	@ManyToOne
-	private Employee employee;
-
-	@ManyToOne
-	private EmployeeTask employeeTask;
-
-	@ManyToOne
-	private SubCourse subCourse; // Many tasks can belong to one sub-course
-
->>>>>>> a214df6d8478bc95cc72bb2c57ddf74f7ec8da85
 }
 
 

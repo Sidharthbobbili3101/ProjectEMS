@@ -91,7 +91,6 @@ public class TeamLeadController {
 
 	}
 
-
 	@PreAuthorize("hasAnyRole('TeamLead','LMS Admin')")
 	@GetMapping("/getAllCourses")
 	public ResponseEntity<List<Course>> getAllCourses() throws Exception {
@@ -136,6 +135,7 @@ public class TeamLeadController {
 		String deleteTeam = teamLeadService.deleteTeam(teamName);
 		return ResponseEntity.ok(deleteTeam);
 	}
+
 	@PreAuthorize("hasRole('TeamLead')")
 	@GetMapping("/getCourses/{employeeId}")
 	public ResponseEntity<Set<Course>> getCourses(@PathVariable String employeeId) throws Exception {
@@ -203,7 +203,6 @@ public class TeamLeadController {
 		List<Task> list = teamLeadService.getTasksByTeamlead(teamName);
 		return ResponseEntity.ok(list);
 	}
-
 
 	@PreAuthorize("hasRole('TeamLead')")
 	@PostMapping("/createListOfSessions/{teamName}/{subCourseName}")
@@ -329,48 +328,26 @@ public class TeamLeadController {
 		teamLeadService.updateDeploymentStatus(deploymentId, status);
 	}
 
-<<<<<<< HEAD
-
-=======
->>>>>>> a214df6d8478bc95cc72bb2c57ddf74f7ec8da85
-
 	@PreAuthorize("hasRole('TeamLead')")
 	@GetMapping("/getAllEmployeesByTeamLead/{teamLeadId}")
 	public List<Employee> getAllEmployeesByTeamLead(@PathVariable String teamLeadId) throws Exception {
 		return teamLeadService.getAllEmployeesByTeamLead(teamLeadId);
 	}
-	
-	
+
 	@PreAuthorize("hasRole('TeamLead')")
-	 @GetMapping("/getTaskStatusByEmployee/{employeeId}")
-	    public ResponseEntity<List<EmployeeTaskStatus>> getTaskStatusByEmployee(@PathVariable String employeeId) {
-	        List<EmployeeTaskStatus> statuses = teamLeadService.getTaskStatusByEmployee(employeeId);
-	        return ResponseEntity.ok(statuses);
-	    }
-<<<<<<< HEAD
-=======
+	@GetMapping("/getTaskStatusByEmployee/{employeeId}")
+	public ResponseEntity<List<EmployeeTaskStatus>> getTaskStatusByEmployee(@PathVariable String employeeId) {
+		List<EmployeeTaskStatus> statuses = teamLeadService.getTaskStatusByEmployee(employeeId);
+		return ResponseEntity.ok(statuses);
+	}
 
-	    // Update task status for an employee
-		@PreAuthorize("hasRole('TeamLead')")
-	    @PutMapping("/updateTaskStatusForEmployee/{employeeId}/{taskId}/{newStatus}")
-	    public ResponseEntity<EmployeeTaskStatus> updateTaskStatusForEmployee(@PathVariable String employeeId, 
-	                                                               @PathVariable String taskId, 
-	                                                               @PathVariable String newStatus) {
-	        EmployeeTaskStatus updatedStatus = teamLeadService.updateTaskStatusForEmployee(employeeId, taskId, newStatus);
-	        return ResponseEntity.ok(updatedStatus);
-	    }
+	// Update task status for an employee
+	@PreAuthorize("hasRole('TeamLead')")
+	@PutMapping("/updateTaskStatusForEmployee/{employeeId}/{taskId}/{newStatus}")
+	public ResponseEntity<EmployeeTaskStatus> updateTaskStatusForEmployee(@PathVariable String employeeId,
+			@PathVariable String taskId, @PathVariable String newStatus) {
+		EmployeeTaskStatus updatedStatus = teamLeadService.updateTaskStatusForEmployee(employeeId, taskId, newStatus);
+		return ResponseEntity.ok(updatedStatus);
 
-	
->>>>>>> a214df6d8478bc95cc72bb2c57ddf74f7ec8da85
-
-	    // Update task status for an employee
-		@PreAuthorize("hasRole('TeamLead')")
-	    @PutMapping("/updateTaskStatusForEmployee/{employeeId}/{taskId}/{newStatus}")
-	    public ResponseEntity<EmployeeTaskStatus> updateTaskStatusForEmployee(@PathVariable String employeeId, 
-	                                                               @PathVariable String taskId, 
-	                                                               @PathVariable String newStatus) {
-	        EmployeeTaskStatus updatedStatus = teamLeadService.updateTaskStatusForEmployee(employeeId, taskId, newStatus);
-	        return ResponseEntity.ok(updatedStatus);
-	  
-}
+	}
 }

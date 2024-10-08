@@ -88,10 +88,6 @@ public class RmsController {
 	@PutMapping("/updateInterviewStatus/{interviewId}/{status}")
 	public ResponseEntity<Rms_Interview> updateInterviewStatus(@PathVariable Integer interviewId,
 			@PathVariable String status) {
-<<<<<<< HEAD
-
-=======
->>>>>>> a214df6d8478bc95cc72bb2c57ddf74f7ec8da85
 		Rms_Interview updatedInterview = rmsService.updateInterviewStatus(interviewId, status);
 		return ResponseEntity.ok(updatedInterview);
 	}

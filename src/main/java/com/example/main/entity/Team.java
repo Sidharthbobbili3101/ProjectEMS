@@ -2,17 +2,11 @@ package com.example.main.entity;
 
 import java.util.List;
 
-<<<<<<< HEAD
+
 
 import java.util.Set;
 import java.lang.String;
 
-
-=======
-import java.util.Set;
-import java.lang.String;
-
->>>>>>> a214df6d8478bc95cc72bb2c57ddf74f7ec8da85
 import com.fasterxml.jackson.annotation.JsonManagedReference;
 
 import jakarta.persistence.CascadeType;
@@ -32,7 +26,6 @@ import lombok.NoArgsConstructor;
 public class Team {
 	@Id
 	private String teamName;
-<<<<<<< HEAD
 
 
     @OneToMany(cascade = CascadeType.ALL, fetch = FetchType.LAZY, mappedBy = "team")
@@ -63,24 +56,3 @@ public class Team {
 	
 }
 
-
-=======
-
-	private String teamLeadId;
-	private String meetingLink;
-
-	@OneToMany(cascade = CascadeType.ALL, fetch = FetchType.LAZY, mappedBy = "team")
-	@JsonManagedReference
-	private List<Employee> employee;
-
-	@OneToMany(cascade = CascadeType.ALL, fetch = FetchType.LAZY, mappedBy = "team")
-	private List<Sessions> sessions;
-
-	@ManyToMany(fetch = FetchType.EAGER, cascade = CascadeType.ALL)
-	private Set<Course> course;
-
-	@OneToMany(cascade = CascadeType.ALL, fetch = FetchType.LAZY, mappedBy = "team")
-	private List<Task> task;
-}
-
->>>>>>> a214df6d8478bc95cc72bb2c57ddf74f7ec8da85
