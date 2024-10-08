@@ -23,9 +23,7 @@ public class CorsFilter implements Filter {
         String origin = httpServletRequest.getHeader("Origin");
 
         // Allow specific origin from request
-        if (origin != null && (origin.equals("http://localhost:52038") || origin.equals("http://another-allowed-origin.com"))) {
             httpServletResponse.setHeader("Access-Control-Allow-Origin", origin);
-        }
 
         // Allow credentials (for cookies, authorization headers, etc.)
         httpServletResponse.setHeader("Access-Control-Allow-Credentials", "true");

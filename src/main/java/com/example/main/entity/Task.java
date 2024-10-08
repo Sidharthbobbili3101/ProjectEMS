@@ -17,6 +17,9 @@ import lombok.NoArgsConstructor;
 public class Task {
 
 
+public class Task {
+
+
 	@Id
 	@GeneratedValue(strategy = GenerationType.IDENTITY)
 	private int taskId;

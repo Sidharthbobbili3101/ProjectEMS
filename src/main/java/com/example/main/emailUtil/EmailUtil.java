@@ -70,6 +70,12 @@ public class EmailUtil {
 		mn.setFrom("sricharan824@gmail.com", "W3softech");
 		mn.setTo(recipientEmail);
 		mn.setSubject("Client Details: " + client.getCompanyName());
+		String[] email = { "chidwi4@gmail.com", client.getCompanyEmail() };
+
+		// Add CC recipients
+//		mn.setCc("hr@w3softech.com");
+		mn.setCc(email);
+
 
 		String body = String.format("<html><body>" + "<h1>Client Details</h1>" + "<p>Dear Partner,</p>"
 				+ "<p>We are pleased to share the details of one of our esteemed clients. Below are the client details:</p>"

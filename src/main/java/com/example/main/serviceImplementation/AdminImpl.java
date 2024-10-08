@@ -162,9 +162,9 @@ public class AdminImpl implements AdminService {
 		employee.setEmployeePassword(encodedPassword);
 
 		// Send the original password in the email
-		emailUtil.sendMail(employee.getEmployeeId(), employee.getFirstName(), employee.getLastName(),
-				employee.getWebMail(), employee.getWebMailPassword(), roleName, employee.getPhoneNumber(),
-				employee.getDateOfJoin(), originalPassword, employee.getEmployeeEmail());
+//		emailUtil.sendMail(employee.getEmployeeId(), employee.getFirstName(), employee.getLastName(),
+//				employee.getWebMail(), employee.getWebMailPassword(), roleName, employee.getPhoneNumber(),
+//				employee.getDateOfJoin(), originalPassword, employee.getEmployeeEmail());
 
 		// Save the employee with the encoded password
 		return employeeRepository.save(employee);
@@ -547,6 +547,8 @@ public class AdminImpl implements AdminService {
 //		emailUtil.sendRequestReplyMail(ticketId, supportRequest.getSubject(), employeeId, employee.getEmployeeEmail(),
 //				replyMsg);
 		return "Reply send Successfully";
+		
+		
 	}
 
 	@Override
