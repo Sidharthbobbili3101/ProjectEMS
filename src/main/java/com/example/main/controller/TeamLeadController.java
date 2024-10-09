@@ -232,7 +232,7 @@ public class TeamLeadController {
 
 	@PreAuthorize("hasAnyRole('Developer','Tester')")
 	@GetMapping("/getSessionsByEmployeeId/{employeeId}")
-	public Set<Sessions> getSessionsByEmployeeId(@PathVariable String employeeId) {
+	public List<Sessions> getSessionsByEmployeeId(@PathVariable String employeeId) {
 		return teamLeadService.getSessionsByEmployeeId(employeeId);
 	}
 

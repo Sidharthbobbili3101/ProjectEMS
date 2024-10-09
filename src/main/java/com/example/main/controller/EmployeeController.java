@@ -365,6 +365,7 @@ public class EmployeeController {
 		return ResponseEntity.ok(count);
 	}
 
+	
 	@PreAuthorize("hasAnyRole('Developer', 'Tester')")
 	@GetMapping("/getSessionsBySubCourse/{teamName}/{subCourseName}")
 	public ResponseEntity<List<Sessions>> getSessionsBySubCourse(@PathVariable String teamName,
@@ -393,5 +394,12 @@ public class EmployeeController {
         Task assignedTask = employeeService.assignTaskToTeamAndSubCourse(task, teamName, subCourseName);
         return ResponseEntity.ok(assignedTask);
     }
+	
+	@PreAuthorize("hasAnyRole('Developer', 'Tester')")
+	 @GetMapping("/getSubCoursesByTeam/{teamName}")
+	    public ResponseEntity<List<SubCourse>> getSubCoursesByTeam(@PathVariable String teamName) {
+	        List<SubCourse> subCourses = employeeService.getSubCoursesByTeam(teamName);
+	        return ResponseEntity.ok(subCourses);
+	    }
 
 }

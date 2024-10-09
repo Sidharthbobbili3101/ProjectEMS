@@ -63,7 +63,7 @@ public interface TeamLeadService {
 	// Method to get a session by its ID
 	Sessions getSessionById(int classId);
 
-	public Set<Sessions> getSessionsByEmployeeId(String employeeId);
+	public List<Sessions> getSessionsByEmployeeId(String employeeId);
 
 	// Method to delete a session by its ID
 	void deleteSession(int classId);

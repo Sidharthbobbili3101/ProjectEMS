@@ -28,7 +28,7 @@ public interface SessionRepository extends JpaRepository<Sessions, Integer> {
 //	    @Query("SELECT COUNT(s) FROM Sessions s WHERE s.subCourse = :subCourse AND s.classStatus = 'COMPLETED'")
 //	    int countCompletedBySubCourse(@Param("subCourse") SubCourse subCourse);
 
-	@Query("SELECT s FROM Sessions s WHERE s.team.teamName = :teamName AND s.subCourse.subCourseName = :subCourseName")
-	List<Sessions> findByTeamNameAndSubCourseName(String teamName, String subCourseName);
+		@Query("SELECT s FROM Sessions s WHERE s.team.teamName = :teamName AND s.subCourse.subCourseName = :subCourseName")
+		List<Sessions> findByTeamNameAndSubCourseName(String teamName, String subCourseName);
 
 }

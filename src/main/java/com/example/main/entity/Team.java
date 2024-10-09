@@ -1,12 +1,9 @@
 package com.example.main.entity;
 
 import java.util.List;
-
-
-
 import java.util.Set;
-import java.lang.String;
 
+import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import com.fasterxml.jackson.annotation.JsonManagedReference;
 
 import jakarta.persistence.CascadeType;
@@ -23,21 +20,21 @@ import lombok.NoArgsConstructor;
 @Data
 @NoArgsConstructor
 @AllArgsConstructor
+@JsonIgnoreProperties({"hibernateLazyInitializer", "handler"})
+
 public class Team {
 	@Id
 	private String teamName;
 
 
     @OneToMany(cascade = CascadeType.ALL, fetch = FetchType.LAZY, mappedBy = "team")
-//    @JsonManagedReference
-    @JsonManagedReference(value = "team-employees")
+    @JsonManagedReference // Forward reference for Employees
     private List<Employee> employee;
     	
     
 
     @OneToMany(cascade = CascadeType.ALL, fetch = FetchType.LAZY, mappedBy = "team")
     @JsonManagedReference(value = "team-sessions")
-
     private List<Sessions> sessions;
 
     
@@ -45,14 +42,11 @@ public class Team {
     private Set<Course> course;
 
     @OneToMany(cascade = CascadeType.ALL, fetch = FetchType.LAZY, mappedBy = "team")
-    @JsonManagedReference
     private List<Task> task;
 
 
 	private String teamLeadId;
 	private String meetingLink;
-
-	
 	
 }
 

@@ -142,6 +142,8 @@ public interface EmployeeService {
 
 	Task assignTaskToTeamAndSubCourse(Task task, String teamName, String subCourseName);
 
+	List<SubCourse> getSubCoursesByTeam(String teamName);
+
 
 
 }

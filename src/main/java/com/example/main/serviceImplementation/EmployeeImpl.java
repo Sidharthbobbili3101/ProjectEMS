@@ -11,6 +11,7 @@ import java.util.Optional;
 import java.util.Set;
 import java.util.stream.Collectors;
 
+import org.hibernate.Hibernate;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.stereotype.Service;
@@ -166,27 +167,49 @@ public class EmployeeImpl implements EmployeeService {
 		return subCourseRepository.findById(subCourseName).orElse(null);
 	}
 
+//	@Override
+//	public Team getTeamByEmployeeIdd(String employeeId) throws Exception {
+//
+//		Employee employee = employeeRepository.findById(employeeId)
+//				.orElseThrow(() -> new Exception("Employee not found"));
+//		return employee.getTeam();
+//	}
+	
 	@Override
 	public Team getTeamByEmployeeIdd(String employeeId) throws Exception {
-
-		Employee employee = employeeRepository.findById(employeeId)
-				.orElseThrow(() -> new Exception("Employee not found"));
-		return employee.getTeam();
+	    Employee employee = employeeRepository.findById(employeeId)
+	            .orElseThrow(() -> new Exception("Employee not found"));
+	    // Initialize the team entity to avoid lazy loading issues
+	    Hibernate.initialize(employee.getTeam());
+	    return employee.getTeam();
 	}
 
+//	@Override
+//	public Sessions createSession(Sessions session) {
+//		// Assign session to all employees in the team
+//		Team team = session.getTeam();
+//		if (team != null && team.getEmployee() != null) {
+//			session = sessionRepository.save(session);
+//			for (Employee employee : team.getEmployee()) {
+//				employee.getSessions().add(session);
+//				employeeRepository.save(employee);
+//			}
+//
+//		}
+//		return sessionRepository.save(session);
+//	}
 	@Override
 	public Sessions createSession(Sessions session) {
-		// Assign session to all employees in the team
-		Team team = session.getTeam();
-		if (team != null && team.getEmployee() != null) {
-			session = sessionRepository.save(session);
-			for (Employee employee : team.getEmployee()) {
-				employee.getSessions().add(session);
-				employeeRepository.save(employee);
-			}
+	    Team team = session.getTeam();
+	    if (team != null) {
+	        session = sessionRepository.save(session);
 
-		}
-		return sessionRepository.save(session);
+	        team.getSessions().add(session);
+
+	        teamRepository.save(team);
+	    }
+
+	    return session;
 	}
 
 	@Override
@@ -689,6 +712,19 @@ public class EmployeeImpl implements EmployeeService {
 	    
 	    return taskRepository.save(savedTask);
 	}
+	
+	@Override
+	public List<SubCourse> getSubCoursesByTeam(String teamName) {
+        Team team = teamRepository.findById(teamName)
+                                  .orElseThrow(() -> new RuntimeException("Team not found"));
+
+        List<Course> courses = team.getCourse().stream().collect(Collectors.toList());
+        
+        // Extract all SubCourses from the courses related to the team
+        return courses.stream()
+                      .flatMap(course -> course.getSubCourses().stream())
+                      .collect(Collectors.toList());
+    }
 
 
 //	  @Override

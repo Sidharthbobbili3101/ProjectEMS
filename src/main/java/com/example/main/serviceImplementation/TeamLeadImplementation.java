@@ -444,10 +444,10 @@ public class TeamLeadImplementation implements TeamLeadService {
 		sessionRepository.deleteById(classId);
 	}
 
-	public Set<Sessions> getSessionsByEmployeeId(String employeeId) {
+	public List<Sessions> getSessionsByEmployeeId(String employeeId) {
 		Employee employee = employeeRepository.findById(employeeId)
 				.orElseThrow(() -> new RuntimeException("Employee not found: " + employeeId));
-		return employee.getSessions();
+		return employee.getTeam().getSessions();
 	}
 
 	@Override
