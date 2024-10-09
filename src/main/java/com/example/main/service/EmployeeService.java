@@ -23,7 +23,7 @@ public interface EmployeeService {
 
 	public Employee resetPassword(String employeeId, String currentPassword, String newPassword) throws Exception;
 
-	public Set<Course> getCoursesByEmployeeId(String employeeId) throws Exception;
+	public List<Course> getCoursesByEmployeeId(String employeeId) throws Exception;
 
 	public Course getCourseByCourseName(String courseName);
 

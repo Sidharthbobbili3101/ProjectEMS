@@ -5,6 +5,7 @@ import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.LocalTime;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -113,7 +114,7 @@ public class EmployeeImpl implements EmployeeService {
 	}
 
 	@Override
-	public Set<Course> getCoursesByEmployeeId(String employeeId) throws Exception {
+	public List<Course> getCoursesByEmployeeId(String employeeId) throws Exception {
 		Employee employee = employeeRepository.findById(employeeId)
 				.orElseThrow(() -> new Exception("Employee ID not found"));
 		return employee.getTeam().getCourse();
@@ -260,8 +261,8 @@ public class EmployeeImpl implements EmployeeService {
 
 		return list;
 	}
-//
-//	public Map<String, Long> getTaskStatusCountByEmployeeId(String employeeId) {
+
+//	public Map<String, Long> getTaskStatusCountByEmployeeId1(String employeeId) {
 //		Map<String, Long> taskStatusCount = new HashMap<>();
 //		Employee employee = employeeRepository.findByEmployeeId(employeeId);
 //

@@ -65,9 +65,9 @@ public class EmployeeController {
 
 	@PreAuthorize("hasAnyRole('Developer', 'Tester')")
 	@GetMapping("/getCoursesByEmployeeId/{employeeId}")
-	public ResponseEntity<Set<Course>> getCoursesByEmployeeId(@PathVariable String employeeId) {
+	public ResponseEntity<List<Course>> getCoursesByEmployeeId(@PathVariable String employeeId) {
 		try {
-			Set<Course> courses = employeeService.getCoursesByEmployeeId(employeeId);
+			List<Course> courses = employeeService.getCoursesByEmployeeId(employeeId);
 			return ResponseEntity.ok(courses);
 		} catch (Exception e) {
 			return ResponseEntity.status(404).body(null);

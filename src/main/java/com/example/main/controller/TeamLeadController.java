@@ -100,7 +100,7 @@ public class TeamLeadController {
 	}
 
 	@PreAuthorize("hasAnyRole('TeamLead','LMS Admin')")
-	@GetMapping("/getAllTeam/{employeeId}")
+	@GetMapping("/getAllTeams/{employeeId}")
 	public ResponseEntity<List<Team>> getAllTeams(@PathVariable String employeeId) throws Exception {
 		List<Team> teams = teamLeadService.getAllTeams(employeeId);
 		return new ResponseEntity<>(teams, HttpStatus.OK);

@@ -39,9 +39,10 @@ public class Team {
 
     
     @ManyToMany(fetch = FetchType.EAGER, cascade = CascadeType.ALL)
-    private Set<Course> course;
+    private List<Course> course;
 
     @OneToMany(cascade = CascadeType.ALL, fetch = FetchType.LAZY, mappedBy = "team")
+    @JsonManagedReference
     private List<Task> task;
 
 

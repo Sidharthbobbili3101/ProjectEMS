@@ -140,7 +140,7 @@ public class TeamLeadImplementation implements TeamLeadService {
 			employee.setTeam(team);
 		}
 
-		Set<Course> course = new HashSet<>();
+		List<Course> course = new ArrayList<Course>();
 		for (Course course2 : team.getCourse()) {
 			Course course3 = courseRepository.findById(course2.getCourseName())
 					.orElseThrow(() -> new ResourceNotFound("Course ID not found"));
@@ -191,7 +191,7 @@ public class TeamLeadImplementation implements TeamLeadService {
 			Course newCourse = updatedTeam.getCourse().iterator().next();
 			Course foundCourse = courseRepository.findById(newCourse.getCourseName()).orElseThrow(
 					() -> new ResourceNotFound("Course with name " + newCourse.getCourseName() + " not found"));
-			Set<Course> updatedCourses = new HashSet<>();
+			List<Course> updatedCourses = new ArrayList<>();
 			updatedCourses.add(foundCourse);
 
 			existingTeam.setCourse(updatedCourses);
@@ -221,7 +221,7 @@ public class TeamLeadImplementation implements TeamLeadService {
 			employeeRepository.save(employee);
 		}
 
-		Set<Course> courses = team.getCourse();
+		List<Course> courses = team.getCourse();
 		for (Course course : courses) {
 			team.getCourse().remove(course);
 		}
@@ -234,7 +234,7 @@ public class TeamLeadImplementation implements TeamLeadService {
 		List<Team> byTeamLeadId = teamRepository.findByTeamLeadId(employeeId);
 		Set<Course> courses = new HashSet<Course>();
 		for (Team team : byTeamLeadId) {
-			Set<Course> course = team.getCourse();
+			List<Course> course = team.getCourse();
 			courses.addAll(course);
 		}
 		return courses;
