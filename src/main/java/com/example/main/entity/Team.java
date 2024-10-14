@@ -1,7 +1,6 @@
 package com.example.main.entity;
 
 import java.util.List;
-import java.util.Set;
 
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import com.fasterxml.jackson.annotation.JsonManagedReference;
@@ -21,33 +20,25 @@ import lombok.NoArgsConstructor;
 @NoArgsConstructor
 @AllArgsConstructor
 @JsonIgnoreProperties({"hibernateLazyInitializer", "handler"})
-
 public class Team {
-	@Id
-	private String teamName;
-
+    @Id
+    private String teamName;
 
     @OneToMany(cascade = CascadeType.ALL, fetch = FetchType.LAZY, mappedBy = "team")
-    @JsonManagedReference // Forward reference for Employees
+    @JsonManagedReference(value = "team-employee") // Managed reference for Employees
     private List<Employee> employee;
-    	
-    
 
     @OneToMany(cascade = CascadeType.ALL, fetch = FetchType.LAZY, mappedBy = "team")
-    @JsonManagedReference(value = "team-sessions")
+    @JsonManagedReference(value = "team-sessions") // Managed reference for Sessions
     private List<Sessions> sessions;
 
-    
     @ManyToMany(fetch = FetchType.EAGER, cascade = CascadeType.ALL)
     private List<Course> course;
 
     @OneToMany(cascade = CascadeType.ALL, fetch = FetchType.LAZY, mappedBy = "team")
-    @JsonManagedReference
+    @JsonManagedReference(value = "team-task") // Managed reference for Tasks
     private List<Task> task;
 
-
-	private String teamLeadId;
-	private String meetingLink;
-	
+    private String teamLeadId;
+    private String meetingLink;
 }
-

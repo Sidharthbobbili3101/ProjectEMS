@@ -55,18 +55,14 @@ public class Employee implements UserDetails {
     private Set<AttendedSession> attendedSessions = new HashSet<>();
 
     @ManyToOne(fetch = FetchType.LAZY)
-    @JsonBackReference // Back reference for Team
+    @JsonBackReference(value = "team-employee") // Back reference for Team
     private Team team;
-
-//    @ManyToMany(fetch = FetchType.LAZY)
-//    @JoinTable(name = "employee_sessions", joinColumns = @JoinColumn(name = "employee_id"), inverseJoinColumns = @JoinColumn(name = "session_id"))
-//    private Set<Sessions> sessions;
 
     @OneToMany(mappedBy = "employee", cascade = CascadeType.ALL, fetch = FetchType.LAZY)
     private List<Leave> leaves;
 
     @OneToMany(mappedBy = "employee", cascade = CascadeType.ALL, fetch = FetchType.LAZY)
-    @JsonManagedReference // Reference to handle serialization
+    @JsonManagedReference(value = "employee-task") // Managed reference for Task
     private List<Task> tasks;
 
     @OneToMany(mappedBy = "employee", fetch = FetchType.LAZY, cascade = CascadeType.ALL)

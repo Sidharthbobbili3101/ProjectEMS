@@ -26,10 +26,11 @@ public class Task {
 
     @ManyToOne
     @JoinColumn(name = "team_team_name")
-    private Team team; // Correctly mapped as a String
+    @JsonBackReference(value = "team-task") // Back reference for Team
+    private Team team;
 
     @ManyToOne
-    @JsonBackReference // Reference to avoid cyclic reference during serialization
+    @JsonBackReference(value = "employee-task") // Back reference for Employee
     private Employee employee;
 
     @ManyToOne
