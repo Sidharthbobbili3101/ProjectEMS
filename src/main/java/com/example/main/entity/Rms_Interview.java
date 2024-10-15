@@ -1,16 +1,18 @@
 package com.example.main.entity;
 
 import java.time.LocalDateTime;
+import java.util.List;
 
 import com.fasterxml.jackson.annotation.JsonIgnore;
-import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 
+import jakarta.persistence.ElementCollection;
 import jakarta.persistence.Entity;
 import jakarta.persistence.FetchType;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.JoinColumn;
+import jakarta.persistence.Lob;
 import jakarta.persistence.ManyToOne;
 import lombok.AllArgsConstructor;
 import lombok.Data;
@@ -32,6 +34,13 @@ public class Rms_Interview {
 	private LocalDateTime interviewDateTime;
 	private String interviewLocation;
 	private String interviewStatus = "Pending";
+	
+	
+	  private String panCardPath; // Path for the Pan Card
+	    private String aadharCardPath; // Path for the Aadhar Card
+
+	    @ElementCollection
+	    private List<String> certificatePaths; // Paths for the certificates
 
 	@ManyToOne(fetch = FetchType.LAZY)
 	@JoinColumn(name = "team_lead_id", nullable = false)

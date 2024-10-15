@@ -3,9 +3,18 @@ package com.example.main.controller;
 import java.util.List;
 import java.util.Optional;
 
+
+import org.springframework.core.io.Resource;
+import org.springframework.core.io.UrlResource;
+import org.springframework.http.HttpHeaders;
+import org.springframework.http.MediaType;
+import org.springframework.http.ResponseEntity;
+
+
+
+
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
-import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.CrossOrigin;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -15,11 +24,13 @@ import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.multipart.MultipartFile;
 
 import com.example.main.dto.EmployeeInterviewDetailsDto;
 import com.example.main.entity.Employee;
 import com.example.main.entity.Rms_Interview;
 import com.example.main.service.RmsService;
+
 
 @RestController
 @CrossOrigin(origins = "*", allowedHeaders = "*")
@@ -91,4 +102,56 @@ public class RmsController {
 		Rms_Interview updatedInterview = rmsService.updateInterviewStatus(interviewId, status);
 		return ResponseEntity.ok(updatedInterview);
 	}
+	
+	
+	
+	@PreAuthorize("hasRole('RMS Admin')")
+	@PostMapping("/uploadDocuments")
+    public ResponseEntity<String> uploadDocuments(
+        @RequestParam("employeeName") String employeeName,
+        @RequestParam("panCard") MultipartFile panCard,
+        @RequestParam("aadharCard") MultipartFile aadharCard,
+        @RequestParam("certificates") List<MultipartFile> certificates) {
+        try {
+            rmsService.saveDocuments(employeeName, panCard, aadharCard, certificates);
+            return ResponseEntity.ok("Documents uploaded successfully");
+        } catch (Exception e) {
+            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body("Failed to upload documents");
+        }
+    }
+
+	@PreAuthorize("hasRole('RMS Admin')")
+    @GetMapping("/getDocument")
+    public ResponseEntity<Resource> getDocument(
+            @RequestParam String employeeName,
+            @RequestParam String documentType) {
+        
+        try {
+            // Retrieve the Rms_Interview instance based on employee name
+            Rms_Interview interview = rmsService.getDocumentsByEmployeeName(employeeName);
+
+            // Determine the file path based on the requested document type
+            String filePath = switch (documentType) {
+                case "panCard" -> interview.getPanCardPath();
+                case "aadharCard" -> interview.getAadharCardPath();
+                case "certificate_0" -> interview.getCertificatePaths().get(0); // Adjust index based on input
+                default -> throw new IllegalArgumentException("Invalid document type: " + documentType);
+            };
+
+            // Fetch the file resource using the service method
+            return rmsService.getFile(filePath);
+        } catch (IllegalArgumentException e) {
+            return ResponseEntity.badRequest().body(null);
+        } catch (Exception e) {
+            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(null);
+        }
+    }
+	
+	@PreAuthorize("hasRole('RMS Admin')")
+    @GetMapping("/getDocumentsByInterviewId")
+    public ResponseEntity<Rms_Interview> getDocumentsByInterviewId(@RequestParam int interviewId) {
+        return ResponseEntity.ok(rmsService.getDocumentsByInterviewId(interviewId));
+    }
+
+	
 }

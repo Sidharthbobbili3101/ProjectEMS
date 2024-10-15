@@ -1,5 +1,5 @@
 package com.example.main.entity;
 
-public class Rms_test1 {
+public class Rms_verification {
 
 }

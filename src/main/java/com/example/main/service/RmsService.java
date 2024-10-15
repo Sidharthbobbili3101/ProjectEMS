@@ -1,10 +1,18 @@
 package com.example.main.service;
 
+import java.net.MalformedURLException;
 import java.util.List;
 import java.util.Optional;
 
+import org.springframework.core.io.Resource;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.multipart.MultipartFile;
+
 import com.example.main.entity.Employee;
 import com.example.main.entity.Rms_Interview;
+
+import io.jsonwebtoken.io.IOException;
+
 import com.example.main.dto.EmployeeInterviewDetailsDto;
 
 
@@ -31,6 +39,18 @@ public interface RmsService {
 	List<EmployeeInterviewDetailsDto> getAllEmployeeInterviewDetails();
 
 	Rms_Interview updateInterviewStatus(Integer interviewId, String status);
+
+	void saveDocuments(MultipartFile panCard, MultipartFile aadharCard, List<MultipartFile> certificates)
+			throws IOException, java.io.IOException;
+
+	void saveDocuments(String employeeName, MultipartFile panCard, MultipartFile aadharCard,
+			List<MultipartFile> certificates) throws IOException, java.io.IOException;
+
+	Rms_Interview getDocumentsByEmployeeName(String employeeName);
+
+	Rms_Interview getDocumentsByInterviewId(int interviewId);
+
+	ResponseEntity<Resource> getFile(String filePath) throws MalformedURLException, java.io.IOException;
 
 	//List<Employee> getAllEmployees();
 

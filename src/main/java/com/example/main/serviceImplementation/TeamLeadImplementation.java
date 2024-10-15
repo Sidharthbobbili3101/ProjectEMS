@@ -215,16 +215,16 @@ public class TeamLeadImplementation implements TeamLeadService {
 		Team team = teamRepository.findById(teamName)
 				.orElseThrow(() -> new ResourceNotFound("Team with name " + teamName + " not found"));
 
-		List<Employee> employees = team.getEmployee();
-		for (Employee employee : employees) {
-			employee.setTeam(null);
-			employeeRepository.save(employee);
-		}
-
-		List<Course> courses = team.getCourse();
-		for (Course course : courses) {
-			team.getCourse().remove(course);
-		}
+//		List<Employee> employees = team.getEmployee();
+//		for (Employee employee : employees) {
+//			employee.setTeam(null);
+//			employeeRepository.save(employee);
+//		}
+//
+//		List<Course> courses = team.getCourse();
+//		for (Course course : courses) {
+//			team.getCourse().remove(course);
+//		}
 		teamRepository.delete(team);
 		return "Team deleted successfully";
 	}
