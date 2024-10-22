@@ -36,7 +36,7 @@ public class BdmController {
 		return ResponseEntity.ok(savedClient);
 	}
 
-		@PreAuthorize("hasRole('BDM')")
+	@PreAuthorize("hasRole('BDM')")
 	@GetMapping("/getAllClient")
 	public List<Bdm_Client> getAllClients() {
 		return bdmService.getAllClient();
@@ -49,7 +49,6 @@ public class BdmController {
 		return ResponseEntity.ok(clientDetails);
 	}
 
-	@PreAuthorize("hasRole('BDM')")
 	@PutMapping("/updateClientDetails/{companyId}")
 	public ResponseEntity<Bdm_Client> updateClientDetails(@PathVariable int companyId,
 			@RequestBody Bdm_Client bdm_Client) throws Exception {
@@ -96,17 +95,14 @@ public class BdmController {
 	public List<Employee> getEmployeesByRoleAndStatus(@PathVariable String roleName, @PathVariable String status) {
 		return bdmService.getEmployeesByRoleAndStatus(roleName, status);
 	}
-	
+
 	@PreAuthorize("hasRole('BDM')")
 	@PostMapping("/addEmployeeToBdmClient/{companyId}/{employeeId}")
-    public ResponseEntity<Bdm_Client> addEmployeeToBdmClient(
-            @PathVariable int companyId,
-            @PathVariable String employeeId) throws Exception {
-            // Call the service to add the employee to the BDM client
-            Bdm_Client updatedBdmClient = bdmService.addEmployeeToClient(companyId, employeeId);
-            // Return the updated BDM client in the response
-            return ResponseEntity.ok(updatedBdmClient);
-    }
+	public ResponseEntity<Bdm_Client> addEmployeeToBdmClient(@PathVariable int companyId,
+			@PathVariable String employeeId) throws Exception {
+		// Call the service to add the employee to the BDM client
+		Bdm_Client updatedBdmClient = bdmService.addEmployeeToClient(companyId, employeeId);
+		// Return the updated BDM client in the response
+		return ResponseEntity.ok(updatedBdmClient);
+	}
 }
-
-

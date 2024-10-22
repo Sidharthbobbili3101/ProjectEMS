@@ -76,8 +76,6 @@ public class EmailUtil {
 		// Add CC recipients
 //		mn.setCc("hr@w3softech.com");
 		mn.setCc(email);
-
-
 		String body = String.format("<html><body>" + "<h1>Client Details</h1>" + "<p>Dear Partner,</p>"
 				+ "<p>We are pleased to share the details of one of our esteemed clients. Below are the client details:</p>"
 				+ "<p><strong>Company Name:</strong> %s</p>" + "<p><strong>Company Strength:</strong> %s</p>"
@@ -91,8 +89,7 @@ public class EmailUtil {
 				client.getCompanyRole(), client.getPortalLink(), client.getPortalLink(), client.getCompanyLink(),
 				client.getCompanyLink(), client.getExperience(), client.getJobDescription(), client.getContactNumber(),
 				client.getLocation());
-
-		mn.setText(body, true); // true indicates HTML content
+		mn.setText(body, true); 
 		javaMailSender.send(mimeMessage);
 	}
 	
