@@ -1,7 +1,6 @@
 
 package com.example.main.security;
 
-
 import java.util.Base64;
 import java.util.Date;
 import java.util.HashMap;
@@ -54,9 +53,8 @@ public class JwtService {
 
 //	End MAIN GITHUB
 
-	
 //	Start LocalHost
-  
+ 
 //	@Value("${jwt.secret}")
     
 //    private String secretkey;
@@ -72,7 +70,7 @@ public class JwtService {
 		Map<String, Object> claims = new HashMap<>();
 
 		return Jwts.builder().claims().add(claims).subject(username).issuedAt(new Date(System.currentTimeMillis()))
-				.expiration(new Date(System.currentTimeMillis() + 1000 *60  *60 * 4)) // Token Expiration Up to 4 hours
+				.expiration(new Date(System.currentTimeMillis() + 1000 * 60 * 60 * 4)) // Token Expiration Up to 4 hours
 				.and().signWith(getSecretKey()).compact();
 
 	}
