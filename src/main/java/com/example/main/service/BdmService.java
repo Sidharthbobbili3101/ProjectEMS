@@ -25,11 +25,18 @@ public interface BdmService {
 	List<Deployment> getGoodEmployees() throws Exception;
 
 	List<Employee> getEmployeesByRoleAndStatus(String roleName, String status);
+
 	
 //    void sendClientDetailsEmail(Bdm_Client client, String recipientEmail) throws Exception;
 	
 	Bdm_Client sendDeployementmail(String employeeId, Bdm_Client bdm_Client) throws Exception;
 
 	Bdm_Client addEmployeeToClient(int companyId, String employeeId) throws Exception;
+  
+  List<Employee> getAllTestersInBdm();
+
+	List<Employee> getAllDevelopersInBdm();
+
+
 
 }

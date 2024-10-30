@@ -2,8 +2,9 @@ package com.example.main.serviceImplementation;
 
 import java.util.List;
 import java.util.NoSuchElementException;
-import java.util.Optional;
-import java.util.Set;
+
+import java.util.stream.Collectors;
+
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
@@ -12,9 +13,13 @@ import com.example.main.emailUtil.EmailUtil;
 import com.example.main.entity.Bdm_Client;
 import com.example.main.entity.Deployment;
 import com.example.main.entity.Employee;
+
+import com.example.main.entity.Role;
 import com.example.main.repository.Bdm_Client_Repository;
 import com.example.main.repository.DeploymentRepository;
 import com.example.main.repository.EmployeeRepository;
+import com.example.main.repository.RoleRepository;
+
 import com.example.main.service.BdmService;
 
 @Service
@@ -115,6 +120,7 @@ public class BdmServiceImpl implements BdmService {
 		return employeeRepository.findByRoleAndStatus(roleName, status);
 	}
 
+
 	@Override
 	public Bdm_Client sendDeployementmail(String employeeId, Bdm_Client bdm_Client) throws Exception {
 	    // Fetch the employee using the employeeId
@@ -169,4 +175,15 @@ public class BdmServiceImpl implements BdmService {
 	    return bdmClient;
 	}
 	
+  
+  @Override
+	public List<Employee> getAllTestersInBdm() {
+		return employeeRepository.findByRoleName("Tester");
+	}
+
+	@Override
+	public List<Employee> getAllDevelopersInBdm() {
+		return employeeRepository.findByRoleName("Developer");
+	}
+
 }

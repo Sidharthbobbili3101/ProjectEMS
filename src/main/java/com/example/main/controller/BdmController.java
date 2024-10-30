@@ -36,11 +36,7 @@ public class BdmController {
 		return ResponseEntity.ok(savedClient);
 	}
 
-	@PreAuthorize("hasRole('BDM')")
-	@GetMapping("/getAllClient")
-	public List<Bdm_Client> getAllClients() {
-		return bdmService.getAllClient();
-	}
+	
 
 	@PreAuthorize("hasRole('BDM')")
 	@GetMapping("/getClientDetails/{companyId}")
@@ -97,6 +93,14 @@ public class BdmController {
 	}
 
 	@PreAuthorize("hasRole('BDM')")
+	@GetMapping("/getAllClient")
+	public List<Bdm_Client> getAllClients() {
+		return bdmService.getAllClient();
+	}
+	
+
+
+
 	@PostMapping("/addEmployeeToBdmClient/{companyId}/{employeeId}")
 	public ResponseEntity<Bdm_Client> addEmployeeToBdmClient(@PathVariable int companyId,
 			@PathVariable String employeeId) throws Exception {
@@ -105,4 +109,17 @@ public class BdmController {
 		// Return the updated BDM client in the response
 		return ResponseEntity.ok(updatedBdmClient);
 	}
+  
+  @PreAuthorize("hasRole('BDM')")
+	@GetMapping("getAllTesters/testers")
+	public List<Employee> getAllTesters() {
+		return bdmService.getAllTestersInBdm();
+	}
+
+	@PreAuthorize("hasRole('BDM')")
+	@GetMapping("getAllDevelopers/developers")
+	public List<Employee> getAllDevelopers() {
+		return bdmService.getAllDevelopersInBdm();
+	}
+
 }
