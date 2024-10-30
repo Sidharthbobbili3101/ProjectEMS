@@ -30,85 +30,89 @@ import lombok.NoArgsConstructor;
 @NoArgsConstructor
 public class Employee implements UserDetails {
 
-    private static final long serialVersionUID = 1L;
+	/**
+	 * 
+	 */
 
-    @Id
-    private String employeeId;
-    private String firstName;
-    private String lastName;
-    private String address;
-    private String webMail;
-    private String webMailPassword;
-    private String employeeEmail;
-    private String employeePassword;
-    private long phoneNumber;
-    private String imagePath;
-    private String dateOfJoin;
-    private String status;
+	private static final long serialVersionUID = 1L;
 
-    @ManyToMany(fetch = FetchType.EAGER, cascade = CascadeType.ALL)
-    @JoinTable(name = "Employee_Roles", joinColumns = { @JoinColumn(name = "Employee_Id") }, inverseJoinColumns = {
-            @JoinColumn(name = "Role_Name") })
-    private Set<Role> roles = new HashSet<>();
+	@Id
+	private String employeeId;
+	private String firstName;
+	private String lastName;
+	private String address;
+	private String webMail;
+	private String webMailPassword;
+	private String employeeEmail;
+	private String employeePassword;
+	private long phoneNumber;
+	private String imagePath;
+	private String dateOfJoin;
+	private String status;
 
-    @OneToMany(mappedBy = "employee", cascade = CascadeType.ALL, fetch = FetchType.LAZY)
-    private Set<AttendedSession> attendedSessions = new HashSet<>();
+	@ManyToMany(fetch = FetchType.EAGER, cascade = CascadeType.ALL)
+	@JoinTable(name = "Employee_Roles", joinColumns = { @JoinColumn(name = "Employee_Id") }, inverseJoinColumns = {
+			@JoinColumn(name = "Role_Name") })
+	private Set<Role> roles = new HashSet<>();
 
-    @ManyToOne(fetch = FetchType.LAZY)
-    @JsonBackReference(value = "team-employee") // Back reference for Team
-    private Team team;
+	@OneToMany(mappedBy = "employee", cascade = CascadeType.ALL, fetch = FetchType.LAZY)
+	private Set<AttendedSession> attendedSessions = new HashSet<>();
 
-    @OneToMany(mappedBy = "employee", cascade = CascadeType.ALL, fetch = FetchType.LAZY)
-    private List<Leave> leaves;
+	@ManyToOne(fetch = FetchType.LAZY)
+	@JsonBackReference(value = "team-employee") // Back reference for Team
+	private Team team;
 
-    @OneToMany(mappedBy = "employee", cascade = CascadeType.ALL, fetch = FetchType.LAZY)
-    @JsonManagedReference(value = "employee-task") // Managed reference for Task
-    private List<Task> tasks;
+	@OneToMany(mappedBy = "employee", cascade = CascadeType.ALL, fetch = FetchType.LAZY)
+	private List<Leave> leaves;
 
-    @OneToMany(mappedBy = "employee", fetch = FetchType.LAZY, cascade = CascadeType.ALL)
-    private List<Attendance> attendances;
+	@OneToMany(mappedBy = "employee", cascade = CascadeType.ALL, fetch = FetchType.LAZY)
+	@JsonManagedReference(value = "employee-task") // Managed reference for Task
+	private List<Task> tasks;
 
-    @ManyToMany(fetch = FetchType.LAZY, cascade = CascadeType.ALL)
-    @JoinTable(name = "Employee_Bdm_Clients", joinColumns = @JoinColumn(name = "employee_id"), inverseJoinColumns = @JoinColumn(name = "company_id"))
-    private List<Bdm_Client> bdmClients;
+	@OneToMany(mappedBy = "employee", fetch = FetchType.LAZY, cascade = CascadeType.ALL)
+	private List<Attendance> attendances;
 
-    @Override
-    public Collection<? extends GrantedAuthority> getAuthorities() {
-        Set<Authority> authorities = new HashSet<>();
-        this.roles.forEach(userRole -> {
-            authorities.add(new Authority("ROLE_" + userRole.getRoleName()));
-        });
-        return authorities;
-    }
+	@ManyToMany(fetch = FetchType.LAZY, cascade = CascadeType.ALL)
+	@JoinTable(name = "Employee_Bdm_Clients", joinColumns = @JoinColumn(name = "employee_id"), inverseJoinColumns = @JoinColumn(name = "company_id"))
+	private List<Bdm_Client> bdmClients;
 
-    @Override
-    public String getPassword() {
-        return this.employeePassword;
-    }
+	@Override
+	public Collection<? extends GrantedAuthority> getAuthorities() {
+		Set<Authority> authorities = new HashSet<>();
+		this.roles.forEach(userRole -> {
+			authorities.add(new Authority("ROLE_" + userRole.getRoleName()));
+		});
+		return authorities;
+	}
 
-    @Override
-    public String getUsername() {
-        return this.employeeId;
-    }
+	@Override
+	public String getPassword() {
+		return this.employeePassword;
+	}
 
-    @Override
-    public boolean isAccountNonExpired() {
-        return true;
-    }
+	@Override
+	public String getUsername() {
+		return this.employeeId;
+	}
 
-    @Override
-    public boolean isAccountNonLocked() {
-        return true;
-    }
+	@Override
+	public boolean isAccountNonExpired() {
+		return true;
+	}
 
-    @Override
-    public boolean isCredentialsNonExpired() {
-        return true;
-    }
+	@Override
+	public boolean isAccountNonLocked() {
+		return true;
+	}
 
-    @Override
-    public boolean isEnabled() {
-        return true;
-    }
+	@Override
+	public boolean isCredentialsNonExpired() {
+		return true;
+	}
+
+	@Override
+	public boolean isEnabled() {
+		return true;
+	}
 }
 

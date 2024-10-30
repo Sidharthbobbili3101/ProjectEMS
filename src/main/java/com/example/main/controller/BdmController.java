@@ -36,7 +36,6 @@ public class BdmController {
 		return ResponseEntity.ok(savedClient);
 	}
 
-	
 
 	@PreAuthorize("hasRole('BDM')")
 	@GetMapping("/getClientDetails/{companyId}")
@@ -97,9 +96,9 @@ public class BdmController {
 	public List<Bdm_Client> getAllClients() {
 		return bdmService.getAllClient();
 	}
-	
 
 
+	@PreAuthorize("hasRole('BDM')")
 
 	@PostMapping("/addEmployeeToBdmClient/{companyId}/{employeeId}")
 	public ResponseEntity<Bdm_Client> addEmployeeToBdmClient(@PathVariable int companyId,
@@ -117,6 +116,7 @@ public class BdmController {
 	}
 
 	@PreAuthorize("hasRole('BDM')")
+
 	@GetMapping("getAllDevelopers/developers")
 	public List<Employee> getAllDevelopers() {
 		return bdmService.getAllDevelopersInBdm();

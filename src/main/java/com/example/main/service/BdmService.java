@@ -11,24 +11,23 @@ public interface BdmService {
 	Bdm_Client saveClient(Bdm_Client client);
 
 	List<Bdm_Client> getAllClient();
-	
+
 	public Bdm_Client getClientDetails(int companyId) throws Exception;
 
 	public Bdm_Client updateClientDetails(int companyId, Bdm_Client bdm_Client) throws Exception;
 
 	public String deleteClient(int companyId);
-	
+
 	List<Deployment> getAverageEmployees() throws Exception;
 
 	List<Deployment> getPoorEmployees() throws Exception;
-	
+
 	List<Deployment> getGoodEmployees() throws Exception;
 
 	List<Employee> getEmployeesByRoleAndStatus(String roleName, String status);
 
-	
 //    void sendClientDetailsEmail(Bdm_Client client, String recipientEmail) throws Exception;
-	
+
 	Bdm_Client sendDeployementmail(String employeeId, Bdm_Client bdm_Client) throws Exception;
 
 	Bdm_Client addEmployeeToClient(int companyId, String employeeId) throws Exception;
@@ -37,6 +36,6 @@ public interface BdmService {
 
 	List<Employee> getAllDevelopersInBdm();
 
-
+	
 
 }
