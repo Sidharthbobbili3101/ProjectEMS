@@ -71,7 +71,7 @@ public class EmailUtil {
 		mn.setFrom("sricharan824@gmail.com", "W3softech");
 		mn.setTo(recipientEmail);
 		mn.setSubject("Client Details: " + client.getCompanyName());
-		String[] email = { "chidwi4@gmail.com", client.getCompanyEmail() };
+		String[] email = { "puttasachin6@gmail.com", client.getReferencePersonEmail() };
 
 		// Add CC recipients
 //		mn.setCc("hr@w3softech.com");
@@ -80,13 +80,13 @@ public class EmailUtil {
 				+ "<p>We are pleased to share the details of one of our esteemed clients. Below are the client details:</p>"
 				+ "<p><strong>Company Name:</strong> %s</p>" + "<p><strong>Company Strength:</strong> %s</p>"
 				+ "<p><strong>Company Role:</strong> %s</p>"
-				+ "<p><strong>Portal Link:</strong> <a href='%s'>%s</a></p>"
+				+ "<p><strong>Reference Person:</strong> <a href='%s'>%s</a></p>"
 				+ "<p><strong>Company Link:</strong> <a href='%s'>%s</a></p>"
 				+ "<p><strong>Experience Required:</strong> %s</p>" + "<p><strong>Job Description:</strong> %s</p>"
 				+ "<p><strong>Contact Number:</strong> %s</p>" + "<p><strong>Location:</strong> %s</p>"
 				+ "<p>For further inquiries, feel free to reach out.</p>" + "<p>Best regards,</p>"
 				+ "<p>The W3 Softech Team</p>" + "</body></html>", client.getCompanyName(), client.getCompanyStrength(),
-				client.getCompanyRole(), client.getPortalLink(), client.getPortalLink(), client.getCompanyLink(),
+				client.getCompanyRole(), client.getReferencePerson(), client.getReferencePerson(), client.getCompanyLink(),
 				client.getCompanyLink(), client.getExperience(), client.getJobDescription(), client.getContactNumber(),
 				client.getLocation());
 		mn.setText(body, true); 

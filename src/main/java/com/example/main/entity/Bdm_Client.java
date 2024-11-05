@@ -28,12 +28,12 @@ public class Bdm_Client {
 	private String companyName;
 	private String companyStrength;
 	private String companyRole;
-	private String portalLink;
+	private String referencePerson;
 	private String companyLink;
 	private String experience;
 	private String jobDescription;
 	private Long contactNumber;
-	private String companyEmail;
+	private String referencePersonEmail;
 	private String location;
 
 	@ManyToMany(mappedBy = "bdmClients", fetch = FetchType.LAZY, cascade = CascadeType.ALL)

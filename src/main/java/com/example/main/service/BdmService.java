@@ -31,11 +31,10 @@ public interface BdmService {
 	Bdm_Client sendDeployementmail(String employeeId, Bdm_Client bdm_Client) throws Exception;
 
 	Bdm_Client addEmployeeToClient(int companyId, String employeeId) throws Exception;
-  
-  List<Employee> getAllTestersInBdm();
+
+	List<Employee> getAllTestersInBdm();
 
 	List<Employee> getAllDevelopersInBdm();
 
-	
 
 }

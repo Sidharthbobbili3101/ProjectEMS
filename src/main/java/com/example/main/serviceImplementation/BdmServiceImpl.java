@@ -58,14 +58,17 @@ public class BdmServiceImpl implements BdmService {
 		updateClient.setCompanyName(bdm_Client.getCompanyName());
 		updateClient.setCompanyStrength(bdm_Client.getCompanyStrength());
 		updateClient.setCompanyRole(bdm_Client.getCompanyRole());
-		updateClient.setPortalLink(bdm_Client.getPortalLink());
+//		updateClient.setPortalLink(bdm_Client.getPortalLink());
 		updateClient.setCompanyLink(bdm_Client.getCompanyLink());
-		updateClient.setCompanyEmail(bdm_Client.getCompanyEmail());
+
+//		updateClient.setCompanyEmail(bdm_Client.getCompanyEmail());
+
 		updateClient.setExperience(bdm_Client.getExperience());
 		updateClient.setJobDescription(bdm_Client.getJobDescription());
 		updateClient.setContactNumber(bdm_Client.getContactNumber());
 		updateClient.setLocation(bdm_Client.getLocation());
-		updateClient.setCompanyEmail(bdm_Client.getCompanyEmail());
+		updateClient.setReferencePerson(bdm_Client.getReferencePerson());
+		updateClient.setReferencePersonEmail(bdm_Client.getReferencePersonEmail());
 		return bdm_Client_Repository.save(updateClient);
 	}
 
