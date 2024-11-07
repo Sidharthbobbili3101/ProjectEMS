@@ -17,11 +17,8 @@ public interface EmployeeRepository extends JpaRepository<Employee, String> {
 //	@Query("DELETE FROM Employee e WHERE e.team.teamName = :teamName")
 //	void deleteByTeamTeamName(@Param("teamName") String teamName);
 
-
-	
-    @Query("SELECT e FROM Employee e JOIN e.roles r WHERE r.roleName = :roleName AND e.status = :status")
-    List<Employee> findByRoleAndStatus(@Param("roleName") String roleName, @Param("status") String status);
-
+	@Query("SELECT e FROM Employee e JOIN e.roles r WHERE r.roleName = :roleName AND e.status = :status")
+	List<Employee> findByRoleAndStatus(@Param("roleName") String roleName, @Param("status") String status);
 
 	List<Employee> findByRolesRoleNameNot(String roleName);
 
@@ -56,18 +53,18 @@ public interface EmployeeRepository extends JpaRepository<Employee, String> {
 	@Query("SELECT e FROM Employee e JOIN e.roles r WHERE r.roleName IN :roles")
 	List<Employee> findEmployeesByRoles(@Param("roles") List<String> roles);
 
-
 	@Query("SELECT e FROM Employee e JOIN e.roles r WHERE r.roleName = :roleName")
 	List<Employee> findByRoleName(@Param("roleName") String roleName);
 
 	@Query("SELECT e FROM Employee e JOIN e.team t WHERE t.teamName = :teamName")
-    List<Employee> findByTeam_TeamName(@Param("teamName") String teamName);
+	List<Employee> findByTeam_TeamName(@Param("teamName") String teamName);
 
+//	List<Employee> findByRole(String role);
+
+	List<Employee> findByRoles_RoleName(String roleName);
 
 //	Employee getEmployeeById(String employeeId);
-	
-	
-	
+
 //	 @Query("SELECT e FROM Employee e JOIN e.roles r WHERE r.roleName = :roleName AND e.status = :status")
 //	    List<Employee> findByRoleAndStatus(@Param("roleName") String roleName, @Param("status") String status);
 

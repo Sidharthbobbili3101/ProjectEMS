@@ -207,27 +207,27 @@ public class EmployeeController {
 		return ResponseEntity.ok(sessions);
 	}
 
-	@PreAuthorize("hasAnyRole('Developer', 'Tester','TeamLead')")
+	@PreAuthorize("hasAnyRole('Developer', 'Tester','TeamLead', 'BDM')")
 	@GetMapping("/getAttendancesByEmployee/{employeeId}")
 	public ResponseEntity<List<AttendanceDTO>> getAttendancesByEmployee(@PathVariable String employeeId) {
 		List<AttendanceDTO> attendances = employeeService.getAttendancesByEmployee(employeeId);
 		return ResponseEntity.ok(attendances);
 	}
 
-	@PreAuthorize("hasAnyRole('Developer', 'Tester','TeamLead')")
+	@PreAuthorize("hasAnyRole('Developer', 'Tester','TeamLead', 'BDM')")
 	@GetMapping("/getAttendancesById/{id}")
 	public ResponseEntity<Optional<Attendance>> getAttendancesById(@PathVariable Long id) {
 		Optional<Attendance> attendances = employeeService.getAttendancesById(id);
 		return ResponseEntity.ok(attendances);
 	}
 
-	@PreAuthorize("hasAnyRole('Developer', 'Tester','TeamLead')")
+	@PreAuthorize("hasAnyRole('Developer', 'Tester','TeamLead', 'BDM')")
 	@PostMapping("/saveAttendance")
 	public Attendance saveAttendance(@RequestParam String employeeId) {
 		return employeeService.saveAttendance(employeeId);
 	}
 
-	@PreAuthorize("hasAnyRole('Developer', 'Tester','TeamLead')")
+	@PreAuthorize("hasAnyRole('Developer', 'Tester','TeamLead', 'BDM')")
 	@PostMapping("/checkout")
 	public Attendance checkOut(@RequestParam Long id) {
 		// Use server's current time for checkout
@@ -241,14 +241,14 @@ public class EmployeeController {
 		employeeService.updateAttendanceStatus();
 	}
 
-	@PreAuthorize("hasAnyRole('Developer', 'Tester','TeamLead')")
+	@PreAuthorize("hasAnyRole('Developer', 'Tester','TeamLead','BDM')")
 	@GetMapping("/getAttendanceByEmployeeId/{employeeId}")
 	public ResponseEntity<List<Attendance>> getAttendanceByEmployeeId(@PathVariable String employeeId) {
 		List<Attendance> attendances = employeeService.getAttendanceByEmployeeId(employeeId);
 		return ResponseEntity.ok(attendances);
 	}
 
-	@PreAuthorize("hasAnyRole('Developer', 'Tester')")
+	@PreAuthorize("hasAnyRole('Developer', 'Tester','BDM')")
 	@GetMapping("/getAttendanceStatus/{employeeId}")
 	public ResponseEntity<Attendance> getAttendanceStatus(@PathVariable String employeeId) throws Exception {
 

@@ -4,7 +4,9 @@ import java.util.List;
 
 import com.example.main.entity.Bdm_Client;
 import com.example.main.entity.Deployment;
+import com.example.main.entity.DeploymentStatus;
 import com.example.main.entity.Employee;
+
 
 public interface BdmService {
 
@@ -36,5 +38,14 @@ public interface BdmService {
 
 	List<Employee> getAllDevelopersInBdm();
 
+	List<Employee> getEmployeesByRole(String role);
 
+	DeploymentStatus saveDeploymentStatus(DeploymentStatus deploymentStatus);
+
+//	List<DeploymentStatus> saveDeploymentStatuses(List<DeploymentStatus> deploymentStatuses);
+
+	public void saveDeploymentStatuses(List<DeploymentStatus> statuses);
+
+
+	
 }

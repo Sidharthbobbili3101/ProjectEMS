@@ -247,28 +247,28 @@ public class TeamLeadController {
 		}
 	}
 
-	@PreAuthorize("hasAnyRole('TeamLead','Developer','Tester')")
+	@PreAuthorize("hasAnyRole('TeamLead','Developer','Tester','LMS Admin','BDM')")
 	@PostMapping("/createLeave/{employeeId}")
 	public ResponseEntity<Leave> createLeave(@RequestBody Leave leave, @PathVariable String employeeId) {
 		Leave createdLeave = teamLeadService.createLeave(leave, employeeId);
 		return ResponseEntity.ok(createdLeave);
 	}
 
-	@PreAuthorize("hasAnyRole('LMS Admin')")
+	@PreAuthorize("hasAnyRole('LMS Admin','BDM')")
 	@GetMapping("/getLeave/{leaveId}")
 	public ResponseEntity<Leave> getLeave(@PathVariable Long leaveId) {
 		Leave leave = teamLeadService.getLeave(leaveId);
 		return ResponseEntity.ok(leave);
 	}
 
-	@PreAuthorize("hasRole('LMS Admin')")
+	@PreAuthorize("hasRole('LMS Admin','BDM')")
 	@GetMapping("/getAllLeaves")
 	public ResponseEntity<List<Leave>> getAllLeaves() {
 		List<Leave> leaves = teamLeadService.getAllLeaves();
 		return ResponseEntity.ok(leaves);
 	}
 
-	@PreAuthorize("hasRole('LMS Admin')")
+	@PreAuthorize("hasRole('LMS Admin','BDM')")
 	@PutMapping("/updateLeaveStatus/{leaveId}")
 	public ResponseEntity<Leave> updateLeaveStatus(@PathVariable Long leaveId, @RequestParam String status) {
 		Leave updatedLeave = teamLeadService.updateLeaveStatus(leaveId, status);

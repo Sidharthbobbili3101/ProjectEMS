@@ -49,6 +49,8 @@ public class Employee implements UserDetails {
 	private String imagePath;
 	private String dateOfJoin;
 	private String status;
+	private String experience; 
+
 
 	@ManyToMany(fetch = FetchType.EAGER, cascade = CascadeType.ALL)
 	@JoinTable(name = "Employee_Roles", joinColumns = { @JoinColumn(name = "Employee_Id") }, inverseJoinColumns = {
@@ -61,6 +63,9 @@ public class Employee implements UserDetails {
 	@ManyToOne(fetch = FetchType.LAZY)
 	@JsonBackReference(value = "team-employee") // Back reference for Team
 	private Team team;
+	
+//	@ManyToOne(fetch = FetchType.LAZY)
+//	private DeploymentStatus deploymentStatus;
 
 	@OneToMany(mappedBy = "employee", cascade = CascadeType.ALL, fetch = FetchType.LAZY)
 	private List<Leave> leaves;

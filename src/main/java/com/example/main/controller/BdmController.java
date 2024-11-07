@@ -1,5 +1,6 @@
 package com.example.main.controller;
 
+import java.util.ArrayList;
 import java.util.List;
 import java.util.NoSuchElementException;
 
@@ -19,6 +20,7 @@ import org.springframework.web.server.ResponseStatusException;
 
 import com.example.main.entity.Bdm_Client;
 import com.example.main.entity.Deployment;
+import com.example.main.entity.DeploymentStatus;
 import com.example.main.entity.Employee;
 import com.example.main.service.BdmService;
 
@@ -35,7 +37,6 @@ public class BdmController {
 		Bdm_Client savedClient = bdmService.saveClient(client);
 		return ResponseEntity.ok(savedClient);
 	}
-
 
 	@PreAuthorize("hasRole('BDM')")
 	@GetMapping("/getClientDetails/{companyId}")
@@ -92,11 +93,16 @@ public class BdmController {
 	}
 
 	@PreAuthorize("hasRole('BDM')")
+	@GetMapping("/employees/role/{role}")
+	public List<Employee> getEmployeesByRole(@PathVariable String role) {
+		return bdmService.getEmployeesByRole(role);
+	}
+
+	@PreAuthorize("hasRole('BDM')")
 	@GetMapping("/getAllClient")
 	public List<Bdm_Client> getAllClients() {
 		return bdmService.getAllClient();
 	}
-
 
 	@PreAuthorize("hasRole('BDM')")
 
@@ -109,17 +115,41 @@ public class BdmController {
 		return ResponseEntity.ok(updatedBdmClient);
 	}
 
+
 	@PreAuthorize("hasRole('BDM')")
-	@GetMapping("getAllTesters/testers")
+	@GetMapping("/getAllTesters/testers")
+
 	public List<Employee> getAllTesters() {
 		return bdmService.getAllTestersInBdm();
 	}
 
 	@PreAuthorize("hasRole('BDM')")
 
-	@GetMapping("getAllDevelopers/developers")
+	@GetMapping("/getAllDevelopers/developers")
 	public List<Employee> getAllDevelopers() {
 		return bdmService.getAllDevelopersInBdm();
 	}
+
+	@PreAuthorize("hasRole('BDM')")
+	@PostMapping("/deploySave")
+	public ResponseEntity<DeploymentStatus> saveDeploymentStatus(@RequestBody DeploymentStatus deploymentStatus) {
+		DeploymentStatus savedStatus = bdmService.saveDeploymentStatus(deploymentStatus);
+		return ResponseEntity.ok(savedStatus);
+	}
+
+	@PreAuthorize("hasRole('BDM')")
+	@PostMapping("/save")
+	public ResponseEntity<String> saveDeploymentStatuses(@RequestBody List<DeploymentStatus> statuses) {
+		bdmService.saveDeploymentStatuses(statuses);
+		return ResponseEntity.ok("Deployment statuses saved successfully.");
+	}
+	
+	
+	  @PostMapping("/addDeploymentStatus")
+	    public ResponseEntity<String> addDeploymentStatus(@RequestBody DeploymentStatus deploymentStatus) {
+		  bdmService.saveDeploymentStatus(deploymentStatus);
+	        return ResponseEntity.ok("Deployment status saved successfully");
+	    }
+
 
 }

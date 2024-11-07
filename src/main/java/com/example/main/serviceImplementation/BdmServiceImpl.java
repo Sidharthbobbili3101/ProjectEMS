@@ -11,11 +11,13 @@ import org.springframework.stereotype.Service;
 import com.example.main.emailUtil.EmailUtil;
 import com.example.main.entity.Bdm_Client;
 import com.example.main.entity.Deployment;
+import com.example.main.entity.DeploymentStatus;
 import com.example.main.entity.Employee;
 
 import com.example.main.entity.Role;
 import com.example.main.repository.Bdm_Client_Repository;
 import com.example.main.repository.DeploymentRepository;
+import com.example.main.repository.DepolymentStatusRepository;
 import com.example.main.repository.EmployeeRepository;
 import com.example.main.repository.RoleRepository;
 
@@ -35,6 +37,9 @@ public class BdmServiceImpl implements BdmService {
 
 	@Autowired
 	private DeploymentRepository deploymentRepository;
+
+	@Autowired
+	private DepolymentStatusRepository deplomentStatusRepository;
 
 	@Override
 	public Bdm_Client saveClient(Bdm_Client client) {
@@ -121,7 +126,13 @@ public class BdmServiceImpl implements BdmService {
 	public List<Employee> getEmployeesByRoleAndStatus(String roleName, String status) {
 		return employeeRepository.findByRoleAndStatus(roleName, status);
 	}
+	
+	
 
+	@Override
+	 public List<Employee> getEmployeesByRole(String role) {
+        return employeeRepository.findByRoles_RoleName(role);
+    }
 
 	@Override
 	public Bdm_Client sendDeployementmail(String employeeId, Bdm_Client bdm_Client) throws Exception {
@@ -174,10 +185,11 @@ public class BdmServiceImpl implements BdmService {
 		bdm_Client_Repository.save(bdmClient);
 
 		// Send email to the employee with client details
-		emailUtil.clientDetailsMail(bdmClient, employee.getEmployeeEmail());
+		emailUtil.candidatesDetailsMail(bdmClient, employee.getEmployeeEmail());
 
 		return bdmClient;
 	}
+
 
 	@Override
 
@@ -185,10 +197,25 @@ public class BdmServiceImpl implements BdmService {
 		return employeeRepository.findByRoleName("Tester");
 	}
 
-
 	@Override
 	public List<Employee> getAllDevelopersInBdm() {
 		return employeeRepository.findByRoleName("Developer");
 	}
 
+	@Override
+	public DeploymentStatus saveDeploymentStatus(DeploymentStatus deploymentStatus) {
+		return deplomentStatusRepository.save(deploymentStatus);
+	}
+	
+
+	@Override
+	  public void saveDeploymentStatuses(List<DeploymentStatus> statuses) {
+		  deplomentStatusRepository.saveAll(statuses);  // Save all DeploymentStatus entities
+	    }
+	
+	
+
+
+	
+	
 }

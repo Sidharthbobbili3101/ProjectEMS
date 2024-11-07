@@ -31,6 +31,7 @@ public class Leave {
 	private String leaveType; // Example: Sick Leave, Casual Leave, etc.
 	private LocalDate startDate;
 	private LocalDate endDate;
+	private String reason;
 	private String status; // Example: Pending, Approved, Rejected, etc.
 
 	@ManyToOne(fetch = FetchType.LAZY)

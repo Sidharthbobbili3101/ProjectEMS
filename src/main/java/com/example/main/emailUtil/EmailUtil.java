@@ -64,34 +64,61 @@ public class EmailUtil {
 		javaMailSender.send(mimeMessage);
 	}
 
-	public void clientDetailsMail(Bdm_Client client, String recipientEmail) throws Exception {
-		MimeMessage mimeMessage = javaMailSender.createMimeMessage();
-		MimeMessageHelper mn = new MimeMessageHelper(mimeMessage, "UTF-8");
+//	public void clientDetailsMail(Bdm_Client client, String recipientEmail) throws Exception {
+//		MimeMessage mimeMessage = javaMailSender.createMimeMessage();
+//		MimeMessageHelper mn = new MimeMessageHelper(mimeMessage, "UTF-8");
+//
+//		mn.setFrom("sricharan824@gmail.com", "W3softech");
+////		mn.setTo(recipientEmail);
+//		mn.setTo(client.getReferencePersonEmail());
+//		mn.setSubject("Client Details: " + client.getCompanyName());
+//		String[] email = { "puttasachin6@gmail.com", client.getReferencePersonEmail() };
+//
+//		// Add CC recipients
+////		mn.setCc("hr@w3softech.com");
+////		mn.setCc(email);
+//		String body = String.format("<html><body>" + "<h1>Client Details</h1>" + "<p>Dear Partner,</p>"
+//				+ "<p>We are pleased to share the details of one of our esteemed clients. Below are the client details:</p>"
+//				+ "<p><strong>Company Name:</strong> %s</p>" + "<p><strong>Company Strength:</strong> %s</p>"
+//				+ "<p><strong>Company Role:</strong> %s</p>"
+//				+ "<p><strong>Reference Person:</strong> <a href='%s'>%s</a></p>"
+//				+ "<p><strong>Company Link:</strong> <a href='%s'>%s</a></p>"
+//				+ "<p><strong>Experience Required:</strong> %s</p>" + "<p><strong>Job Description:</strong> %s</p>"
+//				+ "<p><strong>Contact Number:</strong> %s</p>" + "<p><strong>Location:</strong> %s</p>"
+//				+ "<p>For further inquiries, feel free to reach out.</p>" + "<p>Best regards,</p>"
+//				+ "<p>The W3 Softech Team</p>" + "</body></html>", client.getCompanyName(), client.getCompanyStrength(),
+//				client.getCompanyRole(), client.getReferencePerson(), client.getReferencePerson(), client.getCompanyLink(),
+//				client.getCompanyLink(), client.getExperience(), client.getJobDescription(), client.getContactNumber(),
+//				client.getLocation());
+//		mn.setText(body, true); 
+//		javaMailSender.send(mimeMessage);
+//	}
+	
 
-		mn.setFrom("sricharan824@gmail.com", "W3softech");
-		mn.setTo(recipientEmail);
-		mn.setSubject("Client Details: " + client.getCompanyName());
-		String[] email = { "puttasachin6@gmail.com", client.getReferencePersonEmail() };
+	public void candidatesDetailsMail(Bdm_Client client, String recipientEmail) throws Exception {
+	    MimeMessage mimeMessage = javaMailSender.createMimeMessage();
+	    MimeMessageHelper mn = new MimeMessageHelper(mimeMessage, "UTF-8");
 
-		// Add CC recipients
-//		mn.setCc("hr@w3softech.com");
-		mn.setCc(email);
-		String body = String.format("<html><body>" + "<h1>Client Details</h1>" + "<p>Dear Partner,</p>"
-				+ "<p>We are pleased to share the details of one of our esteemed clients. Below are the client details:</p>"
-				+ "<p><strong>Company Name:</strong> %s</p>" + "<p><strong>Company Strength:</strong> %s</p>"
-				+ "<p><strong>Company Role:</strong> %s</p>"
-				+ "<p><strong>Reference Person:</strong> <a href='%s'>%s</a></p>"
-				+ "<p><strong>Company Link:</strong> <a href='%s'>%s</a></p>"
-				+ "<p><strong>Experience Required:</strong> %s</p>" + "<p><strong>Job Description:</strong> %s</p>"
-				+ "<p><strong>Contact Number:</strong> %s</p>" + "<p><strong>Location:</strong> %s</p>"
-				+ "<p>For further inquiries, feel free to reach out.</p>" + "<p>Best regards,</p>"
-				+ "<p>The W3 Softech Team</p>" + "</body></html>", client.getCompanyName(), client.getCompanyStrength(),
-				client.getCompanyRole(), client.getReferencePerson(), client.getReferencePerson(), client.getCompanyLink(),
-				client.getCompanyLink(), client.getExperience(), client.getJobDescription(), client.getContactNumber(),
-				client.getLocation());
-		mn.setText(body, true); 
-		javaMailSender.send(mimeMessage);
+	    mn.setFrom("sricharan824@gmail.com", "W3softech");
+	    mn.setTo(client.getReferencePersonEmail());
+	    mn.setSubject("Profiles for the Role | Software Test Engineer | 4+ years of Experience | W3SOFTECH INDIA PVT LTD");
+
+	    String body = String.format(
+	        "<html><body>" +
+	        "<p>Dear %s,</p>" +
+	        "<p>As discussed over the phone, I am sending you this email.</p>" +
+	        "<p>Please find attached profiles for your reference as a Software Test Engineer with 4+ years of experience.</p>" +
+	        "<p>Please let me know when the interview is scheduled.</p>" +
+	        "<br><p>Best regards,</p>" +
+	        "<p>The W3 Softech Team</p>" +
+	        "</body></html>",
+	        client.getReferencePerson() 
+	    );
+
+	    mn.setText(body, true); 
+	    javaMailSender.send(mimeMessage);
 	}
+
 	
 	 public void sendEmail(String to, String subject, String message) {
 	        SimpleMailMessage mailMessage = new SimpleMailMessage();
@@ -100,4 +127,8 @@ public class EmailUtil {
 	        mailMessage.setText(message);
 	        javaMailSender.send(mailMessage);
 	    }
+	 
+	 
+	 
+	 
 }
