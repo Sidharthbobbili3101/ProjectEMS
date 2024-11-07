@@ -11,13 +11,19 @@ import java.util.Optional;
 import java.util.stream.Collectors;
 
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.core.io.Resource;
 import org.springframework.core.io.UrlResource;
+import org.springframework.http.HttpHeaders;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
 
 import com.example.main.dto.EmployeeInterviewDetailsDto;
 import com.example.main.emailUtil.EmailUtil;
+import com.example.main.emailUtil.MailService;
+import com.example.main.emailUtil.RejectionMail;
 import com.example.main.entity.Employee;
 import com.example.main.entity.Rms_Interview;
 import com.example.main.repository.EmployeeRepository;
@@ -25,15 +31,6 @@ import com.example.main.repository.Rms_Interview_Repository;
 import com.example.main.service.RmsService;
 
 import io.jsonwebtoken.io.IOException;
-
-
-
-import org.springframework.core.io.Resource;
-import org.springframework.core.io.UrlResource;
-import org.springframework.http.HttpHeaders;
-import org.springframework.http.HttpStatus;
-import org.springframework.http.MediaType;
-import org.springframework.http.ResponseEntity;
 
 @Service
 public class RmsServiceImpl implements RmsService {
@@ -46,12 +43,13 @@ public class RmsServiceImpl implements RmsService {
 
 	@Autowired
 	private EmailUtil emailUtil;
-	
-	
-	
-	
-    private final String UPLOAD_DIR = "C:\\Users\\HI\\Desktop\\EMS Project\\Files";
 
+	@Autowired
+	private MailService mailService;
+	@Autowired
+	private RejectionMail rejectionMail;
+
+	private final String UPLOAD_DIR = "C:\\Users\\HI\\Desktop\\EMS Project\\Files";
 
 	@Override
 	public Rms_Interview getInterviewById(int interviewId) {
@@ -143,77 +141,78 @@ public class RmsServiceImpl implements RmsService {
 	}
 
 	@Override
-	public Rms_Interview updateInterviewStatus(Integer interviewId, String status) {
-		Optional<Rms_Interview> interviewOpt = rms_Interview_Repository.findById(interviewId);
-
-		if (interviewOpt.isPresent()) {
-			Rms_Interview interview = interviewOpt.get();
-			interview.setInterviewStatus(status);
-			return rms_Interview_Repository.save(interview);
-		} else {
-			throw new RuntimeException("Interview not found with id: " + interviewId);
+	public Rms_Interview updateInterviewStatus(int interviewId, String status) throws Exception {
+		Rms_Interview interviewOpt = rms_Interview_Repository.findById(interviewId)
+				.orElseThrow(() -> new Exception("Interview Id not found..!!"));
+		interviewOpt.setInterviewStatus(status);
+		if(status.equals("Confirmation Mail Sent")) {
+			mailService.sendConfirmationEmail(interviewOpt.getEmployeeEmail(), interviewOpt.getEmployeeName());
 		}
+//		if(status.equals("Offer Letter Generated")) {
+//			mailService.sendConfirmationEmail(interviewOpt.getEmployeeEmail(), interviewOpt.getEmployeeName());
+//		}
+		if(status.equals("Rejected")) {
+			rejectionMail.sendRejectionEmail(interviewOpt.getEmployeeEmail(), interviewOpt.getEmployeeName());
+		}
+		return rms_Interview_Repository.save(interviewOpt);
 	}
-	
+
 	@Override
-	public void saveDocuments(String employeeName, MultipartFile panCard, MultipartFile aadharCard, List<MultipartFile> certificates) throws IOException, java.io.IOException {
-	    // Define the base directory where files will be saved
-	    String uploadDir = UPLOAD_DIR + "/" + employeeName;
+	public void saveDocuments(String employeeName, MultipartFile panCard, MultipartFile aadharCard,
+			List<MultipartFile> certificates) throws IOException, java.io.IOException {
+		// Define the base directory where files will be saved
+		String uploadDir = UPLOAD_DIR + "/" + employeeName;
 
-	    // Create the directory if it does not exist
-	    File directory = new File(uploadDir);
-	    if (!directory.exists()) {
-	        directory.mkdirs();
-	    }
+		// Create the directory if it does not exist
+		File directory = new File(uploadDir);
+		if (!directory.exists()) {
+			directory.mkdirs();
+		}
 
-	    // Save Pan Card and store its path
-	    String panCardPath = saveFile(panCard, uploadDir, "panCard");
+		// Save Pan Card and store its path
+		String panCardPath = saveFile(panCard, uploadDir, "panCard");
 
-	    // Save Aadhar Card and store its path
-	    String aadharCardPath = saveFile(aadharCard, uploadDir, "aadharCard");
+		// Save Aadhar Card and store its path
+		String aadharCardPath = saveFile(aadharCard, uploadDir, "aadharCard");
 
-	    // Save certificates and store their paths
-	    List<String> certificatePaths = new ArrayList<>();
-	    for (int i = 0; i < certificates.size(); i++) {
-	        String certificateFileName = "certificate_" + i;
-	        String certificatePath = saveFile(certificates.get(i), uploadDir, certificateFileName);
-	        certificatePaths.add(certificatePath);
-	    }
+		// Save certificates and store their paths
+		List<String> certificatePaths = new ArrayList<>();
+		for (int i = 0; i < certificates.size(); i++) {
+			String certificateFileName = "certificate_" + i;
+			String certificatePath = saveFile(certificates.get(i), uploadDir, certificateFileName);
+			certificatePaths.add(certificatePath);
+		}
 
-	    // Find the Rms_Interview record by employeeName
-	    Rms_Interview interview = rms_Interview_Repository.findByEmployeeName(employeeName)
-	            .orElseThrow(() -> new RuntimeException("Interview not found for employee: " + employeeName));
+		// Find the Rms_Interview record by employeeName
+		Rms_Interview interview = rms_Interview_Repository.findByEmployeeName(employeeName)
+				.orElseThrow(() -> new RuntimeException("Interview not found for employee: " + employeeName));
 
-	    // Set paths in the interview record
-	    interview.setPanCardPath(panCardPath);
-	    interview.setAadharCardPath(aadharCardPath);
-	    interview.setCertificatePaths(certificatePaths);
+		// Set paths in the interview record
+		interview.setPanCardPath(panCardPath);
+		interview.setAadharCardPath(aadharCardPath);
+		interview.setCertificatePaths(certificatePaths);
 
-	    // Save the updated interview details to the database
-	    rms_Interview_Repository.save(interview);
+		// Save the updated interview details to the database
+		rms_Interview_Repository.save(interview);
 	}
 
 	// Helper method to save the file and return the path
-	private String saveFile(MultipartFile file, String uploadDir, String fileName) throws IOException, java.io.IOException {
-	    if (file.isEmpty()) {
-	        throw new IOException("File is empty");
-	    }
-	    String filePath = uploadDir + "/" + fileName + ".pdf"; // Adjust the extension based on your file type
-	    Path path = Paths.get(filePath);
-	    Files.copy(file.getInputStream(), path, StandardCopyOption.REPLACE_EXISTING);
-	    return filePath;
+	private String saveFile(MultipartFile file, String uploadDir, String fileName)
+			throws IOException, java.io.IOException {
+		if (file.isEmpty()) {
+			throw new IOException("File is empty");
+		}
+		String filePath = uploadDir + "/" + fileName + ".pdf"; // Adjust the extension based on your file type
+		Path path = Paths.get(filePath);
+		Files.copy(file.getInputStream(), path, StandardCopyOption.REPLACE_EXISTING);
+		return filePath;
 	}
-
-	
-	
-	
-
 
 	@Override
 	public void saveDocuments(MultipartFile panCard, MultipartFile aadharCard, List<MultipartFile> certificates)
 			throws IOException, java.io.IOException {
 		// TODO Auto-generated method stub
-		
+
 	}
 
 //	@Override
@@ -221,48 +220,43 @@ public class RmsServiceImpl implements RmsService {
 //		// TODO Auto-generated method stub
 //		return null;
 //	}
-	
-	
+
 	@Override
 	public Rms_Interview getDocumentsByEmployeeName(String employeeName) {
-	    return rms_Interview_Repository.findByEmployeeName(employeeName)
-	        .orElseThrow(() -> new RuntimeException("Interview not found for employee: " + employeeName));
+		return rms_Interview_Repository.findByEmployeeName(employeeName)
+				.orElseThrow(() -> new RuntimeException("Interview not found for employee: " + employeeName));
 	}
 
 	@Override
 	public Rms_Interview getDocumentsByInterviewId(int interviewId) {
-	    return rms_Interview_Repository.findById(interviewId)
-	        .orElseThrow(() -> new RuntimeException("Interview not found for interview ID: " + interviewId));
+		return rms_Interview_Repository.findById(interviewId)
+				.orElseThrow(() -> new RuntimeException("Interview not found for interview ID: " + interviewId));
 	}
-	
+
 	@Override
-	 public ResponseEntity<Resource> getFile(String filePath) throws java.io.IOException {
-        try {
-            Path path = Paths.get(filePath);
-            Resource resource = new UrlResource(path.toUri());
+	public ResponseEntity<Resource> getFile(String filePath) throws java.io.IOException {
+		try {
+			Path path = Paths.get(filePath);
+			Resource resource = new UrlResource(path.toUri());
 
-            if (resource.exists() && resource.isReadable()) {
-                // Determine content type for proper handling of images, PDFs, etc.
-                String contentType = Files.probeContentType(path);
-                if (contentType == null) {
-                    contentType = "application/octet-stream";
-                }
+			if (resource.exists() && resource.isReadable()) {
+				// Determine content type for proper handling of images, PDFs, etc.
+				String contentType = Files.probeContentType(path);
+				if (contentType == null) {
+					contentType = "application/octet-stream";
+				}
 
-                // Create response with the file resource
-                return ResponseEntity.ok()
-                        .contentType(MediaType.parseMediaType(contentType))
-                        .header(HttpHeaders.CONTENT_DISPOSITION, "inline; filename=\"" + path.getFileName().toString() + "\"")
-                        .body(resource);
-            } else {
-                return ResponseEntity.notFound().build();
-            }
-        } catch (IOException e) {
-            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(null);
-        }
-    }
-
-   
-
-
+				// Create response with the file resource
+				return ResponseEntity.ok().contentType(MediaType.parseMediaType(contentType))
+						.header(HttpHeaders.CONTENT_DISPOSITION,
+								"inline; filename=\"" + path.getFileName().toString() + "\"")
+						.body(resource);
+			} else {
+				return ResponseEntity.notFound().build();
+			}
+		} catch (IOException e) {
+			return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(null);
+		}
+	}
 
 }

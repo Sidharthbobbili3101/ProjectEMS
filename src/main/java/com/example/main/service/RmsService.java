@@ -38,7 +38,7 @@ public interface RmsService {
 
 	List<EmployeeInterviewDetailsDto> getAllEmployeeInterviewDetails();
 
-	Rms_Interview updateInterviewStatus(Integer interviewId, String status);
+	Rms_Interview updateInterviewStatus(int interviewId, String status) throws Exception;
 
 	void saveDocuments(MultipartFile panCard, MultipartFile aadharCard, List<MultipartFile> certificates)
 			throws IOException, java.io.IOException;

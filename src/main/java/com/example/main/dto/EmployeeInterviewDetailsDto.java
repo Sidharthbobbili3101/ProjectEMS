@@ -13,5 +13,8 @@ public class EmployeeInterviewDetailsDto {
 	    private String employeeEmail;
 	    private String reference;
 	    private String interviewStatus;
+	    //confirmation mail
+//	    private String recipientEmail;
+//	    private String employeeName;
 
 }

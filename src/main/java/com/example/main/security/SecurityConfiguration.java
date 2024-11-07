@@ -53,7 +53,7 @@ public class SecurityConfiguration {
 	public SecurityFilterChain securityFilterChain(HttpSecurity http, AuthenticationManager authenticationManager)
 			throws Exception {
 		return http.csrf(customizer -> customizer.disable())
-				.authorizeHttpRequests(request -> request.requestMatchers("/login", "/addAdmin").permitAll()
+				.authorizeHttpRequests(request -> request.requestMatchers("/login", "/addAdmin","/applicantForm").permitAll()
 						.anyRequest().authenticated())
 				.authenticationProvider(authenticationProvider(userDetailsService()))
 				.httpBasic(Customizer.withDefaults())
