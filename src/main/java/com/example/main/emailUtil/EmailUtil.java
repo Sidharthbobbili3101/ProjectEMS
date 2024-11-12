@@ -94,7 +94,6 @@ public class EmailUtil {
 //		javaMailSender.send(mimeMessage);
 //	}
 	
-
 	public void candidatesDetailsMail(Bdm_Client client, String recipientEmail) throws Exception {
 	    MimeMessage mimeMessage = javaMailSender.createMimeMessage();
 	    MimeMessageHelper mn = new MimeMessageHelper(mimeMessage, "UTF-8");
@@ -119,16 +118,12 @@ public class EmailUtil {
 	    javaMailSender.send(mimeMessage);
 	}
 
-	
-//	 public void sendEmail(String to, String subject, String message) {
-//	        SimpleMailMessage mailMessage = new SimpleMailMessage();
-//	        mailMessage.setTo(to);
-//	        mailMessage.setSubject(subject);
-//	        mailMessage.setText(message);
-//	        javaMailSender.send(mailMessage);
-//	    }
-	 
-	 
-	 
+	 public void sendEmail(String to, String subject, String message) {
+	        SimpleMailMessage mailMessage = new SimpleMailMessage();
+	        mailMessage.setTo(to);
+	        mailMessage.setSubject(subject);
+	        mailMessage.setText(message);
+	        javaMailSender.send(mailMessage);
+	    } 
 	 
 }

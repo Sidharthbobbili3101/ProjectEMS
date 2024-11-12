@@ -8,6 +8,7 @@ import org.springframework.core.io.Resource;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.multipart.MultipartFile;
 
+import com.example.main.entity.Applicant;
 import com.example.main.entity.Employee;
 import com.example.main.entity.Rms_Interview;
 
@@ -53,6 +54,11 @@ public interface RmsService {
 	ResponseEntity<Resource> getFile(String filePath) throws MalformedURLException, java.io.IOException;
 
 	//List<Employee> getAllEmployees();
-
+//	List<Applicant> getAllApplicantDetails();
+	List<Applicant> getAllApplicantDetails(); 
+	
+	public Applicant updateReconfirmationStatus(Long id, String status,String uncheckedList) throws Exception ;
+	public Applicant updateGenerateOfferLetterStatus(Long id, String status) throws Exception ;
+	
 	
 }

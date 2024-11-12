@@ -31,6 +31,8 @@ public class Applicant implements Serializable {
     private String collegeName;
     private String fieldOfStudy;
     private Double overallCgpa;
+    private String status = "Pending";
+    private String uncheckedList;
 
     // Store the actual document content as BLOBs
     @Lob

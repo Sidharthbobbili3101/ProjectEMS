@@ -22,10 +22,14 @@ import org.springframework.web.multipart.MultipartFile;
 
 import com.example.main.dto.EmployeeInterviewDetailsDto;
 import com.example.main.emailUtil.EmailUtil;
+import com.example.main.emailUtil.GenerateOfferLetterMail;
 import com.example.main.emailUtil.MailService;
+import com.example.main.emailUtil.ReconfirmDocumentsMail;
 import com.example.main.emailUtil.RejectionMail;
+import com.example.main.entity.Applicant;
 import com.example.main.entity.Employee;
 import com.example.main.entity.Rms_Interview;
+import com.example.main.repository.ApplicantRepository;
 import com.example.main.repository.EmployeeRepository;
 import com.example.main.repository.Rms_Interview_Repository;
 import com.example.main.service.RmsService;
@@ -48,6 +52,13 @@ public class RmsServiceImpl implements RmsService {
 	private MailService mailService;
 	@Autowired
 	private RejectionMail rejectionMail;
+
+	@Autowired
+	private ReconfirmDocumentsMail reconfirmDocumentsMail;
+	@Autowired
+	private GenerateOfferLetterMail generateOfferLetterMail;
+	@Autowired
+	private ApplicantRepository applicantRepository;
 
 	private final String UPLOAD_DIR = "C:\\Users\\HI\\Desktop\\EMS Project\\Files";
 
@@ -140,22 +151,24 @@ public class RmsServiceImpl implements RmsService {
 				.collect(Collectors.toList());
 	}
 
-	@Override
-	public Rms_Interview updateInterviewStatus(int interviewId, String status) throws Exception {
-		Rms_Interview interviewOpt = rms_Interview_Repository.findById(interviewId)
-				.orElseThrow(() -> new Exception("Interview Id not found..!!"));
-		interviewOpt.setInterviewStatus(status);
-		if(status.equals("Confirmation Mail Sent")) {
-			mailService.sendConfirmationEmail(interviewOpt.getEmployeeEmail(), interviewOpt.getEmployeeName());
-		}
-//		if(status.equals("Offer Letter Generated")) {
-//			mailService.sendConfirmationEmail(interviewOpt.getEmployeeEmail(), interviewOpt.getEmployeeName());
-//		}
-		if(status.equals("Rejected")) {
-			rejectionMail.sendRejectionEmail(interviewOpt.getEmployeeEmail(), interviewOpt.getEmployeeName());
-		}
-		return rms_Interview_Repository.save(interviewOpt);
-	}
+		
+
+// 	@Override
+// 	public Rms_Interview updateInterviewStatus(int interviewId, String status) throws Exception {
+// 		Rms_Interview interviewOpt = rms_Interview_Repository.findById(interviewId)
+// 				.orElseThrow(() -> new Exception("Interview Id not found..!!"));
+// 		interviewOpt.setInterviewStatus(status);
+// 		if(status.equals("Confirmation Mail Sent")) {
+// 			mailService.sendConfirmationEmail(interviewOpt.getEmployeeEmail(), interviewOpt.getEmployeeName());
+// 		}
+// //		if(status.equals("Offer Letter Generated")) {
+// //			mailService.sendConfirmationEmail(interviewOpt.getEmployeeEmail(), interviewOpt.getEmployeeName());
+// //		}
+// 		if(status.equals("Rejected")) {
+// 			rejectionMail.sendRejectionEmail(interviewOpt.getEmployeeEmail(), interviewOpt.getEmployeeName());
+// 		}
+// 		return rms_Interview_Repository.save(interviewOpt);
+// 	}
 
 	@Override
 	public void saveDocuments(String employeeName, MultipartFile panCard, MultipartFile aadharCard,
@@ -259,4 +272,156 @@ public class RmsServiceImpl implements RmsService {
 		}
 	}
 
+//	@Override
+//	public List<Applicant> getAllApplicantDetails() {
+//		return ApplicantRepository.findAll
+//		return null;
+//	}
+//	@Override
+//	public List<EmployeeInterviewDetailsDto> getAllEmployeeInterviewDetails() {
+//		// Fetch all Rms_Interview records and map to DTO
+//		return rms_Interview_Repository.findAll().stream()
+//				.map((Rms_Interview interview) -> new EmployeeInterviewDetailsDto(interview.getInterviewId(),
+//						interview.getEmployeeName(), interview.getEmployeeEmail(), interview.getReference(),
+//						interview.getInterviewStatus()))
+//				.collect(Collectors.toList());
+//	}
+//	@Override
+//    public List<ApplicantDto> getAllApplicantDetails() {
+//        return applicantRepository.findAll().stream().map((ApplicantDto applicant)->new ApplicantDto(applicant.getFirstName(),applicant.getLastName(),applicant.getEmail(),applicant.getPan(),applicant.getAadhaar(),applicant.getDegreeCertificate())).collect(Collectors.toList());
+//    }
+	
+	@Override
+    public List<Applicant> getAllApplicantDetails() {
+        return applicantRepository.findAll(); 
+        }
+	@Override
+	public Rms_Interview updateInterviewStatus(int interviewId, String status) throws Exception {
+		Rms_Interview interviewOpt = rms_Interview_Repository.findById(interviewId)
+				.orElseThrow(() -> new Exception("Interview Id not found..!!"));
+		interviewOpt.setInterviewStatus(status);
+		if(status.equals("Confirmation Mail Sent")) {
+			mailService.sendConfirmationEmail(interviewOpt.getEmployeeEmail(), interviewOpt.getEmployeeName());
+		}
+//		if(status.equals("Offer Letter Generated")) {
+//			mailService.sendConfirmationEmail(interviewOpt.getEmployeeEmail(), interviewOpt.getEmployeeName());
+//		}
+		if(status.equals("Rejected")) {
+			rejectionMail.sendRejectionEmail(interviewOpt.getEmployeeEmail(), interviewOpt.getEmployeeName());
+		}
+		return rms_Interview_Repository.save(interviewOpt);
+	}
+
+	@Override
+	public Applicant updateReconfirmationStatus(Long id, String status,String uncheckedList) throws Exception {
+		Applicant applicant=applicantRepository.findById(id).orElseThrow(() -> new Exception("Applicant Id not found..!!"));
+		applicant.setStatus(status);
+		applicant.setUncheckedList(uncheckedList);
+		if(status.equals("Re-confirmation Mail Sent")) {
+			reconfirmDocumentsMail.sendReconfirmationEmail(applicant.getEmail(),applicant.getFirstName(),applicant.getLastName(),applicant.getStatus(),applicant.getUncheckedList());
+		}
+//		else
+////		if
+////		(status.equals("generate offer letter")) 
+//		{
+//			generateOfferLetterMail.sendOfferLetterEmail(applicant.getEmail(),applicant.getFirstName(),applicant.getLastName());
+//		}
+		return applicantRepository.save(applicant);
+	}
+
+	
+	@Override
+	public Applicant updateGenerateOfferLetterStatus(Long id, String status) throws Exception {
+		Applicant applicant=applicantRepository.findById(id).orElseThrow(() -> new Exception("Applicant Id not found..!!"));
+		applicant.setStatus(status);
+//		if(status.equals("reconfirm")) {
+//			reconfirmDocumentsMail.sendReconfirmationEmail(applicant.getEmail(),applicant.getFirstName(),applicant.getLastName(),applicant.getStatus(),applicant.getUncheckedList());
+//		}
+		if(status.equals("Offer Letter Generated")) {
+			generateOfferLetterMail.sendOfferLetterEmail(applicant.getEmail(),applicant.getFirstName(),applicant.getLastName());
+		}
+		return applicantRepository.save(applicant);
+	}
 }
+//	@Override
+//	public Applicant updateStatus(Long id, String status, String uncheckedList) throws Exception {
+//	    Applicant applicant = applicantRepository.findById(id)
+//	        .orElseThrow(() -> new Exception("Applicant Id not found..!!"));
+//	    
+//	    applicant.setStatus(status);
+//	    
+//	    // Send email for reconfirmation with unchecked documents
+//	    if ("reconfirm".equals(status)) {
+//	        reconfirmDocumentsMail.sendReconfirmationEmail(
+//	            applicant.getEmail(),
+//	            applicant.getFirstName(),
+//	            applicant.getLastName(),
+//	            status,
+//	            uncheckedList // Pass unchecked document names
+//	        );
+//	    }
+//	    
+//	    if ("generate offer letter".equals(status)) {
+//	        reconfirmDocumentsMail.sendReconfirmationEmail(
+//	            applicant.getEmail(),
+//	            applicant.getFirstName(),
+//	            applicant.getLastName(),
+//	            status,
+//	            ""
+//	        );
+//	    }
+	    
+//	    return applicantRepository.save(applicant);
+//	}
+
+//
+//	@Autowired
+//	private GenerateOfferLetterMail offerLetterMail;
+//
+//	public void handleApplicantStatus(Applicant applicant) {
+//	    String uncheckedList = getUncheckedDocuments(applicant);
+//
+//	    if ("reconfirm".equals(applicant.getStatus())) {
+//	        reconfirmDocumentsMail.sendReconfirmationEmail(
+//	            applicant.getEmail(),
+//	            applicant.getFirstName(),
+//	            applicant.getLastName(),
+//	            applicant.getStatus(),
+//	            uncheckedList
+//	        );
+//	    } else if ("Offer letter generated".equals(applicant.getStatus())) {
+//	        offerLetterMail.sendOfferLetterEmail(
+//	            applicant.getEmail(),
+//	            applicant.getFirstName(),
+//	            applicant.getLastName()
+//	        );
+//	    }
+//	}
+
+
+	@Override
+	public ResponseEntity<Resource> getFile(String filePath) throws java.io.IOException {
+		try {
+			Path path = Paths.get(filePath);
+			Resource resource = new UrlResource(path.toUri());
+
+			if (resource.exists() && resource.isReadable()) {
+				// Determine content type for proper handling of images, PDFs, etc.
+				String contentType = Files.probeContentType(path);
+				if (contentType == null) {
+					contentType = "application/octet-stream";
+				}
+
+				// Create response with the file resource
+				return ResponseEntity.ok().contentType(MediaType.parseMediaType(contentType))
+						.header(HttpHeaders.CONTENT_DISPOSITION,
+								"inline; filename=\"" + path.getFileName().toString() + "\"")
+						.body(resource);
+			} else {
+				return ResponseEntity.notFound().build();
+			}
+		} catch (IOException e) {
+			return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(null);
+		}
+	}
+

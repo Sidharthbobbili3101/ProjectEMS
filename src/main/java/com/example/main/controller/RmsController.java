@@ -1,20 +1,14 @@
 package com.example.main.controller;
 
+import java.util.Base64;
 import java.util.List;
 import java.util.Optional;
-
-
-import org.springframework.core.io.Resource;
-import org.springframework.core.io.UrlResource;
-import org.springframework.http.HttpHeaders;
-import org.springframework.http.MediaType;
-import org.springframework.http.ResponseEntity;
-
-
-
+import java.util.stream.Collectors;
 
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.core.io.Resource;
 import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.CrossOrigin;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -27,8 +21,10 @@ import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.multipart.MultipartFile;
 
 import com.example.main.dto.EmployeeInterviewDetailsDto;
+import com.example.main.entity.Applicant;
 import com.example.main.entity.Employee;
 import com.example.main.entity.Rms_Interview;
+import com.example.main.service.ApplicantService;
 import com.example.main.service.RmsService;
 
 
@@ -38,6 +34,9 @@ public class RmsController {
 
 	@Autowired
 	private RmsService rmsService;
+	@Autowired
+	private ApplicantService applicantService;
+	
 
 	@PreAuthorize("hasRole('RMS Admin')")
 	@GetMapping("/getTeamLeads")
@@ -152,6 +151,86 @@ public class RmsController {
     public ResponseEntity<Rms_Interview> getDocumentsByInterviewId(@RequestParam int interviewId) {
         return ResponseEntity.ok(rmsService.getDocumentsByInterviewId(interviewId));
     }
+   
 
+    // Method to convert Applicant entity to ApplicantDTO
+//    private ApplicantDTO convertToDTO(Applicant applicant) {
+//        ApplicantDTO dto = new ApplicantDTO();
+//        dto.setId(applicant.getId());
+//        dto.setFirstName(applicant.getFirstName());
+//        dto.setLastName(applicant.getLastName());
+//        dto.setEmail(applicant.getEmail());
+//        
+//        // Convert byte[] fields to Base64-encoded strings
+//        if (applicant.getDegreeCertificate() != null) {
+//            dto.setDegreeCertificate(Base64.getEncoder().encodeToString(applicant.getDegreeCertificate()));
+//        }
+//        if (applicant.getAadhaar() != null) {
+//            dto.setAadhaar(Base64.getEncoder().encodeToString(applicant.getAadhaar()));
+//        }
+//        if (applicant.getPan() != null) {
+//            dto.setPan(Base64.getEncoder().encodeToString(applicant.getPan()));
+//        }
+//        
+//        return dto;
+//    }
+//
+//    // Endpoint to get all applicants
+//    @GetMapping("/getAllApplicants")
+//    public ResponseEntity<List<ApplicantDTO>> getAllApplicants() {
+//        List<Applicant> applicants = applicantService.getAllApplicantDetails();
+//        
+//        // Convert list of Applicants to list of ApplicantDTOs
+//        List<ApplicantDTO> applicantDTOs = applicants.stream()
+//                .map(this::convertToDTO)
+//                .collect(Collectors.toList());
+//        
+//        return new ResponseEntity<>(applicantDTOs, HttpStatus.OK);
+//    }
+    @PreAuthorize("hasRole('RMS Admin')")
+    @GetMapping("/getAllApplicantDetails")
+	public ResponseEntity<List<Applicant>> getAllApplicantDetails() {
+		try {
+			List<Applicant> applicantDetails = rmsService.getAllApplicantDetails();
+			if (applicantDetails.isEmpty()) {
+				return new ResponseEntity<>(HttpStatus.NO_CONTENT);
+			}
+			return new ResponseEntity<>(applicantDetails, HttpStatus.OK);
+		} catch (Exception e) {
+			return new ResponseEntity<>(null, HttpStatus.INTERNAL_SERVER_ERROR);
+		}
+	}
+    @PreAuthorize("hasRole('RMS Admin')")
+	@PutMapping("/updateInterviewStatus/{interviewId}/{status}")
+	public ResponseEntity<Rms_Interview> updateInterviewStatus(@PathVariable int interviewId,
+			@PathVariable String status) throws Exception {
+		Rms_Interview updatedInterview = rmsService.updateInterviewStatus(interviewId, status);
+		return ResponseEntity.ok(updatedInterview);
+	}
+//    @PreAuthorize("hasRole('RMS Admin')")
+//    @PutMapping("/updateReconfirmationStatus/{id}")
+//    public ResponseEntity<Applicant> updateReconfirmationStatus(
+//            @PathVariable Long id) throws Exception {
+//				return null;
+////        Applicant updatedApplicant = rmsService.updateStatus(id);
+////        return ResponseEntity.ok(updatedApplicant);
+//    }
+    @PreAuthorize("hasRole('RMS Admin')")
+    @PutMapping("/updateReconfirmationStatus/{id}/{status}/{uncheckedList}")
+    public ResponseEntity<Applicant> updateReconfirmationStatus(
+            @PathVariable Long id,
+            @PathVariable String status,
+            @PathVariable String uncheckedList) throws Exception {
+        Applicant updatedApplicant = rmsService.updateReconfirmationStatus(id, status,uncheckedList);
+        return ResponseEntity.ok(updatedApplicant);
+    }
+    @PreAuthorize("hasRole('RMS Admin')")
+    @PutMapping("/updateGenerateOfferLetterStatus/{id}/{status}")
+    public ResponseEntity<Applicant> updateGenerateOfferLetterStatus(
+            @PathVariable Long id,
+            @PathVariable String status) throws Exception {
+        Applicant updatedApplicant = rmsService.updateGenerateOfferLetterStatus(id, status);
+        return ResponseEntity.ok(updatedApplicant);
+    }
 	
 }
