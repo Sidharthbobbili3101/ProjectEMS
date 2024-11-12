@@ -1,12 +1,14 @@
 package com.example.main.service;
 
 import java.util.List;
+import java.util.Map;
+import java.util.Optional;
 
 import com.example.main.entity.Bdm_Client;
 import com.example.main.entity.Deployment;
 import com.example.main.entity.DeploymentStatus;
+import com.example.main.entity.EmailData;
 import com.example.main.entity.Employee;
-
 
 public interface BdmService {
 
@@ -46,6 +48,10 @@ public interface BdmService {
 
 	public void saveDeploymentStatuses(List<DeploymentStatus> statuses);
 
+	public List<Employee> getEmployeesByRoleAndExperience(String role, String experience);
 
-	
+	public List<Employee> getEmployeesByRoleStatusAndExperience(String role, String status, String experience);
+
+	public String sendEmail(EmailData emailData);
+
 }

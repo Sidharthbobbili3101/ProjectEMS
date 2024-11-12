@@ -68,4 +68,15 @@ public interface EmployeeRepository extends JpaRepository<Employee, String> {
 //	 @Query("SELECT e FROM Employee e JOIN e.roles r WHERE r.roleName = :roleName AND e.status = :status")
 //	    List<Employee> findByRoleAndStatus(@Param("roleName") String roleName, @Param("status") String status);
 
+	
+//	   // Fetch employees based on role and experience
+//    @Query("SELECT e FROM Employee e JOIN e.roles r WHERE r.roleName = :role AND e.experience = :experience")
+//    List<Employee> findByRoleAndExperience(String role, String experience);
+
+    // Fetch employees based on role, status, and experience
+    @Query("SELECT e FROM Employee e JOIN e.roles r WHERE r.roleName = :role AND e.status = :status AND e.experience = :experience")
+    List<Employee> findByRoleStatusAndExperience(String role, String status, String experience);
+    
+    @Query("SELECT e FROM Employee e JOIN e.roles r WHERE r.roleName = :role AND e.experience = :experience")
+    List<Employee> findByRoleAndExperience(@Param("role") String role, @Param("experience") String experience);
 }

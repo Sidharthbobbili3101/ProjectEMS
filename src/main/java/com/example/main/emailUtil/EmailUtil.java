@@ -3,7 +3,7 @@ package com.example.main.emailUtil;
 import java.time.LocalDateTime;
 
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.mail.SimpleMailMessage;
+
 import org.springframework.mail.javamail.JavaMailSender;
 import org.springframework.mail.javamail.MimeMessageHelper;
 import org.springframework.stereotype.Component;
@@ -94,6 +94,7 @@ public class EmailUtil {
 //		javaMailSender.send(mimeMessage);
 //	}
 	
+
 	public void candidatesDetailsMail(Bdm_Client client, String recipientEmail) throws Exception {
 	    MimeMessage mimeMessage = javaMailSender.createMimeMessage();
 	    MimeMessageHelper mn = new MimeMessageHelper(mimeMessage, "UTF-8");
@@ -119,12 +120,15 @@ public class EmailUtil {
 	}
 
 	
-	 public void sendEmail(String to, String subject, String message) {
-	        SimpleMailMessage mailMessage = new SimpleMailMessage();
-	        mailMessage.setTo(to);
-	        mailMessage.setSubject(subject);
-	        mailMessage.setText(message);
-	        javaMailSender.send(mailMessage);
-	    } 
+//	 public void sendEmail(String to, String subject, String message) {
+//	        SimpleMailMessage mailMessage = new SimpleMailMessage();
+//	        mailMessage.setTo(to);
+//	        mailMessage.setSubject(subject);
+//	        mailMessage.setText(message);
+//	        javaMailSender.send(mailMessage);
+//	    }
+	 
+	 
+	 
 	 
 }

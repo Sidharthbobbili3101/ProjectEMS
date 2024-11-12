@@ -1,17 +1,22 @@
 package com.example.main.serviceImplementation;
 
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.NoSuchElementException;
-
+import java.util.Optional;
 import java.util.stream.Collectors;
 
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.mail.javamail.JavaMailSender;
+import org.springframework.mail.javamail.MimeMessageHelper;
 import org.springframework.stereotype.Service;
 
 import com.example.main.emailUtil.EmailUtil;
 import com.example.main.entity.Bdm_Client;
 import com.example.main.entity.Deployment;
 import com.example.main.entity.DeploymentStatus;
+import com.example.main.entity.EmailData;
 import com.example.main.entity.Employee;
 
 import com.example.main.entity.Role;
@@ -22,6 +27,8 @@ import com.example.main.repository.EmployeeRepository;
 import com.example.main.repository.RoleRepository;
 
 import com.example.main.service.BdmService;
+
+import jakarta.mail.MessagingException;
 
 @Service
 public class BdmServiceImpl implements BdmService {
@@ -40,6 +47,9 @@ public class BdmServiceImpl implements BdmService {
 
 	@Autowired
 	private DepolymentStatusRepository deplomentStatusRepository;
+
+	@Autowired
+	private JavaMailSender javaMailSender;
 
 	@Override
 	public Bdm_Client saveClient(Bdm_Client client) {
@@ -63,11 +73,7 @@ public class BdmServiceImpl implements BdmService {
 		updateClient.setCompanyName(bdm_Client.getCompanyName());
 		updateClient.setCompanyStrength(bdm_Client.getCompanyStrength());
 		updateClient.setCompanyRole(bdm_Client.getCompanyRole());
-//		updateClient.setPortalLink(bdm_Client.getPortalLink());
 		updateClient.setCompanyLink(bdm_Client.getCompanyLink());
-
-//		updateClient.setCompanyEmail(bdm_Client.getCompanyEmail());
-
 		updateClient.setExperience(bdm_Client.getExperience());
 		updateClient.setJobDescription(bdm_Client.getJobDescription());
 		updateClient.setContactNumber(bdm_Client.getContactNumber());
@@ -126,13 +132,11 @@ public class BdmServiceImpl implements BdmService {
 	public List<Employee> getEmployeesByRoleAndStatus(String roleName, String status) {
 		return employeeRepository.findByRoleAndStatus(roleName, status);
 	}
-	
-	
 
 	@Override
-	 public List<Employee> getEmployeesByRole(String role) {
-        return employeeRepository.findByRoles_RoleName(role);
-    }
+	public List<Employee> getEmployeesByRole(String role) {
+		return employeeRepository.findByRoles_RoleName(role);
+	}
 
 	@Override
 	public Bdm_Client sendDeployementmail(String employeeId, Bdm_Client bdm_Client) throws Exception {
@@ -190,7 +194,6 @@ public class BdmServiceImpl implements BdmService {
 		return bdmClient;
 	}
 
-
 	@Override
 
 	public List<Employee> getAllTestersInBdm() {
@@ -206,16 +209,118 @@ public class BdmServiceImpl implements BdmService {
 	public DeploymentStatus saveDeploymentStatus(DeploymentStatus deploymentStatus) {
 		return deplomentStatusRepository.save(deploymentStatus);
 	}
-	
 
 	@Override
-	  public void saveDeploymentStatuses(List<DeploymentStatus> statuses) {
-		  deplomentStatusRepository.saveAll(statuses);  // Save all DeploymentStatus entities
-	    }
-	
-	
+	public void saveDeploymentStatuses(List<DeploymentStatus> statuses) {
+		deplomentStatusRepository.saveAll(statuses); // Save all DeploymentStatus entities
+	}
 
+	// Fetch employees by role and experience
+	@Override
+	public List<Employee> getEmployeesByRoleAndExperience(String role, String experience) {
+		return employeeRepository.findByRoleAndExperience(role, experience);
+	}
 
-	
-	
+	// Fetch employees by role, status, and experience
+	@Override
+	public List<Employee> getEmployeesByRoleStatusAndExperience(String role, String status, String experience) {
+		return employeeRepository.findByRoleStatusAndExperience(role, status, experience);
+	}
+
+	// Fetch employee name by employee ID
+	public String getEmployeeNameById(String employeeId) {
+		// Use the employeeRepository to find the employee by ID
+		Optional<Employee> employeeOpt = employeeRepository.findById(employeeId);
+		return employeeOpt.map(employee -> employee.getFirstName() + " " + employee.getLastName())
+				.orElse("Unknown Employee");
+	}
+
+	// Fetch referenceEmail by Client ID
+	public String getReferenceEmailByClientId(Integer clientId) {
+		Optional<Bdm_Client> clientOptional = bdm_Client_Repository.findById(clientId);
+		return clientOptional.map(client -> client.getReferencePersonEmail()).orElse(null);
+	}
+
+	// Fetch the reference person's name based on clientId
+	private String getReferencePersonNameByClientId(Integer clientId) {
+		Optional<Bdm_Client> clientOptional = bdm_Client_Repository.findById(clientId);
+		return clientOptional.map(client -> client.getReferencePerson()).orElse(null);
+	}
+
+	@Override
+	public String sendEmail(EmailData emailData) {
+		try {
+
+			// Check for missing required fields
+			if (emailData.getSubject() == null || emailData.getSubject().isEmpty()) {
+				throw new IllegalArgumentException("Subject is required");
+			}
+			if (emailData.getBody() == null || emailData.getBody().isEmpty()) {
+				throw new IllegalArgumentException("Body is required");
+			}
+			if (emailData.getClientId() == null) {
+				throw new IllegalArgumentException("Client ID is required");
+			}
+
+			// Retrieve the reference person's name and email using the clientId
+			String referencePersonName = getReferencePersonNameByClientId(emailData.getClientId());
+			String recipientEmail = getReferenceEmailByClientId(emailData.getClientId());
+
+			if (referencePersonName == null || referencePersonName.isEmpty()) {
+				throw new IllegalArgumentException(
+						"Reference person name not found for client ID: " + emailData.getClientId());
+			}
+			if (recipientEmail == null || recipientEmail.isEmpty()) {
+				throw new IllegalArgumentException(
+						"Reference email not found for client ID: " + emailData.getClientId());
+			}
+
+			// Debugging
+//			System.out.println("Debug - Email Subject: " + emailData.getSubject());
+//			System.out.println("Debug - Email Body: " + emailData.getBody());
+//			System.out.println("Debug - Employee IDs: " + emailData.getEmployeeIds());
+//			System.out.println("Debug - Client ID: " + emailData.getClientId());
+//			System.out.println("recipientEmail: " + getReferenceEmailByClientId(emailData.getClientId()));
+
+			// Prepare employee details in the required format
+			StringBuilder employeeDetails = new StringBuilder();
+			for (String employeeId : emailData.getEmployeeIds()) {
+				String employeeName = getEmployeeNameById(employeeId);
+				employeeDetails.append("Name: ").append(employeeName).append("\n");
+
+			}
+
+			// Combine the email body with employee details in plain text format
+			StringBuilder emailBody = new StringBuilder();
+			 emailBody.append("Dear ").append(referencePersonName).append(",\n\n")  
+             .append(emailData.getBody())  
+             .append("\n\n")               
+             .append("Employee Details:\n")
+             .append(employeeDetails.toString())  
+             .append("\n\n")               
+             .append("Best regards,\n")
+             .append("The W3 Softech Team");
+
+			// MimeMessageHelper to send the email
+			MimeMessageHelper messageHelper = new MimeMessageHelper(javaMailSender.createMimeMessage(), true);
+			messageHelper.setTo(recipientEmail);
+			messageHelper.setSubject(emailData.getSubject());
+//            messageHelper.setText(emailBody,true);
+			messageHelper.setText(emailBody.toString());
+
+			// Sending the email
+			javaMailSender.send(messageHelper.getMimeMessage());
+			return "Email sent successfully";
+		} catch (MessagingException e) {
+			e.printStackTrace();
+			return "Error sending email: MessagingException";
+		} catch (IllegalArgumentException e) {
+			e.printStackTrace();
+			return "Error sending email: Missing required field";
+		} catch (Exception e) {
+			e.printStackTrace();
+			return "Error sending email: General error";
+		}
+	}
+
 }

@@ -1,12 +1,15 @@
 package com.example.main.controller;
 
-import java.util.ArrayList;
+
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.NoSuchElementException;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.mail.javamail.JavaMailSender;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.CrossOrigin;
 import org.springframework.web.bind.annotation.DeleteMapping;
@@ -21,8 +24,10 @@ import org.springframework.web.server.ResponseStatusException;
 import com.example.main.entity.Bdm_Client;
 import com.example.main.entity.Deployment;
 import com.example.main.entity.DeploymentStatus;
+import com.example.main.entity.EmailData;
 import com.example.main.entity.Employee;
 import com.example.main.service.BdmService;
+
 
 @RestController
 @CrossOrigin(origins = "*", allowedHeaders = "*")
@@ -30,6 +35,10 @@ public class BdmController {
 
 	@Autowired
 	private BdmService bdmService;
+//	private final BdmService bdmService;
+
+	@Autowired
+	private JavaMailSender javaMailSender;
 
 	@PreAuthorize("hasRole('BDM')")
 	@PostMapping("/createClient")
@@ -115,7 +124,6 @@ public class BdmController {
 		return ResponseEntity.ok(updatedBdmClient);
 	}
 
-
 	@PreAuthorize("hasRole('BDM')")
 	@GetMapping("/getAllTesters/testers")
 
@@ -143,13 +151,47 @@ public class BdmController {
 		bdmService.saveDeploymentStatuses(statuses);
 		return ResponseEntity.ok("Deployment statuses saved successfully.");
 	}
-	
-	
-	  @PostMapping("/addDeploymentStatus")
-	    public ResponseEntity<String> addDeploymentStatus(@RequestBody DeploymentStatus deploymentStatus) {
-		  bdmService.saveDeploymentStatus(deploymentStatus);
-	        return ResponseEntity.ok("Deployment status saved successfully");
-	    }
 
+	@PostMapping("/addDeploymentStatus")
+	public ResponseEntity<String> addDeploymentStatus(@RequestBody DeploymentStatus deploymentStatus) {
+		bdmService.saveDeploymentStatus(deploymentStatus);
+		return ResponseEntity.ok("Deployment status saved successfully");
+	}
+
+	@PreAuthorize("hasRole('BDM')")
+	@GetMapping("/employees/role/{role}/experience/{experience}")
+	public List<Employee> getEmployeesByRoleAndExperience(@PathVariable String role, @PathVariable String experience) {
+		return bdmService.getEmployeesByRoleAndExperience(role, experience);
+	}
+
+	@PreAuthorize("hasRole('BDM')")
+	@GetMapping("/employees/{role}/{status}/experience/{experience}")
+	public List<Employee> getEmployeesByRoleStatusAndExperience(@PathVariable String role, @PathVariable String status,
+			@PathVariable String experience) {
+		return bdmService.getEmployeesByRoleStatusAndExperience(role, status, experience);
+	}
+
+	@PreAuthorize("hasRole('BDM')")
+	@PostMapping("/send-email")
+	public ResponseEntity<Map<String, String>> sendEmail(@RequestBody EmailData emailData) {
+		Map<String, String> response = new HashMap<>();
+		try {
+			// Call the service to send the email
+			String result = bdmService.sendEmail(emailData);
+
+			// Add success or failure message to the response map
+			if ("Email sent successfully".equals(result)) {
+				response.put("message", "Email sent successfully");
+				return ResponseEntity.ok(response); // Return success response
+			} else {
+				response.put("message", result); // Include error message from service
+				return ResponseEntity.status(500).body(response); // Return error response
+			}
+		} catch (Exception e) {
+			e.printStackTrace();
+			response.put("message", "Error sending email: " + e.getMessage());
+			return ResponseEntity.status(500).body(response); // Return error response
+		}
+	}
 
 }
