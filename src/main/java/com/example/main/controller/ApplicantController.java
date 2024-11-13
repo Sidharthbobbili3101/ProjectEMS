@@ -20,11 +20,12 @@ import com.example.main.entity.Applicant;
 import com.example.main.service.ApplicantService;
 
 @RestController
+@CrossOrigin(origins = "*", allowedHeaders = "*")
 public class ApplicantController {
 
     @Autowired
     private ApplicantService applicantService;
-    @CrossOrigin(origins = "http://localhost:50511")
+   
     @PostMapping("/applicantForm")
     public ResponseEntity<Applicant> createApplicant(
             @RequestParam String firstName,

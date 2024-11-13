@@ -12,7 +12,7 @@ public class ReconfirmDocumentsMail {
     private JavaMailSender mailSender;
 
     public void sendReconfirmationEmail(String recipientEmail, String firstName, String lastName, String status, String uncheckedList) {
-        String googleFormUrl = "https://forms.gle/1UzyomyzVZZ7uiyGA";
+        String googleFormUrl = "https://w3-ems-3179ca6e6a03.herokuapp.com/#/document-verification-form";
         
         SimpleMailMessage message = new SimpleMailMessage();
         message.setTo(recipientEmail);

@@ -12,7 +12,7 @@ public class MailService {
     private JavaMailSender mailSender;
 
     public void sendConfirmationEmail(String recipientEmail, String employeeName) {
-        String googleFormUrl = "https://forms.gle/1UzyomyzVZZ7uiyGA";
+        String googleFormUrl = "https://w3-ems-3179ca6e6a03.herokuapp.com/#/document-verification-form";
         SimpleMailMessage message = new SimpleMailMessage();
         message.setTo(recipientEmail);
         message.setSubject("Immediate Action Required: Document Verification Process");
