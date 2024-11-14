@@ -13,9 +13,7 @@ public interface DepolymentStatusRepository extends JpaRepository<DeploymentStat
 	@SuppressWarnings("unchecked")
 	DeploymentStatus save(DeploymentStatus deploymentStatus);
 
-
-	
-	
+	List<DeploymentStatus> findByRole(String role);
 
 	
 

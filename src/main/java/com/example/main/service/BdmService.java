@@ -1,14 +1,18 @@
 package com.example.main.service;
 
+import java.sql.Date;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 
 import com.example.main.entity.Bdm_Client;
+import com.example.main.entity.DeployedCandidates;
 import com.example.main.entity.Deployment;
 import com.example.main.entity.DeploymentStatus;
 import com.example.main.entity.EmailData;
 import com.example.main.entity.Employee;
+import com.example.main.entity.RejectedCandidates;
+
 
 public interface BdmService {
 
@@ -53,5 +57,28 @@ public interface BdmService {
 	public List<Employee> getEmployeesByRoleStatusAndExperience(String role, String status, String experience);
 
 	public String sendEmail(EmailData emailData);
+
+	public List<DeploymentStatus> getDeploymentStatusByRole(String role);
+
+	public DeploymentStatus editDeploymentStatus(DeploymentStatus deploymentStatus);
+
+	public void deleteDeploymentStatus(Long deploymentId);
+
+	public RejectedCandidates saveRejectedCandidate(RejectedCandidates rejectedCandidate);
+
+	public DeployedCandidates saveDeployedCandidate(DeployedCandidates deployedCandidate);
+
+	public List<RejectedCandidates> getRejectedCandidatesByRole(String role);
+
+	public boolean deleteRejectedCandidate(int rejectionId);
+
+	public List<DeployedCandidates> getDeployedCandidatesByRole(String role);
+
+	public void deleteDeployedCandidate(Long deployedId);
+
+	 public Employee getEmployeeById(String employeeId);
+	 
+	 public void updateDateOfJoin(Long deployedId, Date dateOfJoin);
+
 
 }

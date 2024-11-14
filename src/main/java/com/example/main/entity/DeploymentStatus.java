@@ -1,5 +1,6 @@
 package com.example.main.entity;
 
+import java.sql.Date;
 import java.util.List;
 
 import jakarta.persistence.CascadeType;
@@ -27,22 +28,24 @@ public class DeploymentStatus {
 	@GeneratedValue(strategy = GenerationType.IDENTITY)
 	private Long deploymentId;
 
-	private Integer clientId;
-	
+	private int clientId;
+
 	private String clientName;
+
+	private String clientLocation;
 
 	private String employeeId;
 
 	private String employeeName;
 
-	private String status;
+	private Date dateOfJoin;
+
+	private String interviewStatus;
 
 	private String role;
 
-	private String additionalInfo;
+	private Integer totalRounds;
 
-//	@ManyToMany
-//	@JoinTable(name = "deployment_employees", joinColumns = @JoinColumn(name = "deployment_id"), inverseJoinColumns = @JoinColumn(name = "employee_id"))
-//	private List<Employee> employees;
+	private Integer noOfRoundsHeld;
 
 }

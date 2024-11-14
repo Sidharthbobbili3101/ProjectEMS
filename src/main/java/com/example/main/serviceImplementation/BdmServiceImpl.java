@@ -1,5 +1,6 @@
 package com.example.main.serviceImplementation;
 
+import java.sql.Date;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -14,16 +15,19 @@ import org.springframework.stereotype.Service;
 
 import com.example.main.emailUtil.EmailUtil;
 import com.example.main.entity.Bdm_Client;
+import com.example.main.entity.DeployedCandidates;
 import com.example.main.entity.Deployment;
 import com.example.main.entity.DeploymentStatus;
 import com.example.main.entity.EmailData;
 import com.example.main.entity.Employee;
-
+import com.example.main.entity.RejectedCandidates;
 import com.example.main.entity.Role;
 import com.example.main.repository.Bdm_Client_Repository;
+import com.example.main.repository.DeployedCandidatesRepository;
 import com.example.main.repository.DeploymentRepository;
 import com.example.main.repository.DepolymentStatusRepository;
 import com.example.main.repository.EmployeeRepository;
+import com.example.main.repository.RejectedCandidatesRepository;
 import com.example.main.repository.RoleRepository;
 
 import com.example.main.service.BdmService;
@@ -49,7 +53,13 @@ public class BdmServiceImpl implements BdmService {
 	private DepolymentStatusRepository deplomentStatusRepository;
 
 	@Autowired
+	private DeployedCandidatesRepository deployedCandidatesRepository;
+
+	@Autowired
 	private JavaMailSender javaMailSender;
+
+	@Autowired
+	private RejectedCandidatesRepository rejectedCandidatesRepository;
 
 	@Override
 	public Bdm_Client saveClient(Bdm_Client client) {
@@ -292,14 +302,9 @@ public class BdmServiceImpl implements BdmService {
 
 			// Combine the email body with employee details in plain text format
 			StringBuilder emailBody = new StringBuilder();
-			 emailBody.append("Dear ").append(referencePersonName).append(",\n\n")  
-             .append(emailData.getBody())  
-             .append("\n\n")               
-             .append("Employee Details:\n")
-             .append(employeeDetails.toString())  
-             .append("\n\n")               
-             .append("Best regards,\n")
-             .append("The W3 Softech Team");
+			emailBody.append("Dear ").append(referencePersonName).append(",\n\n").append(emailData.getBody())
+					.append("\n\n").append("Employee Details:\n").append(employeeDetails.toString()).append("\n\n")
+					.append("Best regards,\n").append("The W3 Softech Team");
 
 			// MimeMessageHelper to send the email
 			MimeMessageHelper messageHelper = new MimeMessageHelper(javaMailSender.createMimeMessage(), true);
@@ -321,6 +326,86 @@ public class BdmServiceImpl implements BdmService {
 			e.printStackTrace();
 			return "Error sending email: General error";
 		}
+	}
+
+	@Override
+	public List<DeploymentStatus> getDeploymentStatusByRole(String role) {
+		return deplomentStatusRepository.findByRole(role);
+	}
+
+	@Override
+	public DeploymentStatus editDeploymentStatus(DeploymentStatus deploymentStatus) {
+
+		return deplomentStatusRepository.save(deploymentStatus);
+	}
+
+	@Override
+	public void deleteDeploymentStatus(Long deploymentId) {
+		// First, check if the deploymentId exists in the database
+		DeploymentStatus deploymentStatus = deplomentStatusRepository.findById(deploymentId)
+				.orElseThrow(() -> new RuntimeException("Deployment status not found for ID: " + deploymentId));
+
+		// If it exists, delete the DeploymentStatus record
+		deplomentStatusRepository.delete(deploymentStatus);
+	}
+
+	@Override
+	public RejectedCandidates saveRejectedCandidate(RejectedCandidates rejectedCandidate) {
+		return rejectedCandidatesRepository.save(rejectedCandidate);
+	}
+
+	@Override
+	public DeployedCandidates saveDeployedCandidate(DeployedCandidates deployedCandidate) {
+		return deployedCandidatesRepository.save(deployedCandidate);
+	}
+
+	// Method to get rejected candidates by role
+	@Override
+	public List<RejectedCandidates> getRejectedCandidatesByRole(String role) {
+		return rejectedCandidatesRepository.findByRole(role);
+	}
+
+	@Override
+	// Service method to delete a rejected candidate by rejectionId
+	public boolean deleteRejectedCandidate(int rejectionId) {
+		Optional<RejectedCandidates> rejectedCandidate = rejectedCandidatesRepository.findById(rejectionId);
+		if (rejectedCandidate.isPresent()) {
+			rejectedCandidatesRepository.deleteById(rejectionId); // Delete the rejected candidate
+			return true;
+		} else {
+			return false; // Candidate not found
+		}
+	}
+
+	@Override
+	// Fetch deployed candidates by role
+	public List<DeployedCandidates> getDeployedCandidatesByRole(String role) {
+		return deployedCandidatesRepository.findByRole(role);
+	}
+
+	@Override
+	public void deleteDeployedCandidate(Long deployedId) {
+		if (deployedCandidatesRepository.existsById(deployedId)) {
+			deployedCandidatesRepository.deleteById(deployedId);
+		} else {
+			throw new RuntimeException("Deployed candidate not found with id " + deployedId);
+		}
+	}
+	
+	@Override
+	  public Employee getEmployeeById(String employeeId) {  // Change Long to String
+	        // Fetch the employee by ID, throw exception if not found
+	        return employeeRepository.findById(employeeId)
+	                .orElseThrow(() -> new RuntimeException("Employee not found with id " + employeeId));
+	    }
+	
+	
+	@Override
+	public void updateDateOfJoin(Long deployedId, Date dateOfJoin) {
+	    // Update the dateOfJoin in the deployed_candidates table using the deployedId
+	    DeployedCandidates deployedCandidate = deployedCandidatesRepository.findById(deployedId).orElseThrow();
+	    deployedCandidate.setDateOfJoin(dateOfJoin);
+	    deployedCandidatesRepository.save(deployedCandidate);
 	}
 
 }
