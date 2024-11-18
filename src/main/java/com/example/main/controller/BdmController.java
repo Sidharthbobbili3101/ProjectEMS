@@ -45,9 +45,6 @@ public class BdmController {
 	@Autowired
 	private RejectedCandidatesRepository rejectedCandidatesRepository;
 
-	@Autowired
-	private JavaMailSender javaMailSender;
-
 	@PreAuthorize("hasRole('BDM')")
 	@PostMapping("/createClient")
 	public ResponseEntity<Bdm_Client> createClient(@RequestBody Bdm_Client client) {

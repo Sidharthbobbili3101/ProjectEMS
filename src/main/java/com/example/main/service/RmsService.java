@@ -61,4 +61,7 @@ public interface RmsService {
 	public Applicant updateGenerateOfferLetterStatus(Long id, String status) throws Exception ;
 	
 	
+    Rms_Interview updateEmployeePackage(int interviewId, String employeePackage);
+
+	
 }

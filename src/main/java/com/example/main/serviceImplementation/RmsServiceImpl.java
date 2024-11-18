@@ -67,7 +67,6 @@ public class RmsServiceImpl implements RmsService {
 		return rms_Interview_Repository.findById(interviewId).orElse(null);
 	}
 
-
 	@Override
 	public List<Employee> getEmployees() {
 		// Fetch all employees
@@ -90,7 +89,6 @@ public class RmsServiceImpl implements RmsService {
 						.anyMatch(role -> role.getRoleName().equalsIgnoreCase("TeamLead")))
 				.collect(Collectors.toList());
 	}
-
 
 	@Override
 	public Rms_Interview scheduleInterview(Rms_Interview interview, String teamLeadId) {
@@ -141,8 +139,6 @@ public class RmsServiceImpl implements RmsService {
 						interview.getInterviewStatus()))
 				.collect(Collectors.toList());
 	}
-
-	
 
 	@Override
 	public void saveDocuments(String employeeName, MultipartFile panCard, MultipartFile aadharCard,
@@ -240,47 +236,55 @@ public class RmsServiceImpl implements RmsService {
 		}
 	}
 
-
-	
 	@Override
-    public List<Applicant> getAllApplicantDetails() {
-        return applicantRepository.findAll(); 
-        }
+	public List<Applicant> getAllApplicantDetails() {
+		return applicantRepository.findAll();
+	}
+
 	@Override
 	public Rms_Interview updateInterviewStatus(int interviewId, String status) throws Exception {
 		Rms_Interview interviewOpt = rms_Interview_Repository.findById(interviewId)
 				.orElseThrow(() -> new Exception("Interview Id not found..!!"));
 		interviewOpt.setInterviewStatus(status);
-		if(status.equals("Confirmation Mail Sent")) {
+		if (status.equals("Confirmation Mail Sent")) {
 			mailService.sendConfirmationEmail(interviewOpt.getEmployeeEmail(), interviewOpt.getEmployeeName());
 		}
-		if(status.equals("Rejected")) {
+		if (status.equals("Rejected")) {
 			rejectionMail.sendRejectionEmail(interviewOpt.getEmployeeEmail(), interviewOpt.getEmployeeName());
 		}
 		return rms_Interview_Repository.save(interviewOpt);
 	}
 
 	@Override
-	public Applicant updateReconfirmationStatus(Long id, String status,String uncheckedList) throws Exception {
-		Applicant applicant=applicantRepository.findById(id).orElseThrow(() -> new Exception("Applicant Id not found..!!"));
+	public Applicant updateReconfirmationStatus(Long id, String status, String uncheckedList) throws Exception {
+		Applicant applicant = applicantRepository.findById(id)
+				.orElseThrow(() -> new Exception("Applicant Id not found..!!"));
 		applicant.setStatus(status);
 		applicant.setUncheckedList(uncheckedList);
-		if(status.equals("Re-confirmation Mail Sent")) {
-			reconfirmDocumentsMail.sendReconfirmationEmail(applicant.getEmail(),applicant.getFirstName(),applicant.getLastName(),applicant.getStatus(),applicant.getUncheckedList());
+		if (status.equals("Re-confirmation Mail Sent")) {
+			reconfirmDocumentsMail.sendReconfirmationEmail(applicant.getEmail(), applicant.getFirstName(),
+					applicant.getLastName(), applicant.getStatus(), applicant.getUncheckedList());
 		}
 		return applicantRepository.save(applicant);
 	}
 
-	
 	@Override
 	public Applicant updateGenerateOfferLetterStatus(Long id, String status) throws Exception {
-		Applicant applicant=applicantRepository.findById(id).orElseThrow(() -> new Exception("Applicant Id not found..!!"));
+		Applicant applicant = applicantRepository.findById(id)
+				.orElseThrow(() -> new Exception("Applicant Id not found..!!"));
 		applicant.setStatus(status);
-		if(status.equals("Offer Letter Generated")) {
-			generateOfferLetterMail.sendOfferLetterEmail(applicant.getEmail(),applicant.getFirstName(),applicant.getLastName());
+		if (status.equals("Offer Letter Generated")) {
+			generateOfferLetterMail.sendOfferLetterEmail(applicant.getEmail(), applicant.getFirstName(),
+					applicant.getLastName());
 		}
 		return applicantRepository.save(applicant);
 	}
+
+	  @Override
+	    public Rms_Interview updateEmployeePackage(int interviewId, String employeePackage) {
+	        Rms_Interview interview = getInterviewById(interviewId);
+	        // Update the employeePackage field
+	        interview.setEmployeePackage(employeePackage); // Save the employee package information
+	        return rms_Interview_Repository.save(interview);
+	    }
 }
-
-

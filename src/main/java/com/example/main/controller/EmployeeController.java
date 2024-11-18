@@ -37,7 +37,7 @@ public class EmployeeController {
 	@Autowired
 	private EmployeeService employeeService;
 
-	@PreAuthorize("hasAnyRole('Developer', 'Tester', 'TeamLead','LMS Admin','BDM')")
+	@PreAuthorize("hasAnyRole('Developer', 'Tester', 'TeamLead','LMS Admin','BDM','RMS Admin')")
 
 	@GetMapping("/getEmployeeDetails/{employeeId}")
 	public ResponseEntity<Employee> getEmployeeDetails(@PathVariable String employeeId) throws Exception {
@@ -46,7 +46,7 @@ public class EmployeeController {
 		return new ResponseEntity<Employee>(employeeDetails, HttpStatus.OK);
 	}
 
-	@PreAuthorize("hasAnyRole('Developer', 'Tester', 'TeamLead','LMS Admin','BDM')")
+	@PreAuthorize("hasAnyRole('Developer', 'Tester', 'TeamLead','LMS Admin','BDM','RMS Admin')")
 	@PutMapping("/updateEmployeeDetails/{employeeId}")
 	public ResponseEntity<Employee> updateEmployeeDetails(@PathVariable String employeeId,
 			@RequestBody Employee employee) throws Exception {
@@ -54,7 +54,7 @@ public class EmployeeController {
 		return new ResponseEntity<Employee>(updateEmployeeDetails, HttpStatus.OK);
 	}
 
-	@PreAuthorize("hasAnyRole('Developer', 'Tester','TeamLead','LMS Admin','BDM')")
+	@PreAuthorize("hasAnyRole('Developer', 'Tester','TeamLead','LMS Admin','BDM','RMS Admin')")
 	@PutMapping("/resetPassword/{employeeId}/{currentPassword}/{newPassword}")
 	public ResponseEntity<Employee> resetPassword(@PathVariable String employeeId, @PathVariable String currentPassword,
 			@PathVariable String newPassword) throws Exception {

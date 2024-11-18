@@ -33,6 +33,7 @@ public class Rms_Interview {
 	private String reference;
 	private LocalDateTime interviewDateTime;
 	private String interviewLocation;
+	private String employeePackage;
 	private String interviewStatus = "Pending";
 	
 	

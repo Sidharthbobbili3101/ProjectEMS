@@ -99,6 +99,8 @@ public class ApplicantController {
             return new ResponseEntity<>("Applicant not found", HttpStatus.NOT_FOUND);
         }
     }
+    
+    
 
 }
 

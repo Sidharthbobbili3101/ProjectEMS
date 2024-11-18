@@ -27,7 +27,6 @@ import com.example.main.entity.Rms_Interview;
 import com.example.main.service.ApplicantService;
 import com.example.main.service.RmsService;
 
-
 @RestController
 @CrossOrigin(origins = "*", allowedHeaders = "*")
 public class RmsController {
@@ -36,7 +35,6 @@ public class RmsController {
 	private RmsService rmsService;
 	@Autowired
 	private ApplicantService applicantService;
-	
 
 	@PreAuthorize("hasRole('RMS Admin')")
 	@GetMapping("/getTeamLeads")
@@ -55,7 +53,6 @@ public class RmsController {
 		return new ResponseEntity<>(scheduledInterview, HttpStatus.CREATED);
 
 	}
-
 
 	@PreAuthorize("hasRole('RMS Admin')")
 	@GetMapping("/getInterviewById/{id}")
@@ -94,60 +91,51 @@ public class RmsController {
 		}
 	}
 
-	
-	
-	
-	
 	@PreAuthorize("hasRole('RMS Admin')")
 	@PostMapping("/uploadDocuments")
-    public ResponseEntity<String> uploadDocuments(
-        @RequestParam("employeeName") String employeeName,
-        @RequestParam("panCard") MultipartFile panCard,
-        @RequestParam("aadharCard") MultipartFile aadharCard,
-        @RequestParam("certificates") List<MultipartFile> certificates) {
-        try {
-            rmsService.saveDocuments(employeeName, panCard, aadharCard, certificates);
-            return ResponseEntity.ok("Documents uploaded successfully");
-        } catch (Exception e) {
-            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body("Failed to upload documents");
-        }
-    }
+	public ResponseEntity<String> uploadDocuments(@RequestParam("employeeName") String employeeName,
+			@RequestParam("panCard") MultipartFile panCard, @RequestParam("aadharCard") MultipartFile aadharCard,
+			@RequestParam("certificates") List<MultipartFile> certificates) {
+		try {
+			rmsService.saveDocuments(employeeName, panCard, aadharCard, certificates);
+			return ResponseEntity.ok("Documents uploaded successfully");
+		} catch (Exception e) {
+			return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body("Failed to upload documents");
+		}
+	}
 
 	@PreAuthorize("hasRole('RMS Admin')")
-    @GetMapping("/getDocument")
-    public ResponseEntity<Resource> getDocument(
-            @RequestParam String employeeName,
-            @RequestParam String documentType) {
-        
-        try {
-            // Retrieve the Rms_Interview instance based on employee name
-            Rms_Interview interview = rmsService.getDocumentsByEmployeeName(employeeName);
+	@GetMapping("/getDocument")
+	public ResponseEntity<Resource> getDocument(@RequestParam String employeeName, @RequestParam String documentType) {
 
-            // Determine the file path based on the requested document type
-            String filePath = switch (documentType) {
-                case "panCard" -> interview.getPanCardPath();
-                case "aadharCard" -> interview.getAadharCardPath();
-                case "certificate_0" -> interview.getCertificatePaths().get(0); // Adjust index based on input
-                default -> throw new IllegalArgumentException("Invalid document type: " + documentType);
-            };
+		try {
+			// Retrieve the Rms_Interview instance based on employee name
+			Rms_Interview interview = rmsService.getDocumentsByEmployeeName(employeeName);
 
-            // Fetch the file resource using the service method
-            return rmsService.getFile(filePath);
-        } catch (IllegalArgumentException e) {
-            return ResponseEntity.badRequest().body(null);
-        } catch (Exception e) {
-            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(null);
-        }
-    }
-	
+			// Determine the file path based on the requested document type
+			String filePath = switch (documentType) {
+			case "panCard" -> interview.getPanCardPath();
+			case "aadharCard" -> interview.getAadharCardPath();
+			case "certificate_0" -> interview.getCertificatePaths().get(0); // Adjust index based on input
+			default -> throw new IllegalArgumentException("Invalid document type: " + documentType);
+			};
+
+			// Fetch the file resource using the service method
+			return rmsService.getFile(filePath);
+		} catch (IllegalArgumentException e) {
+			return ResponseEntity.badRequest().body(null);
+		} catch (Exception e) {
+			return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(null);
+		}
+	}
+
 	@PreAuthorize("hasRole('RMS Admin')")
-    @GetMapping("/getDocumentsByInterviewId")
-    public ResponseEntity<Rms_Interview> getDocumentsByInterviewId(@RequestParam int interviewId) {
-        return ResponseEntity.ok(rmsService.getDocumentsByInterviewId(interviewId));
-    }
-   
+	@GetMapping("/getDocumentsByInterviewId")
+	public ResponseEntity<Rms_Interview> getDocumentsByInterviewId(@RequestParam int interviewId) {
+		return ResponseEntity.ok(rmsService.getDocumentsByInterviewId(interviewId));
+	}
 
-    // Method to convert Applicant entity to ApplicantDTO
+	// Method to convert Applicant entity to ApplicantDTO
 //    private ApplicantDTO convertToDTO(Applicant applicant) {
 //        ApplicantDTO dto = new ApplicantDTO();
 //        dto.setId(applicant.getId());
@@ -181,20 +169,15 @@ public class RmsController {
 //        
 //        return new ResponseEntity<>(applicantDTOs, HttpStatus.OK);
 //    }
-    @PreAuthorize("hasRole('RMS Admin')")
-    @GetMapping("/getAllApplicantDetails")
+	@PreAuthorize("hasRole('RMS Admin')")
+	@GetMapping("/getAllApplicantDetails")
 	public ResponseEntity<List<Applicant>> getAllApplicantDetails() {
-		try {
-			List<Applicant> applicantDetails = rmsService.getAllApplicantDetails();
-			if (applicantDetails.isEmpty()) {
-				return new ResponseEntity<>(HttpStatus.NO_CONTENT);
-			}
-			return new ResponseEntity<>(applicantDetails, HttpStatus.OK);
-		} catch (Exception e) {
-			return new ResponseEntity<>(null, HttpStatus.INTERNAL_SERVER_ERROR);
-		}
+		List<Applicant> allApplicantDetails = rmsService.getAllApplicantDetails();
+		return ResponseEntity.ok(allApplicantDetails);
+
 	}
-    @PreAuthorize("hasRole('RMS Admin')")
+
+	@PreAuthorize("hasRole('RMS Admin')")
 	@PutMapping("/updateInterviewStatus/{interviewId}/{status}")
 	public ResponseEntity<Rms_Interview> updateInterviewStatus(@PathVariable int interviewId,
 			@PathVariable String status) throws Exception {
@@ -210,22 +193,30 @@ public class RmsController {
 ////        Applicant updatedApplicant = rmsService.updateStatus(id);
 ////        return ResponseEntity.ok(updatedApplicant);
 //    }
-    @PreAuthorize("hasRole('RMS Admin')")
-    @PutMapping("/updateReconfirmationStatus/{id}/{status}/{uncheckedList}")
-    public ResponseEntity<Applicant> updateReconfirmationStatus(
-            @PathVariable Long id,
-            @PathVariable String status,
-            @PathVariable String uncheckedList) throws Exception {
-        Applicant updatedApplicant = rmsService.updateReconfirmationStatus(id, status,uncheckedList);
-        return ResponseEntity.ok(updatedApplicant);
-    }
-    @PreAuthorize("hasRole('RMS Admin')")
-    @PutMapping("/updateGenerateOfferLetterStatus/{id}/{status}")
-    public ResponseEntity<Applicant> updateGenerateOfferLetterStatus(
-            @PathVariable Long id,
-            @PathVariable String status) throws Exception {
-        Applicant updatedApplicant = rmsService.updateGenerateOfferLetterStatus(id, status);
-        return ResponseEntity.ok(updatedApplicant);
-    }
-	
+	@PreAuthorize("hasRole('RMS Admin')")
+	@PutMapping("/updateReconfirmationStatus/{id}/{status}/{uncheckedList}")
+	public ResponseEntity<Applicant> updateReconfirmationStatus(@PathVariable Long id, @PathVariable String status,
+			@PathVariable String uncheckedList) throws Exception {
+		Applicant updatedApplicant = rmsService.updateReconfirmationStatus(id, status, uncheckedList);
+		return ResponseEntity.ok(updatedApplicant);
+	}
+
+	@PreAuthorize("hasRole('RMS Admin')")
+	@PutMapping("/updateGenerateOfferLetterStatus/{id}/{status}")
+	public ResponseEntity<Applicant> updateGenerateOfferLetterStatus(@PathVariable Long id, @PathVariable String status)
+			throws Exception {
+		Applicant updatedApplicant = rmsService.updateGenerateOfferLetterStatus(id, status);
+		return ResponseEntity.ok(updatedApplicant);
+	}
+
+	@PreAuthorize("hasRole('RMS Admin')")
+	@PutMapping("/updateEmployeePackage/{interviewId}/{employeePackage}")
+	public ResponseEntity<Rms_Interview> updateEmployeePackage(@PathVariable int interviewId,
+			@PathVariable String employeePackage) {
+
+		Rms_Interview updateEmployeePackage = rmsService.updateEmployeePackage(interviewId, employeePackage);
+		return ResponseEntity.ok(updateEmployeePackage);
+
+	}
+
 }
