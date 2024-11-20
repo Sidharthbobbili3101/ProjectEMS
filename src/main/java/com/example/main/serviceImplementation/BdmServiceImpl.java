@@ -20,6 +20,7 @@ import com.example.main.entity.Deployment;
 import com.example.main.entity.DeploymentStatus;
 import com.example.main.entity.EmailData;
 import com.example.main.entity.Employee;
+import com.example.main.entity.Leave;
 import com.example.main.entity.RejectedCandidates;
 import com.example.main.entity.Role;
 import com.example.main.repository.Bdm_Client_Repository;
@@ -27,6 +28,7 @@ import com.example.main.repository.DeployedCandidatesRepository;
 import com.example.main.repository.DeploymentRepository;
 import com.example.main.repository.DepolymentStatusRepository;
 import com.example.main.repository.EmployeeRepository;
+import com.example.main.repository.LeaveRepository;
 import com.example.main.repository.RejectedCandidatesRepository;
 import com.example.main.repository.RoleRepository;
 
@@ -42,6 +44,9 @@ public class BdmServiceImpl implements BdmService {
 
 	@Autowired
 	private EmployeeRepository employeeRepository;
+
+	@Autowired
+	private LeaveRepository leaveRepository;
 
 	@Autowired
 	private EmailUtil emailUtil;
@@ -285,13 +290,6 @@ public class BdmServiceImpl implements BdmService {
 						"Reference email not found for client ID: " + emailData.getClientId());
 			}
 
-			// Debugging
-//			System.out.println("Debug - Email Subject: " + emailData.getSubject());
-//			System.out.println("Debug - Email Body: " + emailData.getBody());
-//			System.out.println("Debug - Employee IDs: " + emailData.getEmployeeIds());
-//			System.out.println("Debug - Client ID: " + emailData.getClientId());
-//			System.out.println("recipientEmail: " + getReferenceEmailByClientId(emailData.getClientId()));
-
 			// Prepare employee details in the required format
 			StringBuilder employeeDetails = new StringBuilder();
 			for (String employeeId : emailData.getEmployeeIds()) {
@@ -391,21 +389,24 @@ public class BdmServiceImpl implements BdmService {
 			throw new RuntimeException("Deployed candidate not found with id " + deployedId);
 		}
 	}
-	
+
 	@Override
-	  public Employee getEmployeeById(String employeeId) {  // Change Long to String
-	        // Fetch the employee by ID, throw exception if not found
-	        return employeeRepository.findById(employeeId)
-	                .orElseThrow(() -> new RuntimeException("Employee not found with id " + employeeId));
-	    }
-	
-	
-	@Override
-	public void updateDateOfJoin(Long deployedId, Date dateOfJoin) {
-	    // Update the dateOfJoin in the deployed_candidates table using the deployedId
-	    DeployedCandidates deployedCandidate = deployedCandidatesRepository.findById(deployedId).orElseThrow();
-	    deployedCandidate.setDateOfJoin(dateOfJoin);
-	    deployedCandidatesRepository.save(deployedCandidate);
+	public Employee getEmployeeById(String employeeId) { // Change Long to String
+		// Fetch the employee by ID, throw exception if not found
+		return employeeRepository.findById(employeeId)
+				.orElseThrow(() -> new RuntimeException("Employee not found with id " + employeeId));
 	}
 
+	@Override
+	public void updateDateOfJoin(Long deployedId, Date dateOfJoin) {
+		// Update the dateOfJoin in the deployed_candidates table using the deployedId
+		DeployedCandidates deployedCandidate = deployedCandidatesRepository.findById(deployedId).orElseThrow();
+		deployedCandidate.setDateOfJoin(dateOfJoin);
+		deployedCandidatesRepository.save(deployedCandidate);
+	}
+
+    @Override
+    public List<Leave> getLeavesByEmployeeId(String employeeId) {
+        return leaveRepository.findByEmployee_EmployeeId(employeeId);
+    }
 }

@@ -26,6 +26,7 @@ import com.example.main.entity.Deployment;
 import com.example.main.entity.DeploymentStatus;
 import com.example.main.entity.EmailData;
 import com.example.main.entity.Employee;
+import com.example.main.entity.Leave;
 import com.example.main.entity.RejectedCandidates;
 import com.example.main.repository.RejectedCandidatesRepository;
 import com.example.main.service.BdmService;
@@ -44,6 +45,7 @@ public class BdmController {
 
 	@Autowired
 	private RejectedCandidatesRepository rejectedCandidatesRepository;
+
 
 	@PreAuthorize("hasRole('BDM')")
 	@PostMapping("/createClient")
@@ -359,5 +361,12 @@ public class BdmController {
 		}
 	}
 
-
+	
+    // Get leaves by employee ID
+    @PreAuthorize("hasAnyRole('BDM')")
+    @GetMapping("/bdm-getLeavesByEmployeeId/{employeeId}")
+    public ResponseEntity<List<Leave>> getLeavesByEmployeeId(@PathVariable String employeeId) {
+        List<Leave> leaves = bdmService.getLeavesByEmployeeId(employeeId);
+        return ResponseEntity.ok(leaves);
+    }
 }

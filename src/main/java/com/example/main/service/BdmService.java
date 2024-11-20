@@ -11,6 +11,7 @@ import com.example.main.entity.Deployment;
 import com.example.main.entity.DeploymentStatus;
 import com.example.main.entity.EmailData;
 import com.example.main.entity.Employee;
+import com.example.main.entity.Leave;
 import com.example.main.entity.RejectedCandidates;
 
 
@@ -76,9 +77,11 @@ public interface BdmService {
 
 	public void deleteDeployedCandidate(Long deployedId);
 
-	 public Employee getEmployeeById(String employeeId);
-	 
-	 public void updateDateOfJoin(Long deployedId, Date dateOfJoin);
+	public Employee getEmployeeById(String employeeId);
+
+	public void updateDateOfJoin(Long deployedId, Date dateOfJoin);
+
+	List<Leave> getLeavesByEmployeeId(String employeeId);
 
 
 }
