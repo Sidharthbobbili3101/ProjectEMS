@@ -41,7 +41,7 @@ public class EmailUtil {
 	}
 
 	public void sendInterviewEmail(String employeeName, String employeeEmail, String teamLeadName,
-			LocalDateTime interviewDateTime, String interviewLocation) throws Exception {
+			LocalDateTime interviewDateTime, String interviewLocation,String jobRole,String interviewMode) throws Exception {
 		MimeMessage mimeMessage = javaMailSender.createMimeMessage();
 		MimeMessageHelper mimeMessageHelper = new MimeMessageHelper(mimeMessage);
 
@@ -50,16 +50,59 @@ public class EmailUtil {
 		mimeMessageHelper.setTo(employeeEmail);
 		mimeMessageHelper.setSubject("Interview Scheduled: " + interviewDateTime);
 
-// Email body content
 		String body = String.format(
-				"<html>" + "<body>" + "<h1>Interview Scheduled</h1>" + "<p>Dear %s,</p>"
-						+ "<p>Your interview has been scheduled with <strong>%s</strong>.</p>"
-						+ "<p><strong>Interview Details:</strong></p>" + "<p>Date and Time: %s</p>"
-						+ "<p>Location: %s</p>" + "<p>We look forward to meeting you!</p>" + "<p>Best regards,</p>"
-						+ "<p>The W3 Softech Team</p>" + "</body>" + "</html>",
-				employeeName, teamLeadName, interviewDateTime.toString(), interviewLocation);
+			    "<html>" +
+			        "<body style=\"font-family:Arial, sans-serif;\">" +
+			            "<h1 style=\"color:#333;\">Interview Scheduled</h1>" +
+			            "<p>Dear %s,</p>" +
+			            "<p>We are pleased to inform you that your interview for the position of <strong>%s</strong> has been scheduled with our team member, <strong>%s</strong>.</p>" +
+			            "<p><strong>Interview Details:</strong></p>" +
+			            "<ul>" +
+			            "<li><strong>Interview Mode:</strong> %s</li>" +
+			            "<li><strong>Date and Time:</strong> %s</li>" +
+			                "<li><strong>Meeting link:</strong> %s (join the meet 10 minutes prior)</li>" +
+			            "</ul>" +
+			            "<p>We look forward to meeting you and learning more about your qualifications.</p>" +
+			            "<p>Warm regards,</p>" +
+			            "<p><strong>The W3 Softech Team</strong></p>" +
+			        "</body>" +
+			    "</html>",
+			    employeeName, jobRole, teamLeadName,interviewMode, interviewDateTime.toString(), interviewLocation);
 
-// Sending the email
+		mimeMessageHelper.setText(body, true); // Enable HTML formatting in the email
+		javaMailSender.send(mimeMessage);
+	}
+	//offline interview mail
+	
+	public void sendOfflineInterviewEmail(String employeeName, String employeeEmail, String teamLeadName,
+			LocalDateTime interviewDateTime, String interviewLocation,String jobRole,String interviewMode) throws Exception {
+		MimeMessage mimeMessage = javaMailSender.createMimeMessage();
+		MimeMessageHelper mimeMessageHelper = new MimeMessageHelper(mimeMessage);
+
+// Setting up email details
+		mimeMessageHelper.setFrom("sricharan824@gmail.com", "W3softech");
+		mimeMessageHelper.setTo(employeeEmail);
+		mimeMessageHelper.setSubject("Interview Scheduled: " + interviewDateTime);
+
+		String body = String.format(
+			    "<html>" +
+			        "<body style=\"font-family:Arial, sans-serif;\">" +
+			            "<h1 style=\"color:#333;\">Interview Scheduled</h1>" +
+			            "<p>Dear %s,</p>" +
+			            "<p>We are pleased to inform you that your interview for the position of <strong>%s</strong> has been scheduled with our team member, <strong>%s</strong>.</p>" +
+			            "<p><strong>Interview Details:</strong></p>" +
+			            "<ul>" +
+			            "<li><strong>Interview Mode:</strong> %s</li>" +
+			            "<li><strong>Date and Time:</strong> %s</li>" +
+			                "<li><strong>Venue:</strong>  7th Floor - 7c, vaishnavi's cynosure, P Janardhan Reddy Nagar, Gachibowli, Hyderabad, Telangana 500032</li>" +
+			            "</ul>" +
+			            "<p>We look forward to meeting you and learning more about your qualifications.</p>" +
+			            "<p>Warm regards,</p>" +
+			            "<p><strong>The W3 Softech Team</strong></p>" +
+			        "</body>" +
+			    "</html>",
+			    employeeName, jobRole, teamLeadName,interviewMode, interviewDateTime.toString());
+
 		mimeMessageHelper.setText(body, true); // Enable HTML formatting in the email
 		javaMailSender.send(mimeMessage);
 	}

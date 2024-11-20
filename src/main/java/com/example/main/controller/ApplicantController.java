@@ -25,7 +25,7 @@ public class ApplicantController {
 
     @Autowired
     private ApplicantService applicantService;
-   
+
     @PostMapping("/applicantForm")
     public ResponseEntity<Applicant> createApplicant(
             @RequestParam String firstName,

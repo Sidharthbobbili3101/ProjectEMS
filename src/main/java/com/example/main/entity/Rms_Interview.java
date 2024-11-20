@@ -35,6 +35,9 @@ public class Rms_Interview {
 	private String interviewLocation;
 	private String employeePackage;
 	private String interviewStatus = "Pending";
+	private String jobRole;
+	private String interviewMode;
+	private String interviewPackage;
 	
 	
 	  private String panCardPath; // Path for the Pan Card

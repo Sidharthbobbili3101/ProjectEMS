@@ -5,6 +5,7 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
 import java.nio.file.StandardCopyOption;
+import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
@@ -30,6 +31,7 @@ import com.example.main.entity.Applicant;
 import com.example.main.entity.Employee;
 import com.example.main.entity.Rms_Interview;
 import com.example.main.repository.ApplicantRepository;
+import com.example.main.repository.EmployeeInterviewDetailsDtoRepository;
 import com.example.main.repository.EmployeeRepository;
 import com.example.main.repository.Rms_Interview_Repository;
 import com.example.main.service.RmsService;
@@ -59,6 +61,8 @@ public class RmsServiceImpl implements RmsService {
 	private GenerateOfferLetterMail generateOfferLetterMail;
 	@Autowired
 	private ApplicantRepository applicantRepository;
+	@Autowired
+	private EmployeeInterviewDetailsDtoRepository employeeInterviewDetailsDtoRepository;
 
 	private final String UPLOAD_DIR = "C:\\Users\\HI\\Desktop\\EMS Project\\Files";
 
@@ -92,32 +96,53 @@ public class RmsServiceImpl implements RmsService {
 
 	@Override
 	public Rms_Interview scheduleInterview(Rms_Interview interview, String teamLeadId) {
-		// Fetch the team lead by ID
-		Optional<Employee> teamLeadOpt = employeeRepository.findById(teamLeadId);
-		if (!teamLeadOpt.isPresent()
-				|| !teamLeadOpt.get().getRoles().stream().anyMatch(role -> role.getRoleName().equals("TeamLead"))) {
-			throw new RuntimeException("Team Lead not found or does not have TeamLead role with ID: " + teamLeadId);
-		}
-		Employee teamLead = teamLeadOpt.get();
+	    // Fetch the team lead by ID
+	    Optional<Employee> teamLeadOpt = employeeRepository.findById(teamLeadId);
+	    if (!teamLeadOpt.isPresent() || !teamLeadOpt.get().getRoles().stream()
+	            .anyMatch(role -> role.getRoleName().equals("TeamLead"))) {
+	        throw new RuntimeException("Team Lead not found or does not have TeamLead role with ID: " + teamLeadId);
+	    }
+	    Employee teamLead = teamLeadOpt.get();
 
-		// Set the team lead in the interview
-		interview.setTeamLead(teamLead);
+	    // Set the team lead in the interview
+	    interview.setTeamLead(teamLead);
 
-		// Schedule the interview and save it
-		Rms_Interview scheduledInterview = rms_Interview_Repository.save(interview);
+	    // Schedule the interview and save it
+	    Rms_Interview scheduledInterview = rms_Interview_Repository.save(interview);
 
-		// Send the interview email
-		try {
-			emailUtil.sendInterviewEmail(interview.getEmployeeName(), interview.getEmployeeEmail(),
-					teamLead.getFirstName() + " " + teamLead.getLastName(), interview.getInterviewDateTime(),
-					interview.getInterviewLocation());
-		} catch (Exception e) {
-			throw new RuntimeException("Failed to send interview email", e);
-		}
+	    // Send the appropriate interview email based on interview mode
+	    try {
+	        if ("online".equalsIgnoreCase(interview.getInterviewMode())) {
+	            emailUtil.sendInterviewEmail(
+	                interview.getEmployeeName(), 
+	                interview.getEmployeeEmail(),
+	                teamLead.getFirstName() + " " + teamLead.getLastName(),
+	                interview.getInterviewDateTime(), 
+	                interview.getInterviewLocation(),
+	                interview.getJobRole(),
+	                interview.getInterviewMode()
+	            );
+	        } else if ("offline".equalsIgnoreCase(interview.getInterviewMode())) {
+	            emailUtil.sendOfflineInterviewEmail(
+	                interview.getEmployeeName(), 
+	                interview.getEmployeeEmail(),
+	                teamLead.getFirstName() + " " + teamLead.getLastName(),
+	                interview.getInterviewDateTime(), 
+	                interview.getInterviewLocation(),
+	                interview.getJobRole(),
+	                interview.getInterviewMode()
+	            );
+	        } else {
+	            throw new RuntimeException("Invalid interview mode: " + interview.getInterviewMode());
+	        }
+	    } catch (Exception e) {
+	        throw new RuntimeException("Failed to send interview email", e);
+	    }
 
-		return scheduledInterview;
+	    return scheduledInterview;
 	}
 
+	
 	// Get a specific interview by its ID
 	@Override
 	public Optional<Rms_Interview> getInterviewById(Integer interviewId) {
@@ -136,9 +161,10 @@ public class RmsServiceImpl implements RmsService {
 		return rms_Interview_Repository.findAll().stream()
 				.map((Rms_Interview interview) -> new EmployeeInterviewDetailsDto(interview.getInterviewId(),
 						interview.getEmployeeName(), interview.getEmployeeEmail(), interview.getReference(),
-						interview.getInterviewStatus()))
+						interview.getInterviewStatus(),interview.getJobRole()))
 				.collect(Collectors.toList());
 	}
+
 
 	@Override
 	public void saveDocuments(String employeeName, MultipartFile panCard, MultipartFile aadharCard,
@@ -249,7 +275,9 @@ public class RmsServiceImpl implements RmsService {
 		if (status.equals("Confirmation Mail Sent")) {
 			mailService.sendConfirmationEmail(interviewOpt.getEmployeeEmail(), interviewOpt.getEmployeeName());
 		}
-		if (status.equals("Rejected")) {
+
+		if(status.equals("Rejected")) {
+
 			rejectionMail.sendRejectionEmail(interviewOpt.getEmployeeEmail(), interviewOpt.getEmployeeName());
 		}
 		return rms_Interview_Repository.save(interviewOpt);
@@ -273,12 +301,33 @@ public class RmsServiceImpl implements RmsService {
 		Applicant applicant = applicantRepository.findById(id)
 				.orElseThrow(() -> new Exception("Applicant Id not found..!!"));
 		applicant.setStatus(status);
-		if (status.equals("Offer Letter Generated")) {
-			generateOfferLetterMail.sendOfferLetterEmail(applicant.getEmail(), applicant.getFirstName(),
-					applicant.getLastName());
+		if(status.equals("Offer Letter Generated")) {
+			generateOfferLetterMail.sendOfferLetterEmail(applicant.getEmail(),applicant.getFirstName(),applicant.getLastName());
 		}
 		return applicantRepository.save(applicant);
 	}
+
+	@Override
+	public Rms_Interview updateInterviewEmployee(int interviewId, String employeeEmail, String jobRole, String interviewPackage)
+	        throws Exception {
+	    // Retrieve the entity by ID
+	    Rms_Interview employeeInterviewDetails = rms_Interview_Repository.findById(interviewId)
+	            .orElseThrow(() -> new Exception("ID not found: " + interviewId));
+
+	    // Update the fields with the new values
+	    employeeInterviewDetails.setEmployeeEmail(employeeEmail);
+	    employeeInterviewDetails.setJobRole(jobRole);
+	    employeeInterviewDetails.setInterviewPackage(interviewPackage);
+
+	    // Save the updated entity back to the repository
+	    return rms_Interview_Repository.save(employeeInterviewDetails);
+
+	    // Convert the updated entity to DTO and return
+	    
+	}
+
+}
+
 
 	  @Override
 	    public Rms_Interview updateEmployeePackage(int interviewId, String employeePackage) {

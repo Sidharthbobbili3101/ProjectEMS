@@ -50,6 +50,7 @@ public class Employee implements UserDetails {
 	private String dateOfJoin;
 	private String status;
 	private String experience; 
+	private String jobRole;
 
 
 	@ManyToMany(fetch = FetchType.EAGER, cascade = CascadeType.ALL)
