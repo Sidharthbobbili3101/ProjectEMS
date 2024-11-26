@@ -371,11 +371,6 @@ public class RmsServiceImpl implements RmsService {
 	}
 
 
-	@Override
-	public Rms_Interview updateEmployeePackage(int interviewId, String employeePackage) {
-		// TODO Auto-generated method stub
-		return null;
-	}
 
 
 	

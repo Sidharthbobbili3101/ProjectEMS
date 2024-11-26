@@ -62,11 +62,6 @@ public interface RmsService {
 	public Rms_Interview updateInterviewEmployee(int interviewId,String employeeEmail,String jobRole,String interviewPackage) throws Exception ;
 	
 
-	
-    Rms_Interview updateEmployeePackage(int interviewId, String employeePackage);
-
-	
-    Rms_Interview updateEmployeePackage(int interviewId, String employeePackage);
 
 	
 }
