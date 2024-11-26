@@ -56,7 +56,7 @@ public interface RmsService {
 	//List<Employee> getAllEmployees();
 //	List<Applicant> getAllApplicantDetails();
 	List<Applicant> getAllApplicantDetails(); 
-	
+	List<Applicant> getApplicantLetter();
 	public Applicant updateReconfirmationStatus(Long id, String status,String uncheckedList) throws Exception ;
 	public Applicant updateGenerateOfferLetterStatus(Long id, String status) throws Exception ;
 	public Rms_Interview updateInterviewEmployee(int interviewId,String employeeEmail,String jobRole,String interviewPackage) throws Exception ;
