@@ -4,12 +4,12 @@ import java.time.LocalTime;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
-import java.util.Set;
 
 import com.example.main.dto.AttendanceDTO;
 import com.example.main.entity.Attendance;
 import com.example.main.entity.Course;
 import com.example.main.entity.Employee;
+import com.example.main.entity.Leave;
 import com.example.main.entity.Sessions;
 import com.example.main.entity.SubCourse;
 import com.example.main.entity.Task;
@@ -143,7 +143,14 @@ public interface EmployeeService {
 	Task assignTaskToTeamAndSubCourse(Task task, String teamName, String subCourseName);
 
 	List<SubCourse> getSubCoursesByTeam(String teamName);
-
+	
+    int getTaskCountByEmployeeId(String employeeId);
+    
+    List<Leave> getSpecificLeaveTypes();
+    
+    List<Leave> getPaySlipRequests();
+    
+    List<Leave> getRelieveRequests();
 
 
 }

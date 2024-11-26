@@ -1,12 +1,9 @@
 package com.example.main.controller;
 
 import java.time.LocalDateTime;
-
 import java.time.LocalTime;
 import java.util.List;
-import java.util.Map;
 import java.util.Optional;
-import java.util.Set;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
@@ -25,6 +22,7 @@ import com.example.main.dto.AttendanceDTO;
 import com.example.main.entity.Attendance;
 import com.example.main.entity.Course;
 import com.example.main.entity.Employee;
+import com.example.main.entity.Leave;
 import com.example.main.entity.Sessions;
 import com.example.main.entity.SubCourse;
 import com.example.main.entity.Task;
@@ -90,11 +88,12 @@ public class EmployeeController {
 
 	@PreAuthorize("hasRole('TeamLead')")
 	@PostMapping("/assignTasksToTeam/{teamName}/{subCourse}")
-	public ResponseEntity<List<Task>> assignTasksToTeam(@RequestBody List<Task> tasks, @PathVariable String teamName, @PathVariable String subCourse) {
+	public ResponseEntity<List<Task>> assignTasksToTeam(@RequestBody List<Task> tasks, @PathVariable String teamName,
+			@PathVariable String subCourse) {
 		List<Task> assignTasksToTeam = employeeService.assignTasksToTeam(tasks, teamName, subCourse);
 		return ResponseEntity.ok(assignTasksToTeam);
 	}
-	
+
 	@PreAuthorize("hasAnyRole('Developer', 'Tester')")
 	@GetMapping("/getTasksByEmployeeId/{employeeId}")
 	public ResponseEntity<List<Task>> getTasksByEmployeeId(@PathVariable String employeeId) throws Exception {
@@ -193,12 +192,12 @@ public class EmployeeController {
 
 	}
 
-	@PreAuthorize("hasAnyRole('Developer', 'Tester')")
-	@GetMapping("/getTaskStatusCountByEmployeeId/{employeeId}")
-	public ResponseEntity<Map<String, Long>> getTaskStatusCountByEmployeeId(@PathVariable String employeeId) {
-		Map<String, Long> taskStatusCount = employeeService.getTaskStatusCountByEmployeeId(employeeId);
-		return ResponseEntity.ok(taskStatusCount);
-	}
+//	@PreAuthorize("hasAnyRole('Developer', 'Tester')")
+//	@GetMapping("/getTaskStatusCountByEmployeeId/{employeeId}")
+//	public ResponseEntity<Map<String, Long>> getTaskStatusCountByEmployeeId(@PathVariable String employeeId) {
+//		Map<String, Long> taskStatusCount = employeeService.getTaskStatusCountByEmployeeId(employeeId);
+//		return ResponseEntity.ok(taskStatusCount);
+//	}
 
 	@PreAuthorize("hasAnyRole('Developer', 'Tester')")
 	@GetMapping("/getSessionsByTeamName/{teamName}")
@@ -365,7 +364,6 @@ public class EmployeeController {
 		return ResponseEntity.ok(count);
 	}
 
-	
 	@PreAuthorize("hasAnyRole('Developer', 'Tester')")
 	@GetMapping("/getSessionsBySubCourse/{teamName}/{subCourseName}")
 	public ResponseEntity<List<Sessions>> getSessionsBySubCourse(@PathVariable String teamName,
@@ -384,22 +382,57 @@ public class EmployeeController {
 			return ResponseEntity.notFound().build();
 		}
 	}
-	
-	 // Assign Task
+
+	// Assign Task
 	@PreAuthorize("hasRole('TeamLead')")
-    @PostMapping("/assignTaskToTeamAndSubCourse")
-    public ResponseEntity<Task> assignTaskToTeamAndSubCourse(@RequestBody Task task,
-                                           @RequestParam String teamName,
-                                           @RequestParam String subCourseName) {
-        Task assignedTask = employeeService.assignTaskToTeamAndSubCourse(task, teamName, subCourseName);
-        return ResponseEntity.ok(assignedTask);
-    }
-	
+	@PostMapping("/assignTaskToTeamAndSubCourse")
+	public ResponseEntity<Task> assignTaskToTeamAndSubCourse(@RequestBody Task task, @RequestParam String teamName,
+			@RequestParam String subCourseName) {
+		Task assignedTask = employeeService.assignTaskToTeamAndSubCourse(task, teamName, subCourseName);
+		return ResponseEntity.ok(assignedTask);
+	}
+
 	@PreAuthorize("hasAnyRole('Developer', 'Tester')")
-	 @GetMapping("/getSubCoursesByTeam/{teamName}")
-	    public ResponseEntity<List<SubCourse>> getSubCoursesByTeam(@PathVariable String teamName) {
-	        List<SubCourse> subCourses = employeeService.getSubCoursesByTeam(teamName);
-	        return ResponseEntity.ok(subCourses);
-	    }
+	@GetMapping("/getSubCoursesByTeam/{teamName}")
+	public ResponseEntity<List<SubCourse>> getSubCoursesByTeam(@PathVariable String teamName) {
+		List<SubCourse> subCourses = employeeService.getSubCoursesByTeam(teamName);
+		return ResponseEntity.ok(subCourses);
+	}
+
+	@PreAuthorize("hasAnyRole('Developer', 'Tester')")
+	@GetMapping("/getTaskStatusCountByEmployeeId/{employeeId}")
+	public int getTaskStatusCountByEmployeeId(@PathVariable String employeeId) {
+		int taskCount = employeeService.getTaskCountByEmployeeId(employeeId);
+		return taskCount;
+	}
+
+	@PreAuthorize("hasAnyRole('Developer', 'Tester','TeamLead')")
+	@GetMapping("/getSpecificLeaveType")
+	public List<Leave> getSpecificLeaveTypes() {
+		return employeeService.getSpecificLeaveTypes();
+	}
+
+	@PreAuthorize("hasAnyRole('Developer', 'Tester','TeamLead')")
+	@GetMapping("/getPaySlipRequests")
+	public List<Leave> getPaySlipRequests() {
+		return employeeService.getPaySlipRequests();
+	}
+
+	@PreAuthorize("hasAnyRole('Developer', 'Tester','TeamLead')")
+	@GetMapping("/getRelieveRequests")
+	public List<Leave> getRelieveRequests() {
+		return employeeService.getRelieveRequests();
+
+	}
+
+//	@PreAuthorize("hasAnyRole('Developer', 'Tester')")
+//	 @GetMapping("/getTaskStatusCountByEmployeeId/{employeeId}")
+//	    public ResponseEntity<Integer> getTaskStatusCountByEmployeeId(@PathVariable String employeeId) {
+//	        // Fetch the task count for the given employee ID
+//	        int taskCount = employeeService.getTaskCountByEmployeeId(employeeId);
+//
+//	        // Return the count as a response entity
+//	        return ResponseEntity.ok(taskCount);
+//	    }
 
 }

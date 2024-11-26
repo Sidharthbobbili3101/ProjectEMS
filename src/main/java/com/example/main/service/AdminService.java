@@ -85,8 +85,7 @@ public interface AdminService {
 
 	public List<SupportRequest> getAllSupportRequest();
 
-	public String sendRequestReply(int ticketId, String employeeId, String replyMsg)
-			throws InvalidIdException, UnsupportedEncodingException, MessagingException;
+	public SupportRequest sendRequestReply(int ticketId, String employeeId, String replyMsg) throws InvalidIdException, UnsupportedEncodingException, MessagingException;
 
 	public Event createEvent(Event event) throws Exception;
 

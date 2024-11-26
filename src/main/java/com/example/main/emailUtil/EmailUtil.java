@@ -1,5 +1,6 @@
 package com.example.main.emailUtil;
 
+import java.io.UnsupportedEncodingException;
 import java.time.LocalDateTime;
 
 import org.springframework.beans.factory.annotation.Autowired;
@@ -8,8 +9,10 @@ import org.springframework.mail.javamail.JavaMailSender;
 import org.springframework.mail.javamail.MimeMessageHelper;
 import org.springframework.stereotype.Component;
 
+import jakarta.mail.MessagingException;
 import com.example.main.entity.Bdm_Client;
 
+import jakarta.mail.MessagingException;
 import jakarta.mail.internet.MimeMessage;
 
 @Component
@@ -136,40 +139,55 @@ public class EmailUtil {
 //		mn.setText(body, true); 
 //		javaMailSender.send(mimeMessage);
 //	}
-	
 
 	public void candidatesDetailsMail(Bdm_Client client, String recipientEmail) throws Exception {
-	    MimeMessage mimeMessage = javaMailSender.createMimeMessage();
-	    MimeMessageHelper mn = new MimeMessageHelper(mimeMessage, "UTF-8");
+		MimeMessage mimeMessage = javaMailSender.createMimeMessage();
+		MimeMessageHelper mn = new MimeMessageHelper(mimeMessage, "UTF-8");
 
-	    mn.setFrom("sricharan824@gmail.com", "W3softech");
-	    mn.setTo(client.getReferencePersonEmail());
-	    mn.setSubject("Profiles for the Role | Software Test Engineer | 4+ years of Experience | W3SOFTECH INDIA PVT LTD");
+		mn.setFrom("sricharan824@gmail.com", "W3softech");
+		mn.setTo(client.getReferencePersonEmail());
+		mn.setSubject(
+				"Profiles for the Role | Software Test Engineer | 4+ years of Experience | W3SOFTECH INDIA PVT LTD");
 
-	    String body = String.format(
-	        "<html><body>" +
-	        "<p>Dear %s,</p>" +
-	        "<p>As discussed over the phone, I am sending you this email.</p>" +
-	        "<p>Please find attached profiles for your reference as a Software Test Engineer with 4+ years of experience.</p>" +
-	        "<p>Please let me know when the interview is scheduled.</p>" +
-	        "<br><p>Best regards,</p>" +
-	        "<p>The W3 Softech Team</p>" +
-	        "</body></html>",
-	        client.getReferencePerson() 
-	    );
+		String body = String.format("<html><body>" + "<p>Dear %s,</p>"
+				+ "<p>As discussed over the phone, I am sending you this email.</p>"
+				+ "<p>Please find attached profiles for your reference as a Software Test Engineer with 4+ years of experience.</p>"
+				+ "<p>Please let me know when the interview is scheduled.</p>" + "<br><p>Best regards,</p>"
+				+ "<p>The W3 Softech Team</p>" + "</body></html>", client.getReferencePerson());
 
-	    mn.setText(body, true); 
-	    javaMailSender.send(mimeMessage);
+		mn.setText(body, true);
+		javaMailSender.send(mimeMessage);
 	}
 
+	public void sendEmail(String to, String subject, String message) {
+		SimpleMailMessage mailMessage = new SimpleMailMessage();
+		mailMessage.setTo(to);
+		mailMessage.setSubject(subject);
+		mailMessage.setText(message);
+		javaMailSender.send(mailMessage);
+	}
 
-	 public void sendEmail(String to, String subject, String message) {
-	        SimpleMailMessage mailMessage = new SimpleMailMessage();
-	        mailMessage.setTo(to);
-	        mailMessage.setSubject(subject);
-	        mailMessage.setText(message);
-	        javaMailSender.send(mailMessage);
-	    } 
+	public void sendRequestReplyMail(int ticketId, String subject, String employeeId, String recipientEmail,
+			String replyMsg) throws MessagingException, UnsupportedEncodingException {
 
-	 
+		MimeMessage mimeMessage = javaMailSender.createMimeMessage();
+		MimeMessageHelper helper = new MimeMessageHelper(mimeMessage, "UTF-8");
+
+		helper.setFrom("sricharan824@gmail.com", "W3softech");
+		helper.setTo(recipientEmail);
+		helper.setSubject("Reply to Your Support Ticket #" + ticketId);
+
+		String body = String.format("<html><body>" + "<p>Dear %s,</p>"
+				+ "<p>We have reviewed your support request with the following details:</p>"
+				+ "<p><b>Ticket ID:</b> %d</p>" + "<p><b>Subject:</b> %s</p>" + "<p><b>Posted By:</b> %s</p>"
+				+ "<p>Here is our response to your query:</p>"
+				+ "<blockquote style='background: #f9f9f9; padding: 10px; border-left: 4px solid #ccc;'>%s</blockquote>"
+				+ "<p>If you have any further questions, please do not hesitate to contact us.</p>"
+				+ "<br><p>Best regards,</p>" + "<p>The W3 Softech Team</p>" + "</body></html>", recipientEmail,
+				ticketId, subject, employeeId, replyMsg);
+
+		helper.setText(body, true); // true to indicate HTML format
+		javaMailSender.send(mimeMessage);
+	}
+
 }

@@ -254,14 +254,14 @@ public class TeamLeadController {
 		return ResponseEntity.ok(createdLeave);
 	}
 
-	@PreAuthorize("hasAnyRole('LMS Admin','BDM')")
+	@PreAuthorize("hasAnyRole('TeamLead','Developer','Tester','LMS Admin','BDM')")
 	@GetMapping("/getLeave/{leaveId}")
 	public ResponseEntity<Leave> getLeave(@PathVariable Long leaveId) {
 		Leave leave = teamLeadService.getLeave(leaveId);
 		return ResponseEntity.ok(leave);
 	}
 
-	@PreAuthorize("hasRole('LMS Admin','BDM')")
+	@PreAuthorize("hasAnyRole('TeamLead','Developer','LMS Admin')")
 	@GetMapping("/getAllLeaves")
 	public ResponseEntity<List<Leave>> getAllLeaves() {
 		List<Leave> leaves = teamLeadService.getAllLeaves();

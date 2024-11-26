@@ -271,14 +271,43 @@ public class AdminController {
 		return new ResponseEntity<SupportRequest>(supportRequest, HttpStatus.OK);
 	}
 
+//	@PreAuthorize("hasRole('LMS Admin')")
+//	@PostMapping("/sendRequestReply/{ticketId}/{employeeId}")
+//	public ResponseEntity<String> SendRequestReply(@PathVariable int ticketId, @PathVariable String employeeId,
+//			@RequestBody String replyMsg) throws InvalidIdException, UnsupportedEncodingException, MessagingException {
+//		String result = adminService.sendRequestReply(ticketId, employeeId, replyMsg);
+//		adminService.updateStatusSupportRequest(ticketId);
+//		return ResponseEntity.ok(result);
+//	}
+	
 	@PreAuthorize("hasRole('LMS Admin')")
 	@PostMapping("/sendRequestReply/{ticketId}/{employeeId}")
-	public ResponseEntity<String> SendRequestReply(@PathVariable int ticketId, @PathVariable String employeeId,
-			@RequestBody String replyMsg) throws InvalidIdException, UnsupportedEncodingException, MessagingException {
-		String result = adminService.sendRequestReply(ticketId, employeeId, replyMsg);
-		adminService.updateStatusSupportRequest(ticketId);
-		return ResponseEntity.ok(result);
+	public ResponseEntity<String> sendRequestReply(@PathVariable int ticketId, @PathVariable String employeeId,
+	        @RequestBody String replyMsg) throws InvalidIdException, UnsupportedEncodingException, MessagingException {
+
+	    // Send the reply and email
+	    SupportRequest supportRequest = adminService.sendRequestReply(ticketId, employeeId, replyMsg);
+
+	    // Optionally, update the status of the support request
+	    adminService.updateStatusSupportRequest(ticketId);
+
+	    return ResponseEntity.ok("Reply sent successfully to " + supportRequest.getSubject());
 	}
+
+
+//	@PreAuthorize("hasRole('LMS Admin')")
+//	@PostMapping("/sendRequestReply/{ticketId}/{employeeId}")
+//	public ResponseEntity<String> SendRequestReply(@PathVariable int ticketId, @PathVariable String employeeId,
+//			@RequestBody String replyMsg) throws InvalidIdException, UnsupportedEncodingException, MessagingException {
+//
+//		// Send the reply and email
+//		String result = adminService.sendRequestReply(ticketId, employeeId, replyMsg);
+//
+//		// Update the status of the support request
+//		adminService.updateStatusSupportRequest(ticketId);
+//
+//		return ResponseEntity.ok(result);
+//	}
 
 	@PreAuthorize("hasRole('LMS Admin')")
 	@PostMapping("/addEvent")

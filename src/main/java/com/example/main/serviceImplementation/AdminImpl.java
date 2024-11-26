@@ -482,31 +482,50 @@ public class AdminImpl implements AdminService {
 		}
 	}
 
+//	@Override
+//	public SupportRequest updateSupportRequest(int ticketId, SupportRequest request) throws InvalidIdException {
+//
+//		SupportRequest supportRequest = supportRequestRepository.findById(ticketId)
+//				.orElseThrow(() -> new InvalidIdException(" TockenId not found"));
+//
+//		LocalDateTime now = LocalDateTime.now();
+//
+////		DateTimeFormatter formatter = DateTimeFormatter.ofPattern("dd-MM-yyyy HH:mm:ss");
+//
+////		String formattedDateTime = now.format(formatter);
+//		supportRequest.setDateTime(now);
+//
+//		if (request.getDateTime() != null) {
+//			supportRequest.setDateTime(now);
+//		}
+//		if (request.getStatus() != null) {
+//			supportRequest.setStatus(false);
+//
+//		}
+//		if (request.getDescription() != null) {
+//			supportRequest.setDescription(request.getDescription());
+//		}
+//		SupportRequest save = supportRequestRepository.save(supportRequest);
+//		return save;
+//	}
+
 	@Override
 	public SupportRequest updateSupportRequest(int ticketId, SupportRequest request) throws InvalidIdException {
-
 		SupportRequest supportRequest = supportRequestRepository.findById(ticketId)
-				.orElseThrow(() -> new InvalidIdException(" TockenId not found"));
+				.orElseThrow(() -> new InvalidIdException("Ticket ID not found"));
 
 		LocalDateTime now = LocalDateTime.now();
 
-//		DateTimeFormatter formatter = DateTimeFormatter.ofPattern("dd-MM-yyyy HH:mm:ss");
-
-//		String formattedDateTime = now.format(formatter);
-		supportRequest.setDateTime(now);
-
-		if (request.getDateTime() != null) {
-			supportRequest.setDateTime(now);
-		}
-		if (request.getStatus() != null) {
-			supportRequest.setStatus(false);
-
-		}
+		// Update only if fields are non-null
 		if (request.getDescription() != null) {
 			supportRequest.setDescription(request.getDescription());
 		}
-		SupportRequest save = supportRequestRepository.save(supportRequest);
-		return save;
+		if (request.getStatus() != null) {
+			supportRequest.setStatus(request.getStatus());
+		}
+
+		supportRequest.setDateTime(now); // Always update dateTime
+		return supportRequestRepository.save(supportRequest); // Save and return updated request
 	}
 
 	@Override
@@ -538,18 +557,54 @@ public class AdminImpl implements AdminService {
 		return list;
 	}
 
-	@Override
-	public String sendRequestReply(int ticketId, String employeeId, String replyMsg)
-			throws InvalidIdException, UnsupportedEncodingException, MessagingException {
-		SupportRequest supportRequest = supportRequestRepository.findById(ticketId)
-				.orElseThrow(() -> new InvalidIdException("ticketId not found"));
-		Employee employee = employeeRepository.findByEmployeeId(employeeId);
+//	@Override
+//	public String sendRequestReply(int ticketId, String employeeId, String replyMsg)
+//			throws InvalidIdException, UnsupportedEncodingException, MessagingException {
+//		SupportRequest supportRequest = supportRequestRepository.findById(ticketId)
+//				.orElseThrow(() -> new InvalidIdException("ticketId not found"));
+//		Employee employee = employeeRepository.findByEmployeeId(employeeId);
+////		emailUtil.sendRequestReplyMail(ticketId, supportRequest.getSubject(), employeeId, employee.getEmployeeEmail(),
+////				replyMsg);
+//		return "Reply send Successfully";
+//		
+//		
+//	}
+
+//	@Override
+//	public String sendRequestReply(int ticketId, String employeeId, String replyMsg)
+//			throws InvalidIdException, UnsupportedEncodingException, MessagingException {
+//
+//		// Fetch the support request and employee details
+//		SupportRequest supportRequest = supportRequestRepository.findById(ticketId)
+//				.orElseThrow(() -> new InvalidIdException("Ticket ID not found"));
+//		Employee employee = employeeRepository.findByEmployeeId(employeeId);
+//
+//		// Send email reply
 //		emailUtil.sendRequestReplyMail(ticketId, supportRequest.getSubject(), employeeId, employee.getEmployeeEmail(),
 //				replyMsg);
-		return "Reply send Successfully";
-		
-		
+//
+//		return "Reply sent successfully";
+//	}
+	
+	
+	
+	@Override
+	public SupportRequest sendRequestReply(int ticketId, String employeeId, String replyMsg) throws InvalidIdException, UnsupportedEncodingException, MessagingException {
+
+	    // Fetch the support request and employee details
+	    SupportRequest supportRequest = supportRequestRepository.findById(ticketId)
+	            .orElseThrow(() -> new InvalidIdException("Ticket ID not found"));
+
+	    Employee employee = employeeRepository.findByEmployeeId(employeeId);
+
+	    // Send email reply
+	    emailUtil.sendRequestReplyMail(ticketId, supportRequest.getSubject(), employeeId, employee.getEmployeeEmail(), replyMsg);
+
+	    // Return the support request after sending the reply
+	    return supportRequest;
 	}
+
+
 
 	@Override
 	public Event createEvent(Event event) throws Exception {

@@ -467,7 +467,6 @@ public class TeamLeadImplementation implements TeamLeadService {
 	@Override
 	public List<Leave> getAllLeaves() {
 		List<Leave> leaves = leaveRepository.findAll();
-		// You can choose to filter or process the leaves here if needed
 		return leaves;
 	}
 
@@ -476,7 +475,7 @@ public class TeamLeadImplementation implements TeamLeadService {
 		Optional<Leave> leave = leaveRepository.findById(leaveId);
 		if (leave.isPresent()) {
 			Leave existingLeave = leave.get();
-			existingLeave.setStatus("APPROVED");
+			existingLeave.setStatus("Granted");
 			return leaveRepository.save(existingLeave);
 		}
 		throw new RuntimeException("Leave not found with id: " + leaveId);
@@ -487,7 +486,7 @@ public class TeamLeadImplementation implements TeamLeadService {
 		Optional<Leave> leave = leaveRepository.findById(leaveId);
 		if (leave.isPresent()) {
 			Leave existingLeave = leave.get();
-			existingLeave.setStatus("REJECTED");
+			existingLeave.setStatus("Rejected");
 			return leaveRepository.save(existingLeave);
 		}
 		throw new RuntimeException("Leave not found with id: " + leaveId);

@@ -25,7 +25,7 @@ import jakarta.annotation.PostConstruct;
 public class JwtService {
 
 //	Start main GIT HUB
-	private static final Logger LOGGER = Logger.getLogger(JwtService.class.getName());
+private static final Logger LOGGER = Logger.getLogger(JwtService.class.getName());
 
  @Value("${JWT_SECRET}")
  private String secretKeyStr;
@@ -50,19 +50,17 @@ public class JwtService {
  public SecretKey getSecretKey() {
      return secretKey;
  }
-
 //	End MAIN GITHUB
 
 //	Start LocalHost
 
-//	 @Value("${jwt.secret}")
-//     private String secretkey;
-//	    
-//	     private SecretKey getSecretKey() {
-//	         byte[] keyBytes = Decoders.BASE64.decode(secretkey);
-//	         return Keys.hmacShaKeyFor(keyBytes);
-//	     }
-
+// 	 @Value("${jwt.secret}")
+//      private String secretkey;
+	    
+// 	     private SecretKey getSecretKey() {
+// 	         byte[] keyBytes = Decoders.BASE64.decode(secretkey);
+// 	         return Keys.hmacShaKeyFor(keyBytes);
+// 	     }
 
 //   End LocalHost
 

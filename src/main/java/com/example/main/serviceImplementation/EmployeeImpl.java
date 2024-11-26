@@ -5,11 +5,9 @@ import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.LocalTime;
 import java.util.ArrayList;
-import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
-import java.util.Set;
 import java.util.stream.Collectors;
 
 import org.hibernate.Hibernate;
@@ -23,6 +21,7 @@ import com.example.main.entity.AttendedSession;
 import com.example.main.entity.Course;
 import com.example.main.entity.Employee;
 import com.example.main.entity.EmployeeTask;
+import com.example.main.entity.Leave;
 import com.example.main.entity.Sessions;
 import com.example.main.entity.SubCourse;
 import com.example.main.entity.Task;
@@ -32,6 +31,7 @@ import com.example.main.repository.AttendedSessionRepository;
 import com.example.main.repository.CourseRepository;
 import com.example.main.repository.EmployeeRepository;
 import com.example.main.repository.EmployeeTaskRepository;
+import com.example.main.repository.LeaveRepository;
 import com.example.main.repository.SessionRepository;
 import com.example.main.repository.SubCourseRepository;
 import com.example.main.repository.TaskRepository;
@@ -66,9 +66,12 @@ public class EmployeeImpl implements EmployeeService {
 
 	@Autowired
 	private AttendedSessionRepository attendedSessionRepository;
-	
+
 	@Autowired
 	private EmployeeTaskRepository employeeTaskRepository;
+	
+	@Autowired
+	private LeaveRepository leaveRepository;
 
 //	private final java.nio.file.Path tempLocation = Paths.get("E:\\LMS_Backup_Folder\\TaskFiles");
 //	private final Path finalLocation = Paths.get("E:\\LMS_Backup_Folder\\TaskFiles");
@@ -152,7 +155,6 @@ public class EmployeeImpl implements EmployeeService {
 		return taskRepository.saveAll(tasks);
 	}
 
-
 	@Override
 	public String getMeetingLinkByTeamName(String teamName) throws Exception {
 
@@ -175,14 +177,14 @@ public class EmployeeImpl implements EmployeeService {
 //				.orElseThrow(() -> new Exception("Employee not found"));
 //		return employee.getTeam();
 //	}
-	
+
 	@Override
 	public Team getTeamByEmployeeIdd(String employeeId) throws Exception {
-	    Employee employee = employeeRepository.findById(employeeId)
-	            .orElseThrow(() -> new Exception("Employee not found"));
-	    // Initialize the team entity to avoid lazy loading issues
-	    Hibernate.initialize(employee.getTeam());
-	    return employee.getTeam();
+		Employee employee = employeeRepository.findById(employeeId)
+				.orElseThrow(() -> new Exception("Employee not found"));
+		// Initialize the team entity to avoid lazy loading issues
+		Hibernate.initialize(employee.getTeam());
+		return employee.getTeam();
 	}
 
 //	@Override
@@ -201,16 +203,16 @@ public class EmployeeImpl implements EmployeeService {
 //	}
 	@Override
 	public Sessions createSession(Sessions session) {
-	    Team team = session.getTeam();
-	    if (team != null) {
-	        session = sessionRepository.save(session);
+		Team team = session.getTeam();
+		if (team != null) {
+			session = sessionRepository.save(session);
 
-	        team.getSessions().add(session);
+			team.getSessions().add(session);
 
-	        teamRepository.save(team);
-	    }
+			teamRepository.save(team);
+		}
 
-	    return session;
+		return session;
 	}
 
 	@Override
@@ -610,6 +612,28 @@ public class EmployeeImpl implements EmployeeService {
 	}
 
 	@Override
+	public int getTaskCountByEmployeeId(String employeeId) {
+		// Fetch the employee by ID
+		Employee employee = employeeRepository.findById(employeeId)
+				.orElseThrow(() -> new RuntimeException("Employee not found with ID: " + employeeId));
+
+		// Return the count of tasks assigned to the employee
+		return employee.getTasks().size();
+	}
+
+//	@Override
+//	public int getTaskCountByEmployeeId(String employeeId) {
+//	    Employee employee = employeeRepository.findById(employeeId)
+//	            .orElseThrow(() -> new RuntimeException("Employee not found with ID: " + employeeId));
+//
+//	    int taskCount = employee.getTasks() != null ? employee.getTasks().size() : 0;
+//
+//	    System.out.println("Tasks for employee " + employeeId + ": " + taskCount); // Debug log
+//
+//	    return taskCount;
+//	}
+
+	@Override
 	public Task updateTaskStatus(String taskId, String status) throws Exception {
 		// TODO Auto-generated method stub
 		return null;
@@ -620,9 +644,6 @@ public class EmployeeImpl implements EmployeeService {
 		// TODO Auto-generated method stub
 		return null;
 	}
-
-	
-
 
 	@Override
 	public long getCompletedTasks(String employeeId) {
@@ -660,15 +681,12 @@ public class EmployeeImpl implements EmployeeService {
 		return null;
 	}
 
-
-
-
 //	@Override
 //	public boolean hasEmployeeAttendedSession(Employee employee, Sessions session) {
 //	    Optional<AttendedSession> attendedSession = attendedSessionRepository.findByEmployeeAndSession(employee, session);
 //	    return attendedSession.isPresent() && attendedSession.get().isAttended();
 //	}
-	
+
 //	  @Override
 //	    public String getTaskStatusByTaskId(String taskId) {
 //	        Task task = taskRepository.findByTaskId(taskId);
@@ -680,58 +698,71 @@ public class EmployeeImpl implements EmployeeService {
 //	        Task task = taskRepository.findByTaskId(taskId);
 //	        return task != null ? task.getStatus() : null;
 //	    }
-	
+
 	@Override
 	public Task assignTaskToTeamAndSubCourse(Task task, String teamName, String subCourseName) {
-	    // Find the team and sub-course
-	    Team team = teamRepository.findById(teamName).orElseThrow(() -> new RuntimeException("Team not found"));
-	    SubCourse subCourse = subCourseRepository.findById(subCourseName).orElseThrow(() -> new RuntimeException("SubCourse not found"));
+		// Find the team and sub-course
+		Team team = teamRepository.findById(teamName).orElseThrow(() -> new RuntimeException("Team not found"));
+		SubCourse subCourse = subCourseRepository.findById(subCourseName)
+				.orElseThrow(() -> new RuntimeException("SubCourse not found"));
 
-	    // Set team and sub-course in the task
-	    task.setTeam(team);
-	    task.setSubCourse(subCourse);
-	    
-	    // Save the task first
-	    Task savedTask = taskRepository.save(task);
+		// Set team and sub-course in the task
+		task.setTeam(team);
+		task.setSubCourse(subCourse);
 
-	    // Create a new EmployeeTask with status "pending"
-	    EmployeeTask employeeTask = new EmployeeTask();
+		// Save the task first
+		Task savedTask = taskRepository.save(task);
+
+		// Create a new EmployeeTask with status "pending"
+		EmployeeTask employeeTask = new EmployeeTask();
 //	    employeeTask.setTask(savedTask);
-	    employeeTask.setTaskStatus("pending");
+		employeeTask.setTaskStatus("pending");
 
-	    // Assuming that you're associating this with the task's assigned employee(s)
-	    Employee employee = savedTask.getEmployee(); // Or however you're determining the employee
-	    if (employee != null) {
-	        employeeTask.setEmployee(employee);
-	    }
-	    
-	    // Save the employee task
-	    employeeTaskRepository.save(employeeTask);
+		// Assuming that you're associating this with the task's assigned employee(s)
+		Employee employee = savedTask.getEmployee(); // Or however you're determining the employee
+		if (employee != null) {
+			employeeTask.setEmployee(employee);
+		}
 
-	    // Set the employee task in the task and save the task again if needed
-	    savedTask.setEmployeeTask(employeeTask);
-	    
-	    return taskRepository.save(savedTask);
+		// Save the employee task
+		employeeTaskRepository.save(employeeTask);
+
+		// Set the employee task in the task and save the task again if needed
+		savedTask.setEmployeeTask(employeeTask);
+
+		return taskRepository.save(savedTask);
+	}
+
+	@Override
+	public List<SubCourse> getSubCoursesByTeam(String teamName) {
+		Team team = teamRepository.findById(teamName).orElseThrow(() -> new RuntimeException("Team not found"));
+
+		List<Course> courses = team.getCourse().stream().collect(Collectors.toList());
+
+		// Extract all SubCourses from the courses related to the team
+		return courses.stream().flatMap(course -> course.getSubCourses().stream()).collect(Collectors.toList());
 	}
 	
 	@Override
-	public List<SubCourse> getSubCoursesByTeam(String teamName) {
-        Team team = teamRepository.findById(teamName)
-                                  .orElseThrow(() -> new RuntimeException("Team not found"));
-
-        List<Course> courses = team.getCourse().stream().collect(Collectors.toList());
-        
-        // Extract all SubCourses from the courses related to the team
-        return courses.stream()
-                      .flatMap(course -> course.getSubCourses().stream())
-                      .collect(Collectors.toList());
+	public List<Leave> getSpecificLeaveTypes() {
+		return leaveRepository.findSpecificLeaveTypes();
+	}
+	
+	@Override
+    public List<Leave> getPaySlipRequests() {
+        return leaveRepository.findByLeaveType("PaySlip Request");
     }
 
+	@Override
+	public List<Leave> getRelieveRequests() {
+		return leaveRepository.findByLeaveType("Relieving Request");
+	}
 
+	
 //	  @Override
 //	    public String getTaskStatusByTaskId(String taskId) {
 //	        Task task = taskRepository.findByTaskId(taskId);
 //	        return task != null ? task.getStatus() : null;
 //	    }
-	
+
 }
