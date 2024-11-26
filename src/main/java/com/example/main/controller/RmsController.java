@@ -4,7 +4,6 @@ import java.util.Base64;
 import java.util.List;
 import java.util.Optional;
 import java.util.stream.Collectors;
-
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.core.io.Resource;
 import org.springframework.http.HttpStatus;
@@ -104,7 +103,6 @@ public class RmsController {
 		}
 	}
 
-
 	@PreAuthorize("hasRole('RMS Admin')")
 	@PutMapping("/updateInterviewEmployee/{interviewId}/{employeeEmail}/{jobRole}/{interviewPackage}")
 	public ResponseEntity<Rms_Interview> updateInterviewEmployee(@PathVariable int interviewId,
@@ -196,9 +194,15 @@ public class RmsController {
 	@PreAuthorize("hasRole('RMS Admin')")
 	@GetMapping("/getAllApplicantDetails")
 	public ResponseEntity<List<Applicant>> getAllApplicantDetails() {
-		List<Applicant> allApplicantDetails = rmsService.getAllApplicantDetails();
-		return ResponseEntity.ok(allApplicantDetails);
-
+		try {
+			List<Applicant> applicantDetails = rmsService.getAllApplicantDetails();
+			if (applicantDetails.isEmpty()) {
+				return new ResponseEntity<>(HttpStatus.NO_CONTENT);
+			}
+			return new ResponseEntity<>(applicantDetails, HttpStatus.OK);
+		} catch (Exception e) {
+			return new ResponseEntity<>(null, HttpStatus.INTERNAL_SERVER_ERROR);
+		}
 	}
 
 	@PreAuthorize("hasRole('RMS Admin')")
@@ -241,13 +245,4 @@ public class RmsController {
 		return ResponseEntity.ok(updatedApplicant);
 	}
 
-	@PreAuthorize("hasRole('RMS Admin')")
-	@PutMapping("/updateEmployeePackage/{interviewId}/{employeePackage}")
-	public ResponseEntity<Rms_Interview> updateEmployeePackage(@PathVariable int interviewId,
-			@PathVariable String employeePackage) {
-
-		Rms_Interview updateEmployeePackage = rmsService.updateEmployeePackage(interviewId, employeePackage);
-		return ResponseEntity.ok(updateEmployeePackage);
-
-	}
 }
