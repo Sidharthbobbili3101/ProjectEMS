@@ -1,4 +1,3 @@
-
 package com.example.main.controller;
 
 import java.io.IOException;
@@ -33,7 +32,7 @@ import jakarta.annotation.PostConstruct;
 import jakarta.mail.MessagingException;
 
 @RestController
-@CrossOrigin(origins = "*", allowedHeaders = "*")
+@CrossOrigin(origins = "", allowedHeaders = "")
 
 public class AdminController {
 
@@ -154,7 +153,7 @@ public class AdminController {
 		return ResponseEntity.ok(employees);
 	}
 
-	@PreAuthorize("hasRole('LMS Admin')")
+	@PreAuthorize("hasAnyRole('LMS Admin','RMS Admin')")
 	@GetMapping("/employees/notAdmin")
 	public ResponseEntity<List<Employee>> getEmployeesNotAdmin() {
 		List<Employee> employees = adminService.getEmployeesNotAdmin();
