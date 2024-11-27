@@ -371,6 +371,13 @@ public class RmsServiceImpl implements RmsService {
 	}
 
 
+	@Override
+	public List<Employee> getAllRMSEmployees() {
+		 List<Employee> allemp = employeeRepository.findAll();
+		 return allemp;
+		 
+	}
+
 
 
 	

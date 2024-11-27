@@ -103,6 +103,13 @@ public class RmsController {
 		}
 	}
 
+	@PreAuthorize("hasAnyRole('Developer', 'Tester', 'TeamLead','LMS Admin','BDM','RMS Admin')")
+	@GetMapping("/getAllRMSEmployees")
+	public ResponseEntity<List<Employee>> getAllRMSEmployees(){
+		List<Employee> allEmployee = rmsService.getAllRMSEmployees();
+		return ResponseEntity.ok(allEmployee);
+	}
+
 	@PreAuthorize("hasRole('RMS Admin')")
 	@PutMapping("/updateInterviewEmployee/{interviewId}/{employeeEmail}/{jobRole}/{interviewPackage}")
 	public ResponseEntity<Rms_Interview> updateInterviewEmployee(@PathVariable int interviewId,
