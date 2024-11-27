@@ -12,6 +12,7 @@ import jakarta.servlet.http.HttpServletResponse;
 import java.io.IOException;
 
 @WebFilter("/*")
+@Component
 public class CorsFilter implements Filter {
 
     @Override
