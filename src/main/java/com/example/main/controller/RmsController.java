@@ -1,9 +1,9 @@
 package com.example.main.controller;
 
-import java.util.Base64;
+import java.io.UnsupportedEncodingException;
 import java.util.List;
 import java.util.Optional;
-import java.util.stream.Collectors;
+
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.core.io.Resource;
 import org.springframework.http.HttpStatus;
@@ -19,12 +19,13 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.multipart.MultipartFile;
 
-import com.example.main.dto.EmployeeInterviewDetailsDto;
 import com.example.main.entity.Applicant;
 import com.example.main.entity.Employee;
 import com.example.main.entity.Rms_Interview;
 import com.example.main.service.ApplicantService;
 import com.example.main.service.RmsService;
+
+import jakarta.mail.MessagingException;
 
 @RestController
 @CrossOrigin(origins = "*", allowedHeaders = "*")
@@ -227,6 +228,7 @@ public class RmsController {
 		Rms_Interview updatedInterview = rmsService.updateInterviewStatus(interviewId, status);
 		return ResponseEntity.ok(updatedInterview);
 	}
+	
 
 //    @PreAuthorize("hasRole('RMS Admin')")
 //    @PutMapping("/updateReconfirmationStatus/{id}")
@@ -251,5 +253,29 @@ public class RmsController {
 		Applicant updatedApplicant = rmsService.updateGenerateOfferLetterStatus(id, status);
 		return ResponseEntity.ok(updatedApplicant);
 	}
+	@PreAuthorize("hasRole('RMS Admin')")
+	@PostMapping("/generateAndSendPayslip/{employeeId}/{month}")
+	public ResponseEntity<String> generateAndSendPayslip(@PathVariable String employeeId, @PathVariable String month) {
+		try {
+			rmsService.generateAndSendPayslip(employeeId, month);
+			return ResponseEntity.ok("Payslip sent successfully to employee ID: " + employeeId);
+		} catch (Exception e) {
+			return ResponseEntity.status(500).body("Error: " + e.getMessage());
+		}
+	}
+
+@PreAuthorize("hasRole('RMS Admin')")
+
+@PutMapping("/processPayslip/{employeeId}/{status}/{replyMsg}/{leaveId}")
+	public ResponseEntity<String> processPayslip(@PathVariable String employeeId, @PathVariable (required = false) String status,
+			@PathVariable(required = false) String replyMsg, @PathVariable long leaveId) throws Exception {
+		try { 
+			rmsService.rejectPayslip(employeeId, status, replyMsg,leaveId);
+			return ResponseEntity.ok("Payslip request processed successfully.");
+		} catch (MessagingException | UnsupportedEncodingException e) {
+			return ResponseEntity.status(500).body("Failed to process payslip: " + e.getMessage());
+		}
+	}
+
 
 }

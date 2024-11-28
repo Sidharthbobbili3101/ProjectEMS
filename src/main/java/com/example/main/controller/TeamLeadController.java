@@ -247,7 +247,7 @@ public class TeamLeadController {
 		}
 	}
 
-	@PreAuthorize("hasAnyRole('TeamLead','Developer','Tester','LMS Admin','BDM')")
+	@PreAuthorize("hasAnyRole('TeamLead','Developer','Tester','LMS Admin','BDM','RMS Admin')")
 	@PostMapping("/createLeave/{employeeId}")
 	public ResponseEntity<Leave> createLeave(@RequestBody Leave leave, @PathVariable String employeeId) {
 		Leave createdLeave = teamLeadService.createLeave(leave, employeeId);

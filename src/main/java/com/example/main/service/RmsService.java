@@ -1,5 +1,6 @@
 package com.example.main.service;
 
+import java.io.UnsupportedEncodingException;
 import java.net.MalformedURLException;
 import java.util.List;
 import java.util.Optional;
@@ -8,13 +9,14 @@ import org.springframework.core.io.Resource;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.multipart.MultipartFile;
 
+import com.example.main.dto.EmployeeInterviewDetailsDto;
 import com.example.main.entity.Applicant;
 import com.example.main.entity.Employee;
+import com.example.main.entity.Leave;
 import com.example.main.entity.Rms_Interview;
 
 import io.jsonwebtoken.io.IOException;
-
-import com.example.main.dto.EmployeeInterviewDetailsDto;
+import jakarta.mail.MessagingException;
 
 
 
@@ -62,6 +64,14 @@ public interface RmsService {
 	public Rms_Interview updateInterviewEmployee(int interviewId,String employeeEmail,String jobRole,String interviewPackage) throws Exception ;
 
 	List<Employee> getAllRMSEmployees();
+
+
+	void generateAndSendPayslip(String employeeId, String month) throws Exception;
+
+
+	public Leave rejectPayslip(String employeeId, String status, String replyMsg,long leaveId) 
+	            throws MessagingException, UnsupportedEncodingException,Exception;
+
 	
 
 

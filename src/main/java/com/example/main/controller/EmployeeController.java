@@ -412,7 +412,7 @@ public class EmployeeController {
 		return employeeService.getSpecificLeaveTypes();
 	}
 
-	@PreAuthorize("hasAnyRole('Developer', 'Tester','TeamLead')")
+	@PreAuthorize("hasAnyRole('Developer', 'Tester','TeamLead','RMS Admin')")
 	@GetMapping("/getPaySlipRequests")
 	public List<Leave> getPaySlipRequests() {
 		return employeeService.getPaySlipRequests();

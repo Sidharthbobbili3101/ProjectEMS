@@ -1,6 +1,7 @@
 package com.example.main.serviceImplementation;
 
 import java.io.File;
+import java.io.UnsupportedEncodingException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
@@ -28,14 +29,17 @@ import com.example.main.emailUtil.ReconfirmDocumentsMail;
 import com.example.main.emailUtil.RejectionMail;
 import com.example.main.entity.Applicant;
 import com.example.main.entity.Employee;
+import com.example.main.entity.Leave;
 import com.example.main.entity.Rms_Interview;
 import com.example.main.repository.ApplicantRepository;
 import com.example.main.repository.EmployeeInterviewDetailsDtoRepository;
 import com.example.main.repository.EmployeeRepository;
+import com.example.main.repository.LeaveRepository;
 import com.example.main.repository.Rms_Interview_Repository;
 import com.example.main.service.RmsService;
 
 import io.jsonwebtoken.io.IOException;
+import jakarta.mail.MessagingException;
 import jakarta.transaction.Transactional;
 
 @Service
@@ -63,6 +67,8 @@ public class RmsServiceImpl implements RmsService {
 	private ApplicantRepository applicantRepository;
 	@Autowired
 	private EmployeeInterviewDetailsDtoRepository employeeInterviewDetailsDtoRepository;
+	@Autowired
+	private LeaveRepository leaveRepository;
 
 	private final String UPLOAD_DIR = "C:\\Users\\HI\\Desktop\\EMS Project\\Files";
 
@@ -331,15 +337,7 @@ public class RmsServiceImpl implements RmsService {
 	}
 
 	
-	@Override
-	public Applicant updateGenerateOfferLetterStatus(Long id, String status) throws Exception {
-		Applicant applicant=applicantRepository.findById(id).orElseThrow(() -> new Exception("Applicant Id not found..!!"));
-		applicant.setStatus(status);
-		if(status.equals("Offer Letter Generated")) {
-			generateOfferLetterMail.sendOfferLetterEmail(applicant.getEmail(),applicant.getFirstName(),applicant.getLastName());
-		}
-		return applicantRepository.save(applicant);
-	}
+	
 
 
 //	@Override
@@ -378,8 +376,70 @@ public class RmsServiceImpl implements RmsService {
 		 
 	}
 
+	@Override
+	public Applicant updateGenerateOfferLetterStatus(Long id, String status) throws Exception {
+		Applicant applicant=applicantRepository.findById(id).orElseThrow(() -> new Exception("Applicant Id not found..!!"));
+		applicant.setStatus(status);
+		if(status.equals("Offer Letter Generated")) {
+			generateOfferLetterMail.sendOfferLetterEmail(applicant.getEmail(),applicant.getFirstName(),applicant.getLastName());
+		}
+		return applicantRepository.save(applicant);
+	}
+	@Override
+	public void generateAndSendPayslip(String employeeId, String month) throws Exception {
+		// Fetch employee details
+		Employee employee = employeeRepository.findById(employeeId)
+				.orElseThrow(() -> new RuntimeException("Employee not found with ID: " + employeeId));
+
+		// Calculate salary based on experience or role
+		double baseSalary = 30000.0; // Base salary
+		double experienceMultiplier = 1.05; // 5% increment per year of experience
+
+		int experienceYears = Integer.parseInt(employee.getExperience().split(" ")[0]); // Assuming "X years"
+		double calculatedSalary = baseSalary * Math.pow(experienceMultiplier, experienceYears);
+
+		// Employee details
+		String employeeName = employee.getFirstName() + " " + employee.getLastName();
+		String recipientEmail = employee.getEmployeeEmail();
+
+		// Generate payslip content
+		String payslipContent = String.format(
+				"Employee ID: %s\nEmployee Name: %s\nMonth: %s\nNet Salary: %.2f\n"
+						+ "Date of Joining: %s\nJob Role: %s\nExperience: %s years",
+				employee.getEmployeeId(), employeeName, month, calculatedSalary, employee.getDateOfJoin(),
+				employee.getJobRole(), employee.getExperience());
+
+		// Send email
+		try {
+			emailUtil.sendPayslipEmail(employeeName, employeeId, recipientEmail, month, calculatedSalary,
+					payslipContent);
+		} catch (MessagingException | UnsupportedEncodingException e) {
+			throw new Exception("Failed to send email: " + e.getMessage());
+		}
+	}
 
 
+@Override
+	public Leave rejectPayslip(String employeeId, String status, String replyMsg,long leaveId) 
+            throws MessagingException, UnsupportedEncodingException, Exception {
+        // Fetch employee details
+        Employee employee = employeeRepository.findById(employeeId)
+                .orElseThrow(() -> new RuntimeException("Employee not found with ID: " + employeeId));
+        // Update the status
+        Leave leave=leaveRepository.findById(leaveId).orElseThrow(() -> new Exception("Leave Id not found..!!"));
+         leave.setStatus(status);
+        // Send email based on status
+        if ("Rejected".equalsIgnoreCase(status)) {
+            emailUtil.sendPayslipRejectionEmail(employeeId, employee.getEmployeeEmail(), replyMsg);
+        } else if ("Generated".equalsIgnoreCase(status)) {
+            emailUtil.sendPayslipAcceptedEmail(employeeId, employee.getEmployeeEmail(),replyMsg);
+        } else {
+            throw new IllegalArgumentException("Invalid status: " + status);
+        }
+        return leaveRepository.save(leave);
+    }
+
+	
 	
 
 }

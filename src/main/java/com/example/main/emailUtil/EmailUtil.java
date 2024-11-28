@@ -189,5 +189,77 @@ public class EmailUtil {
 		helper.setText(body, true); // true to indicate HTML format
 		javaMailSender.send(mimeMessage);
 	}
+	public void sendPayslipRejectionEmail(String employeeId, String recipientEmail, String replyMsg) 
+            throws MessagingException, UnsupportedEncodingException {
+        MimeMessage mimeMessage = javaMailSender.createMimeMessage();
+        MimeMessageHelper helper = new MimeMessageHelper(mimeMessage, "UTF-8");
 
+        helper.setFrom("sricharan824@gmail.com", "W3softech");
+        helper.setTo(recipientEmail);
+        helper.setSubject("Payslip Rejection");
+
+        String body = String.format(
+                "<html><body>" +
+                        "<p>Dear Employee,</p>" +
+                        "<p>We regret to inform you that your payslip has been rejected.</p>" +
+                        "<p><b>Employee ID:</b> %s</p>" +
+                        "<p><b>Rejection Reason:</b></p>" +
+                        "<blockquote style='background: #f9f9f9; padding: 10px; border-left: 4px solid #ccc;'>%s</blockquote>" +
+                        "<br><p>Please contact HR if you have any questions or concerns regarding this matter.</p>" +
+                        "<br><p>Best regards,</p>" +
+                        "<p>Your Company HR Team</p>" +
+                        "</body></html>",
+                employeeId, replyMsg
+        );
+
+        helper.setText(body, true);
+        javaMailSender.send(mimeMessage);
+    }
+
+    public void sendPayslipAcceptedEmail(String employeeId, String recipientEmail,String replyMsg) 
+            throws MessagingException, UnsupportedEncodingException {
+        MimeMessage mimeMessage = javaMailSender.createMimeMessage();
+        MimeMessageHelper helper = new MimeMessageHelper(mimeMessage, "UTF-8");
+
+        helper.setFrom("sricharan824@gmail.com", "W3softech");
+        helper.setTo(recipientEmail);
+        helper.setSubject("Payslip Accepted");
+
+        String body = String.format(
+                "<html><body>" +
+                        "<p>Dear Employee,</p>" +
+                        "<p>We are pleased to inform you that your payslip has been accepted.</p>" +
+                        "<p><b>Employee ID:</b> %s</p>" +
+                        "<p>Reason: %s</p>"+
+                        "<br><p>Best regards,</p>" +
+                        "<p>Your Company HR Team </p>" +
+                        "</body></html>",
+                employeeId,replyMsg
+        );
+
+        helper.setText(body, true);
+        javaMailSender.send(mimeMessage);
+    }
+    public void sendPayslipEmail(String employeeName, String employeeId, String recipientEmail, String month,
+			double calculatedSalary, String payslipContent) throws MessagingException, UnsupportedEncodingException {
+
+		MimeMessage mimeMessage = javaMailSender.createMimeMessage();
+		MimeMessageHelper helper = new MimeMessageHelper(mimeMessage, "UTF-8");
+
+		helper.setFrom("sricharan824@gmail.com", "W3softech");
+		helper.setTo(recipientEmail);
+		helper.setSubject("Payslip for " + month);
+
+// Constructing email body
+		String body = String.format("<html><body>" + "<p>Dear %s,</p>"
+				+ "<p>Please find below your payslip details for the month of <b>%s</b>:</p>"
+				+ "<p><b>Employee ID:</b> %s</p>" + "<p><b>Payslip Details:</b></p>"
+				+ "<blockquote style='background: #f9f9f9; padding: 10px; border-left: 4px solid #ccc;'>%s</blockquote>"
+				+ "<br><p>For more details, refer to the attached document or contact HR.</p>"
+				+ "<br><p>Best regards,</p>" + "<p>HR W3Softech</p>" + "</body></html>", employeeName, month,
+				employeeId, payslipContent);
+
+		helper.setText(body, true); // true indicates HTML format
+		javaMailSender.send(mimeMessage);
+	}
 }
