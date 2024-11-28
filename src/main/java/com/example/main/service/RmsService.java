@@ -76,7 +76,7 @@ public interface RmsService {
 
 
 	
-    Rms_Interview updateEmployeePackage(int interviewId, String employeePackage);
+    // Rms_Interview updateEmployeePackage(int interviewId, String employeePackage);
 
 	
 }
