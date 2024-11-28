@@ -104,6 +104,7 @@ public class RmsController {
 		}
 	}
 
+
 	@PreAuthorize("hasAnyRole('Developer', 'Tester', 'TeamLead','LMS Admin','BDM','RMS Admin')")
 	@GetMapping("/getAllRMSEmployees")
 	public ResponseEntity<List<Employee>> getAllRMSEmployees(){
@@ -202,15 +203,9 @@ public class RmsController {
 	@PreAuthorize("hasRole('RMS Admin')")
 	@GetMapping("/getAllApplicantDetails")
 	public ResponseEntity<List<Applicant>> getAllApplicantDetails() {
-		try {
-			List<Applicant> applicantDetails = rmsService.getAllApplicantDetails();
-			if (applicantDetails.isEmpty()) {
-				return new ResponseEntity<>(HttpStatus.NO_CONTENT);
-			}
-			return new ResponseEntity<>(applicantDetails, HttpStatus.OK);
-		} catch (Exception e) {
-			return new ResponseEntity<>(null, HttpStatus.INTERNAL_SERVER_ERROR);
-		}
+		List<Applicant> allApplicantDetails = rmsService.getAllApplicantDetails();
+		return ResponseEntity.ok(allApplicantDetails);
+
 	}
 
 	@PreAuthorize("hasRole('RMS Admin')")
@@ -278,4 +273,13 @@ public class RmsController {
 	}
 
 
+	@PreAuthorize("hasRole('RMS Admin')")
+	@PutMapping("/updateEmployeePackage/{interviewId}/{employeePackage}")
+	public ResponseEntity<Rms_Interview> updateEmployeePackage(@PathVariable int interviewId,
+			@PathVariable String employeePackage) {
+
+		Rms_Interview updateEmployeePackage = rmsService.updateEmployeePackage(interviewId, employeePackage);
+		return ResponseEntity.ok(updateEmployeePackage);
+
+	}
 }
