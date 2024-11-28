@@ -10,7 +10,7 @@ import com.example.main.entity.DeploymentStatus;
 @Repository
 public interface DepolymentStatusRepository extends JpaRepository<DeploymentStatus, Long> {
 
-	// @SuppressWarnings("unchecked")
+	@SuppressWarnings("unchecked")
 	DeploymentStatus save(DeploymentStatus deploymentStatus);
 
 	List<DeploymentStatus> findByRole(String role);
