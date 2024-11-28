@@ -273,13 +273,13 @@ public class RmsController {
 	}
 
 
-	@PreAuthorize("hasRole('RMS Admin')")
-	@PutMapping("/updateEmployeePackage/{interviewId}/{employeePackage}")
-	public ResponseEntity<Rms_Interview> updateEmployeePackage(@PathVariable int interviewId,
-			@PathVariable String employeePackage) {
+	// @PreAuthorize("hasRole('RMS Admin')")
+	// @PutMapping("/updateEmployeePackage/{interviewId}/{employeePackage}")
+	// public ResponseEntity<Rms_Interview> updateEmployeePackage(@PathVariable int interviewId,
+	// 		@PathVariable String employeePackage) {
 
-		Rms_Interview updateEmployeePackage = rmsService.updateEmployeePackage(interviewId, employeePackage);
-		return ResponseEntity.ok(updateEmployeePackage);
+	// 	Rms_Interview updateEmployeePackage = rmsService.updateEmployeePackage(interviewId, employeePackage);
+	// 	return ResponseEntity.ok(updateEmployeePackage);
 
-	}
+	// }
 }
