@@ -1,5 +1,6 @@
 package com.example.main.serviceImplementation;
 
+import java.io.UnsupportedEncodingException;
 import java.time.Duration;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
@@ -16,12 +17,14 @@ import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.stereotype.Service;
 
 import com.example.main.dto.AttendanceDTO;
+import com.example.main.emailUtil.EmailUtil;
 import com.example.main.entity.Attendance;
 import com.example.main.entity.AttendedSession;
 import com.example.main.entity.Course;
 import com.example.main.entity.Employee;
 import com.example.main.entity.EmployeeTask;
 import com.example.main.entity.Leave;
+import com.example.main.entity.RelieveReq;
 import com.example.main.entity.Sessions;
 import com.example.main.entity.SubCourse;
 import com.example.main.entity.Task;
@@ -32,11 +35,15 @@ import com.example.main.repository.CourseRepository;
 import com.example.main.repository.EmployeeRepository;
 import com.example.main.repository.EmployeeTaskRepository;
 import com.example.main.repository.LeaveRepository;
+import com.example.main.repository.RelieveReqRepository;
 import com.example.main.repository.SessionRepository;
 import com.example.main.repository.SubCourseRepository;
 import com.example.main.repository.TaskRepository;
 import com.example.main.repository.TeamRepository;
 import com.example.main.service.EmployeeService;
+
+import jakarta.mail.MessagingException;
+import jakarta.transaction.Transactional;
 
 @Service
 public class EmployeeImpl implements EmployeeService {
@@ -72,6 +79,10 @@ public class EmployeeImpl implements EmployeeService {
 	
 	@Autowired
 	private LeaveRepository leaveRepository;
+	@Autowired
+	private RelieveReqRepository relieveReqRepository;
+	@Autowired
+	private EmailUtil emailUtil;
 
 //	private final java.nio.file.Path tempLocation = Paths.get("E:\\LMS_Backup_Folder\\TaskFiles");
 //	private final Path finalLocation = Paths.get("E:\\LMS_Backup_Folder\\TaskFiles");
@@ -748,15 +759,173 @@ public class EmployeeImpl implements EmployeeService {
 		return leaveRepository.findSpecificLeaveTypes();
 	}
 	
+//	@Override
+//    public List<Leave> getPaySlipRequests() {
+//        return leaveRepository.findByLeaveType("PaySlip Request");
+//    }
 	@Override
-    public List<Leave> getPaySlipRequests() {
-        return leaveRepository.findByLeaveType("PaySlip Request");
+	public List<Leave> getPaySlipRequests() {
+	    return leaveRepository.findByLeaveTypeAndStatus("PaySlip Request", "Pending");
+	}
+//	@Override
+//	public List<Leave> getLeavesRequests() {
+//	    return leaveRepository.findSpecificLeavesTypes();
+//	}
+//	@Override
+//	public List<Leave> getLeavesRequests() {
+//	    return leaveRepository.findByLeaveTypeNot("PaySlip Request");
+//	}
+	
+	@Override
+	public List<Leave> getLeavesRequests() {
+	    return leaveRepository.findByLeaveTypeNotAndStatus("PaySlip Request", "Pending");
+	}
+
+
+
+
+	
+
+	@Override
+	public Leave updateLeaveRequest(long leaveId, String tlApproval, String hrApproval) throws Exception{
+		Leave leave= leaveRepository.findById(leaveId).orElseThrow(() -> new RuntimeException("LeaveId not found"));
+		leave.setHrApproval(hrApproval);
+		leave.setTlApproval(tlApproval);
+		LocalDate startDate=leave.getStartDate();
+		LocalDate endDate=leave.getEndDate();
+		
+		Employee employee = leave.getEmployee();
+	    String employeeId = employee.getEmployeeId();
+	    String employeeEmail = employee.getEmployeeEmail();
+	    String employeeName=employee.getFirstName()+employee.getLastName();
+	    
+//	    String employeeEmail = employee != null ? employee.getEmployeeEmail() : null;
+	    
+		if ("Approved".equals(leave.getHrApproval()) && "Approved".equals(leave.getTlApproval())) {
+	        leave.setStatus("Approved");
+	        emailUtil.sendLeaveRequestAcceptedEmail(employeeName,employeeId, employeeEmail,startDate,endDate);
+	    }
+		else if ("Rejected".equals(leave.getHrApproval()) && "Rejected".equals(leave.getTlApproval())) {
+	        leave.setStatus("Rejected");
+	        emailUtil.sendLeaveRequestRejectedEmail(employeeName,employeeId, employeeEmail,startDate,endDate);
+	    }else {
+	        leave.setStatus("Pending");
+	    }
+		return leaveRepository.save(leave);
+	}
+	@Override
+		  public List<RelieveReq> getRelievedRequests() {
+		        // Define the statuses you want to filter
+		        List<String> statuses = List.of("Approved", "Generated");
+		        
+		        // Fetch the records with the desired statuses
+		        return relieveReqRepository.findByStatusIn(statuses);
+		    }
+	@Override
+    public List<RelieveReq> getRelieveRequests() {
+        return relieveReqRepository.findByStatus("Pending");
+    }
+
+	
+
+	@Transactional
+    @Override
+    public RelieveReq createRelieveReq(String employeeId, RelieveReq relieveReq) throws UnsupportedEncodingException, MessagingException {
+        // Fetch Employee based on employeeId
+        Optional<Employee> employeeOptional = employeeRepository.findById(employeeId);
+        if (employeeOptional.isPresent()) {
+            Employee employee = employeeOptional.get();
+            relieveReq.setEmployee(employee);
+
+            // Save the RelieveReq entity
+            RelieveReq savedRelieveReq = relieveReqRepository.save(relieveReq);
+
+            // Send the email notification to both employee and HR
+            emailUtil.sendRelieveRequestEmails(
+                employeeId,
+                employee.getEmployeeEmail(),
+                relieveReq.getReason(),
+                relieveReq.getResignDate(),
+                relieveReq.getRelieveDate()
+            );
+
+            return savedRelieveReq;
+        } else {
+            throw new RuntimeException("Employee with ID " + employeeId + " not found");
+        }
     }
 
 	@Override
-	public List<Leave> getRelieveRequests() {
-		return leaveRepository.findByLeaveType("Relieving Request");
+	public RelieveReq updateRelievingStatus(Long relieveId, String status)throws Exception {
+		RelieveReq relieveReq=relieveReqRepository.findById(relieveId).orElseThrow(() -> new Exception("RelieveId not found"));
+		relieveReq.setStatus(status);
+    relieveReq.setStatus(status);
+    Employee employee = relieveReq.getEmployee();
+    String employeeId = employee.getEmployeeId();
+    String employeeEmail = employee.getEmployeeEmail();
+    String employeeName = employee.getFirstName() + " " + employee.getLastName();
+    if ("Approved".equals(status)) {
+        emailUtil.sendReleaveRequestAcceptedEmail(employeeName, employeeId, employeeEmail);
+        employee.setState("Inactive");
+    }
+    if ("Rejected".equals(status)) {
+        emailUtil.sendReleaveRequestRejectedEmail(employeeName, employeeId, employeeEmail);
+    }
+    return relieveReqRepository.save(relieveReq);
+}
+
+
+	@Override
+	public RelieveReq createRelieveEmployee(String employeeId, RelieveReq relieveReq) throws Exception {
+	    // Fetch the employee by employeeId from the database
+//	    Optional<Employee> optionalEmployee = employeeRepository.findByEmployeeId1(employeeId);
+		Employee employee = employeeRepository.findByEmployeeId(employeeId);
+		if (employee == null) {
+	        throw new Exception("Employee with ID " + employeeId + " not found");
+	    }
+
+	    // Set the fetched employee to the relieve request
+	    relieveReq.setEmployee(employee);
+	    relieveReq.setStatus("Generated");
+	    employee.setState("Inactive");
+	    employeeRepository.save(employee);
+	    String employeeEmail = employee.getEmployeeEmail();
+	    String employeeName = employee.getFirstName() + " " + employee.getLastName();
+	    if ("Generated".equals(relieveReq.getStatus())) {
+	        emailUtil.sendReleaveEmployeeEmail(employeeName, employeeId, employeeEmail,relieveReq.getReason(),relieveReq.getResignDate(),relieveReq.getRelieveDate());
+	    }
+	    // Validate and set default values
+//	    if (relieveReq.getRelieveDate() == null) {
+//	        throw new Exception("Relieve date cannot be null");
+//	    }
+//
+//	    if (relieveReq.getReason() == null || relieveReq.getReason().trim().isEmpty()) {
+//	        throw new Exception("Reason for relieving is required");
+//	    }
+//
+//	    // Save the relieve request to the database
+	    return relieveReqRepository.save(relieveReq);
 	}
+//	    if (optionalEmployee.isEmpty()) {
+//	        throw new Exception("Employee with ID " + employeeId + " not found");
+//	    }
+//
+//	    // Set the fetched employee to the relieve request
+//	    Employee employee = optionalEmployee.get();
+//	    relieveReq.setEmployee(employee);
+//
+//	    // Validate and set default values
+//	    if (relieveReq.getRelieveDate() == null) {
+//	        throw new Exception("Relieve date cannot be null");
+//	    }
+//
+//	    if (relieveReq.getReason() == null || relieveReq.getReason().trim().isEmpty()) {
+//	        throw new Exception("Reason for relieving is required");
+//	    }
+//
+//	    // Save the relieve request to the database
+//	    return relieveReqRepository.save(relieveReq);
+//	}
 
 	
 //	  @Override

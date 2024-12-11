@@ -77,7 +77,6 @@ public class RmsServiceImpl implements RmsService {
 		return rms_Interview_Repository.findById(interviewId).orElse(null);
 	}
 
-
 	@Override
 	public List<Employee> getEmployees() {
 		// Fetch all employees
@@ -100,7 +99,6 @@ public class RmsServiceImpl implements RmsService {
 						.anyMatch(role -> role.getRoleName().equalsIgnoreCase("TeamLead")))
 				.collect(Collectors.toList());
 	}
-
 
 //	@Override
 //	public Rms_Interview scheduleInterview(Rms_Interview interview, String teamLeadId) {
@@ -133,53 +131,40 @@ public class RmsServiceImpl implements RmsService {
 //	}
 	@Override
 	public Rms_Interview scheduleInterview(Rms_Interview interview, String teamLeadId) {
-	    // Fetch the team lead by ID
-	    Optional<Employee> teamLeadOpt = employeeRepository.findById(teamLeadId);
-	    if (!teamLeadOpt.isPresent() || !teamLeadOpt.get().getRoles().stream()
-	            .anyMatch(role -> role.getRoleName().equals("TeamLead"))) {
-	        throw new RuntimeException("Team Lead not found or does not have TeamLead role with ID: " + teamLeadId);
-	    }
-	    Employee teamLead = teamLeadOpt.get();
+		// Fetch the team lead by ID
+		Optional<Employee> teamLeadOpt = employeeRepository.findById(teamLeadId);
+		if (!teamLeadOpt.isPresent()
+				|| !teamLeadOpt.get().getRoles().stream().anyMatch(role -> role.getRoleName().equals("TeamLead"))) {
+			throw new RuntimeException("Team Lead not found or does not have TeamLead role with ID: " + teamLeadId);
+		}
+		Employee teamLead = teamLeadOpt.get();
 
-	    // Set the team lead in the interview
-	    interview.setTeamLead(teamLead);
+		// Set the team lead in the interview
+		interview.setTeamLead(teamLead);
 
-	    // Schedule the interview and save it
-	    Rms_Interview scheduledInterview = rms_Interview_Repository.save(interview);
+		// Schedule the interview and save it
+		Rms_Interview scheduledInterview = rms_Interview_Repository.save(interview);
 
-	    // Send the appropriate interview email based on interview mode
-	    try {
-	        if ("online".equalsIgnoreCase(interview.getInterviewMode())) {
-	            emailUtil.sendInterviewEmail(
-	                interview.getEmployeeName(), 
-	                interview.getEmployeeEmail(),
-	                teamLead.getFirstName() + " " + teamLead.getLastName(),
-	                interview.getInterviewDateTime(), 
-	                interview.getInterviewLocation(),
-	                interview.getJobRole(),
-	                interview.getInterviewMode()
-	            );
-	        } else if ("offline".equalsIgnoreCase(interview.getInterviewMode())) {
-	            emailUtil.sendOfflineInterviewEmail(
-	                interview.getEmployeeName(), 
-	                interview.getEmployeeEmail(),
-	                teamLead.getFirstName() + " " + teamLead.getLastName(),
-	                interview.getInterviewDateTime(), 
-	                interview.getInterviewLocation(),
-	                interview.getJobRole(),
-	                interview.getInterviewMode()
-	            );
-	        } else {
-	            throw new RuntimeException("Invalid interview mode: " + interview.getInterviewMode());
-	        }
-	    } catch (Exception e) {
-	        throw new RuntimeException("Failed to send interview email", e);
-	    }
+		// Send the appropriate interview email based on interview mode
+		try {
+			if ("online".equalsIgnoreCase(interview.getInterviewMode())) {
+				emailUtil.sendInterviewEmail(interview.getEmployeeName(), interview.getEmployeeEmail(),
+						teamLead.getFirstName() + " " + teamLead.getLastName(), interview.getInterviewDateTime(),
+						interview.getInterviewLocation(), interview.getJobRole(), interview.getInterviewMode());
+			} else if ("offline".equalsIgnoreCase(interview.getInterviewMode())) {
+				emailUtil.sendOfflineInterviewEmail(interview.getEmployeeName(), interview.getEmployeeEmail(),
+						teamLead.getFirstName() + " " + teamLead.getLastName(), interview.getInterviewDateTime(),
+						interview.getInterviewLocation(), interview.getJobRole(), interview.getInterviewMode());
+			} else {
+				throw new RuntimeException("Invalid interview mode: " + interview.getInterviewMode());
+			}
+		} catch (Exception e) {
+			throw new RuntimeException("Failed to send interview email", e);
+		}
 
-	    return scheduledInterview;
+		return scheduledInterview;
 	}
 
-	
 	// Get a specific interview by its ID
 	@Override
 	public Optional<Rms_Interview> getInterviewById(Integer interviewId) {
@@ -198,11 +183,9 @@ public class RmsServiceImpl implements RmsService {
 		return rms_Interview_Repository.findAll().stream()
 				.map((Rms_Interview interview) -> new EmployeeInterviewDetailsDto(interview.getInterviewId(),
 						interview.getEmployeeName(), interview.getEmployeeEmail(), interview.getReference(),
-						interview.getInterviewStatus(),interview.getJobRole()))
+						interview.getInterviewStatus(), interview.getJobRole()))
 				.collect(Collectors.toList());
 	}
-
-	
 
 	@Override
 	public void saveDocuments(String employeeName, MultipartFile panCard, MultipartFile aadharCard,
@@ -300,45 +283,43 @@ public class RmsServiceImpl implements RmsService {
 		}
 	}
 
-
-	
 	@Override
-    public List<Applicant> getAllApplicantDetails() {
-        return applicantRepository.findAll(); 
-        }
-	 @Override
-	 @Transactional
-	    public List<Applicant> getApplicantLetter() {
-	        return applicantRepository.findByStatus("Offer Letter Generated");
-	    }
+	public List<Applicant> getAllApplicantDetails() {
+		return applicantRepository.findAll();
+	}
+
+	@Override
+	@Transactional
+	public List<Applicant> getApplicantLetter() {
+		return applicantRepository.findByStatus("Offer Letter Generated");
+	}
+
 	@Override
 	public Rms_Interview updateInterviewStatus(int interviewId, String status) throws Exception {
 		Rms_Interview interviewOpt = rms_Interview_Repository.findById(interviewId)
 				.orElseThrow(() -> new Exception("Interview Id not found..!!"));
 		interviewOpt.setInterviewStatus(status);
-		if(status.equals("Confirmation Mail Sent")) {
+		if (status.equals("Confirmation Mail Sent")) {
 			mailService.sendConfirmationEmail(interviewOpt.getEmployeeEmail(), interviewOpt.getEmployeeName());
 		}
-		if(status.equals("Rejected")) {
+		if (status.equals("Rejected")) {
 			rejectionMail.sendRejectionEmail(interviewOpt.getEmployeeEmail(), interviewOpt.getEmployeeName());
 		}
 		return rms_Interview_Repository.save(interviewOpt);
 	}
 
 	@Override
-	public Applicant updateReconfirmationStatus(Long id, String status,String uncheckedList) throws Exception {
-		Applicant applicant=applicantRepository.findById(id).orElseThrow(() -> new Exception("Applicant Id not found..!!"));
+	public Applicant updateReconfirmationStatus(Long id, String status, String uncheckedList) throws Exception {
+		Applicant applicant = applicantRepository.findById(id)
+				.orElseThrow(() -> new Exception("Applicant Id not found..!!"));
 		applicant.setStatus(status);
 		applicant.setUncheckedList(uncheckedList);
-		if(status.equals("Re-confirmation Mail Sent")) {
-			reconfirmDocumentsMail.sendReconfirmationEmail(applicant.getEmail(),applicant.getFirstName(),applicant.getLastName(),applicant.getStatus(),applicant.getUncheckedList());
+		if (status.equals("Re-confirmation Mail Sent")) {
+			reconfirmDocumentsMail.sendReconfirmationEmail(applicant.getEmail(), applicant.getFirstName(),
+					applicant.getLastName(), applicant.getStatus(), applicant.getUncheckedList());
 		}
 		return applicantRepository.save(applicant);
 	}
-
-	
-	
-
 
 //	@Override
 //	public EmployeeInterviewDetailsDto updateInterviewCandidates(int interviewId,String employeeEmail,String jobRole)
@@ -350,41 +331,47 @@ public class RmsServiceImpl implements RmsService {
 //		return null;
 //	}
 	@Override
-	public Rms_Interview updateInterviewEmployee(int interviewId, String employeeEmail, String jobRole, String interviewPackage)
-	        throws Exception {
-	    // Retrieve the entity by ID
-	    Rms_Interview employeeInterviewDetails = rms_Interview_Repository.findById(interviewId)
-	            .orElseThrow(() -> new Exception("ID not found: " + interviewId));
+	public Rms_Interview updateInterviewEmployee(int interviewId, String employeeEmail, String jobRole,
+			String interviewPackage) throws Exception {
+		// Retrieve the entity by ID
+		Rms_Interview employeeInterviewDetails = rms_Interview_Repository.findById(interviewId)
+				.orElseThrow(() -> new Exception("ID not found: " + interviewId));
 
-	    // Update the fields with the new values
-	    employeeInterviewDetails.setEmployeeEmail(employeeEmail);
-	    employeeInterviewDetails.setJobRole(jobRole);
-	    employeeInterviewDetails.setInterviewPackage(interviewPackage);
+		// Update the fields with the new values
+		employeeInterviewDetails.setEmployeeEmail(employeeEmail);
+		employeeInterviewDetails.setJobRole(jobRole);
+		employeeInterviewDetails.setInterviewPackage(interviewPackage);
 
-	    // Save the updated entity back to the repository
-	    return rms_Interview_Repository.save(employeeInterviewDetails);
+		// Save the updated entity back to the repository
+		return rms_Interview_Repository.save(employeeInterviewDetails);
 
-	    // Convert the updated entity to DTO and return
-	    
+		// Convert the updated entity to DTO and return
+
 	}
 
-
+//	@Override
+//	public List<Employee> getAllRMSEmployees() {
+//		List<Employee> allemp = employeeRepository.findAll();
+//		return allemp;
+//
+//	}
 	@Override
-	public List<Employee> getAllRMSEmployees() {
-		 List<Employee> allemp = employeeRepository.findAll();
-		 return allemp;
-		 
-	}
+	 public List<Employee> getAllRMSEmployees() {
+	        return employeeRepository.findByState("Active");
+	    }
 
 	@Override
 	public Applicant updateGenerateOfferLetterStatus(Long id, String status) throws Exception {
-		Applicant applicant=applicantRepository.findById(id).orElseThrow(() -> new Exception("Applicant Id not found..!!"));
+		Applicant applicant = applicantRepository.findById(id)
+				.orElseThrow(() -> new Exception("Applicant Id not found..!!"));
 		applicant.setStatus(status);
-		if(status.equals("Offer Letter Generated")) {
-			generateOfferLetterMail.sendOfferLetterEmail(applicant.getEmail(),applicant.getFirstName(),applicant.getLastName());
+		if (status.equals("Offer Letter Generated")) {
+			generateOfferLetterMail.sendOfferLetterEmail(applicant.getEmail(), applicant.getFirstName(),
+					applicant.getLastName());
 		}
 		return applicantRepository.save(applicant);
 	}
+
 	@Override
 	public void generateAndSendPayslip(String employeeId, String month) throws Exception {
 		// Fetch employee details
@@ -418,30 +405,45 @@ public class RmsServiceImpl implements RmsService {
 		}
 	}
 
+	@Override
+	public Leave rejectPayslip(String employeeId, String status, String replyMsg, long leaveId)
+			throws MessagingException, UnsupportedEncodingException, Exception {
+		// Fetch employee details
+		Employee employee = employeeRepository.findById(employeeId)
+				.orElseThrow(() -> new RuntimeException("Employee not found with ID: " + employeeId));
+		// Update the status
+		Leave leave = leaveRepository.findById(leaveId).orElseThrow(() -> new Exception("Leave Id not found..!!"));
+		leave.setStatus(status);
+		// Send email based on status
+		if ("Rejected".equalsIgnoreCase(status)) {
+			emailUtil.sendPayslipRejectionEmail(employeeId, employee.getEmployeeEmail(), replyMsg);
+		} else if ("Generated".equalsIgnoreCase(status)) {
+			emailUtil.sendPayslipAcceptedEmail(employeeId, employee.getEmployeeEmail(), replyMsg);
+		} else {
+			throw new IllegalArgumentException("Invalid status: " + status);
+		}
+		return leaveRepository.save(leave);
+	}
 
-@Override
-	public Leave rejectPayslip(String employeeId, String status, String replyMsg,long leaveId) 
-            throws MessagingException, UnsupportedEncodingException, Exception {
-        // Fetch employee details
-        Employee employee = employeeRepository.findById(employeeId)
-                .orElseThrow(() -> new RuntimeException("Employee not found with ID: " + employeeId));
-        // Update the status
-        Leave leave=leaveRepository.findById(leaveId).orElseThrow(() -> new Exception("Leave Id not found..!!"));
-         leave.setStatus(status);
-        // Send email based on status
-        if ("Rejected".equalsIgnoreCase(status)) {
-            emailUtil.sendPayslipRejectionEmail(employeeId, employee.getEmployeeEmail(), replyMsg);
-        } else if ("Generated".equalsIgnoreCase(status)) {
-            emailUtil.sendPayslipAcceptedEmail(employeeId, employee.getEmployeeEmail(),replyMsg);
-        } else {
-            throw new IllegalArgumentException("Invalid status: " + status);
-        }
-        return leaveRepository.save(leave);
-    }
-
-	
-	
+	@Override
+	public Leave rmsGeneratePayslip(Leave leave,String employeeId) throws Exception {
+		Employee employee=employeeRepository.findById(employeeId).orElseThrow(() -> new Exception("employee Id not found..!!"));
+		leave.setEmployee(employee);
+		String replyMsg=leave.getReason();
+		String status1=leave.getStatus();
+		// Send email based on status
+		if ("Rejected".equalsIgnoreCase(status1)) {
+			emailUtil.sendPayslipRejectionEmail(employeeId, employee.getEmployeeEmail(),replyMsg);
+		} else if ("Generated".equalsIgnoreCase(status1)) {
+			emailUtil.sendPayslipAcceptedEmail(employeeId, employee.getEmployeeEmail(), replyMsg);
+		} else {
+			throw new IllegalArgumentException("Invalid status: " + status1);
+		}
+		return leaveRepository.save(leave);		
+	}
+//	@Override
+//	public Leave rmsGeneratePayslipEmail(String EmployeeId,Leave leave) throws Exception {
+//		
+//	}
 
 }
-
-

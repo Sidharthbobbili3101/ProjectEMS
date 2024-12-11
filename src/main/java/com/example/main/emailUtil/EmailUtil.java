@@ -1,6 +1,7 @@
 package com.example.main.emailUtil;
 
 import java.io.UnsupportedEncodingException;
+import java.time.LocalDate;
 import java.time.LocalDateTime;
 
 import org.springframework.beans.factory.annotation.Autowired;
@@ -159,13 +160,13 @@ public class EmailUtil {
 		javaMailSender.send(mimeMessage);
 	}
 
-	public void sendEmail(String to, String subject, String message) {
-		SimpleMailMessage mailMessage = new SimpleMailMessage();
-		mailMessage.setTo(to);
-		mailMessage.setSubject(subject);
-		mailMessage.setText(message);
-		javaMailSender.send(mailMessage);
-	}
+//	public void sendEmail(String to, String subject, String message) {
+//		SimpleMailMessage mailMessage = new SimpleMailMessage();
+//		mailMessage.setTo(to);
+//		mailMessage.setSubject(subject);
+//		mailMessage.setText(message);
+//		javaMailSender.send(mailMessage);
+//	}
 
 	public void sendRequestReplyMail(int ticketId, String subject, String employeeId, String recipientEmail,
 			String replyMsg) throws MessagingException, UnsupportedEncodingException {
@@ -193,7 +194,6 @@ public class EmailUtil {
             throws MessagingException, UnsupportedEncodingException {
         MimeMessage mimeMessage = javaMailSender.createMimeMessage();
         MimeMessageHelper helper = new MimeMessageHelper(mimeMessage, "UTF-8");
-
         helper.setFrom("sricharan824@gmail.com", "W3softech");
         helper.setTo(recipientEmail);
         helper.setSubject("Payslip Rejection");
@@ -203,7 +203,7 @@ public class EmailUtil {
                         "<p>Dear Employee,</p>" +
                         "<p>We regret to inform you that your payslip has been rejected.</p>" +
                         "<p><b>Employee ID:</b> %s</p>" +
-                        "<p><b>Rejection Reason:</b></p>" +
+                        "<p><b>Note:</b></p>" +
                         "<blockquote style='background: #f9f9f9; padding: 10px; border-left: 4px solid #ccc;'>%s</blockquote>" +
                         "<br><p>Please contact HR if you have any questions or concerns regarding this matter.</p>" +
                         "<br><p>Best regards,</p>" +
@@ -223,14 +223,14 @@ public class EmailUtil {
 
         helper.setFrom("sricharan824@gmail.com", "W3softech");
         helper.setTo(recipientEmail);
-        helper.setSubject("Payslip Accepted");
+        helper.setSubject("Payslip Generated");
 
         String body = String.format(
                 "<html><body>" +
                         "<p>Dear Employee,</p>" +
-                        "<p>We are pleased to inform you that your payslip has been accepted.</p>" +
+                        "<p>This is to inform you that your payslip has been Generated.</p>" +
                         "<p><b>Employee ID:</b> %s</p>" +
-                        "<p>Reason: %s</p>"+
+                        "<p>Note: %s</p>"+
                         "<br><p>Best regards,</p>" +
                         "<p>Your Company HR Team </p>" +
                         "</body></html>",
@@ -252,14 +252,222 @@ public class EmailUtil {
 
 // Constructing email body
 		String body = String.format("<html><body>" + "<p>Dear %s,</p>"
-				+ "<p>Please find below your payslip details for the month of <b>%s</b>:</p>"
+				+ "<p>Please find below your payslip details for the month of </p>"
 				+ "<p><b>Employee ID:</b> %s</p>" + "<p><b>Payslip Details:</b></p>"
-				+ "<blockquote style='background: #f9f9f9; padding: 10px; border-left: 4px solid #ccc;'>%s</blockquote>"
+				+ "<blockquote style='background: #f9f9f9; padding: 10px; border-left: 4px solid #ccc;'>Approved</blockquote>"
 				+ "<br><p>For more details, refer to the attached document or contact HR.</p>"
-				+ "<br><p>Best regards,</p>" + "<p>HR W3Softech</p>" + "</body></html>", employeeName, month,
-				employeeId, payslipContent);
+				+ "<br><p>Best regards,</p>" + "<p>HR W3Softech</p>" + "</body></html>", employeeName,
+				employeeId);
 
 		helper.setText(body, true); // true indicates HTML format
 		javaMailSender.send(mimeMessage);
 	}
+    
+    public void sendLeaveRequestAcceptedEmail(String employeeName, String employeeId,String EmployeeEmail, LocalDate startDate, LocalDate endDate)throws Exception {
+    	MimeMessage mimeMessage = javaMailSender.createMimeMessage();
+		MimeMessageHelper helper = new MimeMessageHelper(mimeMessage, "UTF-8");
+
+		helper.setFrom("sricharan824@gmail.com", "W3softech");
+		helper.setTo(EmployeeEmail);
+		helper.setSubject("Your Leave Request From "+startDate+" till "+endDate+" Has Been Approved");
+
+		String body = String.format("<html><body>" 
+			    + "<p>Dear %s,</p>"
+			    + "<p>We are pleased to inform you that your leave request has been <b>Approved</b>.</p>"
+			    + "<p><b>Employee ID:</b> %s</p>"
+			    + "<p><b>Leave Details:</b></p>"
+			    + "<ul>"
+			    + "<li><b>From Date:</b> %s</li>"
+			    + "<li><b>To Date:</b> %s</li>"
+			    + "</ul>"
+			    + "<blockquote style='background: #f9f9f9; padding: 10px; border-left: 4px solid #ccc;'>Approved</blockquote>"
+			    + "<br><p>For more details, feel free to contact HR.</p>"
+			    + "<br><p>Best regards,</p>"
+			    + "<p>HR Team W3Softech</p>"
+			    + "</body></html>", 
+			    employeeName, 
+			    employeeId, 
+			    startDate.toString(), 
+			    endDate.toString());
+
+
+		helper.setText(body, true); // true indicates HTML format
+		javaMailSender.send(mimeMessage);
+    }
+    public void sendLeaveRequestRejectedEmail(String employeeName, String employeeId,String EmployeeEmail, LocalDate startDate, LocalDate endDate)throws Exception {
+    	MimeMessage mimeMessage = javaMailSender.createMimeMessage();
+		MimeMessageHelper helper = new MimeMessageHelper(mimeMessage, "UTF-8");
+
+		helper.setFrom("sricharan824@gmail.com", "W3softech");
+		helper.setTo(EmployeeEmail);
+		helper.setSubject("Your Leave Request From "+startDate+" till "+endDate+" Has Been Rejected");
+
+		String body = String.format("<html><body>" 
+			    + "<p>Dear %s,</p>"
+			    + "<p>We regret to inform you that your leave request has been <b>Rejected</b>.</p>"
+			    + "<p><b>Employee ID:</b> %s</p>"
+			    + "<p><b>Leave Details:</b></p>"
+			    + "<ul>"
+			    + "<li><b>From Date:</b> %s</li>"
+			    + "<li><b>To Date:</b> %s</li>"
+			    + "</ul>"
+			    + "<blockquote style='background: #f9f9f9; padding: 10px; border-left: 4px solid #ccc;'>Rejected</blockquote>"
+			    + "<br><p>Regarding any discrepancy, please contact your Team Lead or HR for further clarification.</p>"
+			    + "<br><p>Best regards,</p>"
+			    + "<p>HR Team W3Softech</p>"
+			    + "</body></html>", 
+			    employeeName, 
+			    employeeId, 
+			    startDate.toString(), 
+			    endDate.toString());
+
+
+
+
+		helper.setText(body, true); // true indicates HTML format
+		javaMailSender.send(mimeMessage);
+    }
+    public void sendRelieveRequestEmails(String employeeId, String employeeEmail, String reason, LocalDate resignDate, LocalDate relieveDate) 
+            throws MessagingException, UnsupportedEncodingException {
+        // Send email to the employee
+        sendEmail(
+            employeeEmail,
+            "Relieve Request Created",
+            formatEmployeeEmailBody(employeeId, reason, resignDate, relieveDate)
+        );
+
+        // Send email to HR
+        String hrEmail = "amanriyajmulla786@gmail.com"; // Replace with the actual HR email
+        sendEmail(
+            hrEmail,
+            "New Relieve Request Submitted",
+            formatHrEmailBody(employeeId, reason, resignDate, relieveDate)
+        );
+    }
+
+    private void sendEmail(String to, String subject, String body) throws MessagingException, UnsupportedEncodingException {
+        MimeMessage mimeMessage = javaMailSender.createMimeMessage();
+        MimeMessageHelper helper = new MimeMessageHelper(mimeMessage, "UTF-8");
+
+        helper.setFrom("sricharan824@gmail.com", "W3softech");
+        helper.setTo(to);
+        helper.setSubject(subject);
+        helper.setText(body, true); // Ensure the email is sent as HTML
+
+        javaMailSender.send(mimeMessage);
+    }
+
+    private String formatEmployeeEmailBody(String employeeId, String reason, LocalDate resignDate, LocalDate relieveDate) {
+        return String.format(
+            "<html>" +
+                "<body>" +
+                    "<p>Dear Employee,</p>" +
+                    "<p>Your Relieve Request has been successfully created.</p>" +
+                    "<p><b>Employee ID:</b> %s</p>" +
+                    "<p><b>Reason:</b> %s</p>" +
+                    "<p><b>Resign Date:</b> %s</p>" +
+                    "<p><b>Relieve Date:</b> %s</p>" +
+                    "<br>" +
+                    "<p>Best regards,</p>" +
+                    "<p>Your Company HR Team</p>" +
+                "</body>" +
+            "</html>",
+            employeeId, reason, resignDate.toString(), relieveDate.toString()
+        );
+    }
+
+    private String formatHrEmailBody(String employeeId, String reason, LocalDate resignDate, LocalDate relieveDate) {
+        return String.format(
+            "<html>" +
+                "<body>" +
+                    "<p>Dear HR Team,</p>" +
+                    "<p>A new relieve request has been submitted.</p>" +
+                    "<p><b>Employee ID:</b> %s</p>" +
+                    "<p><b>Reason:</b> %s</p>" +
+                    "<p><b>Resign Date:</b> %s</p>" +
+                    "<p><b>Relieve Date:</b> %s</p>" +
+                    "<br>" +
+                    "<p>Best regards,</p>" +
+                    "<p>System Notification</p>" +
+                "</body>" +
+            "</html>",
+            employeeId, reason, resignDate.toString(), relieveDate.toString()
+        );
+    }
+    
+    public void sendReleaveRequestAcceptedEmail(String employeeName, String employeeId, String employeeEmail)throws Exception {
+        MimeMessage mimeMessage = javaMailSender.createMimeMessage();
+        MimeMessageHelper helper = new MimeMessageHelper(mimeMessage, "UTF-8");
+
+        helper.setFrom("sricharan824@gmail.com", "W3softech");
+        helper.setTo(employeeEmail);
+        helper.setSubject("Your Resignation has been Approved");
+
+        String body = String.format("<html><body>"
+                + "<p>Dear %s,</p>"
+                + "<p>We are pleased to inform you that your resignation request has been <b>Approved</b>.</p>"
+                + "<p><b>Employee ID:</b> %s</p>"
+                + "<p>Your resignation will be processed accordingly. Please contact HR if you have any further queries.</p>"
+                + "<br><p>Best regards,</p>"
+                + "<p>HR Team<br/>W3Softech</p>"
+                + "</body></html>",
+                employeeName, 
+                employeeId);
+
+        helper.setText(body, true); // true indicates HTML format
+        javaMailSender.send(mimeMessage);
+    }
+    public void sendReleaveRequestRejectedEmail(String employeeName, String employeeId, String employeeEmail)throws Exception
+    {
+        MimeMessage mimeMessage = javaMailSender.createMimeMessage();
+        MimeMessageHelper helper = new MimeMessageHelper(mimeMessage, "UTF-8");
+
+        helper.setFrom("sricharan824@gmail.com", "W3softech");
+        helper.setTo(employeeEmail);
+        helper.setSubject("Your Resignation Request has been Rejected");
+
+        String body = String.format("<html><body>"
+                + "<p>Dear %s,</p>"
+                + "<p>We regret to inform you that your resignation request has been <b>Rejected</b>.</p>"
+                + "<p><b>Employee ID:</b> %s</p>"
+                + "<p>Please contact HR for further clarification or to discuss any concerns.</p>"
+                + "<br><p>Best regards,</p>"
+                + "<p>HR Team<br/>W3Softech</p>"
+                + "</body></html>",
+                employeeName, 
+                employeeId);
+
+        helper.setText(body, true); // true indicates HTML format
+        javaMailSender.send(mimeMessage);
+    }
+    public void sendReleaveEmployeeEmail(String employeeName, String employeeId, String employeeEmail, String reason, LocalDate resignDate, LocalDate relieveDate)throws Exception {
+        MimeMessage mimeMessage = javaMailSender.createMimeMessage();
+        MimeMessageHelper helper = new MimeMessageHelper(mimeMessage, "UTF-8");
+
+        helper.setFrom("sricharan824@gmail.com", "W3softech");
+        helper.setTo(employeeEmail);
+        helper.setSubject("You Have Been Relieved from Your Position");
+
+        String body = String.format("<html><body>"
+                + "<p>Dear %s,</p>"
+                + "<p>We are writing to inform you that the Management has decided to release you.</p>"
+                + "<p><b>Employee ID:</b> %s</p>"
+                + "<p><b>Releasing Date:</b> %s</p>"
+                + "<p><b>Relieving Date:</b> %s</p>"
+                + "<p><b>Reason for Relieving:</b> %s</p>"
+                + "<p>Thank you for your contributions to the company. We wish you all the best in your future endeavors.</p>"
+                + "<br><p>Best regards,</p>"
+                + "<p>HR Team<br/>W3Softech</p>"
+                + "</body></html>",
+                employeeName, 
+                employeeId,
+                resignDate.toString(),
+                relieveDate.toString(),
+                reason);
+
+        helper.setText(body, true); // true indicates HTML format
+        javaMailSender.send(mimeMessage);
+    }
+
+
 }

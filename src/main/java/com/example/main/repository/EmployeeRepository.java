@@ -1,6 +1,7 @@
 package com.example.main.repository;
 
 import java.util.List;
+import java.util.Optional;
 
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
@@ -11,6 +12,8 @@ import com.example.main.entity.Employee;
 
 @Repository
 public interface EmployeeRepository extends JpaRepository<Employee, String> {
+//	 Optional<Employee> findByEmployeeId1(String employeeId);
+	 
 
 	Employee findByEmployeeId(String employeeId);
 
@@ -79,4 +82,6 @@ public interface EmployeeRepository extends JpaRepository<Employee, String> {
     
     @Query("SELECT e FROM Employee e JOIN e.roles r WHERE r.roleName = :role AND e.experience = :experience")
     List<Employee> findByRoleAndExperience(@Param("role") String role, @Param("experience") String experience);
+    
+    List<Employee> findByState(String state);
 }

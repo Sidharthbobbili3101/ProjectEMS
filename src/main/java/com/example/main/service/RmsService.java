@@ -73,6 +73,9 @@ public interface RmsService {
 	            throws MessagingException, UnsupportedEncodingException,Exception;
 
 	
+	public Leave rmsGeneratePayslip(Leave leave,String EmployeeId)throws Exception;
+
+//	public Leave rmsGeneratePayslipMail(String employeeId,Leave leave) throws Exception;
 
 
 	

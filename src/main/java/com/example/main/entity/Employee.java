@@ -20,6 +20,7 @@ import jakarta.persistence.JoinTable;
 import jakarta.persistence.ManyToMany;
 import jakarta.persistence.ManyToOne;
 import jakarta.persistence.OneToMany;
+import jakarta.persistence.OneToOne;
 import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
@@ -51,6 +52,29 @@ public class Employee implements UserDetails {
 	private String status;
 	private String experience; 
 	private String jobRole;
+	//payslip-
+	 private String bank = "State Bank of India";
+	    private String ifscCode = "SBIN0001234";
+	    private String accountNo = "123456789012";
+	    private String pan = "AAAAA1234A";
+	    private String uan = "123456789012";
+	    private String pfid = "PF12345678";
+	    private String packageAnnual = "₹10,00,000";
+	    private String basicPayAnnual = "₹4,00,000";
+	    private String hraAnnual = "₹2,00,000";
+	    private String conveyanceAllowanceAnnual = "₹50,000";
+	    private String medicalAllowanceAnnual = "₹25,000";
+	    private String otherAllowancesAnnual = "₹25,000";
+	    private String grossSalaryMonthly = "₹83,333";
+	    private String professionalTax = "₹200";
+	    private String providentFund = "₹1,800";
+	    private String otherDeductions = "₹500";
+	    private String lossOfPay = "₹1,000";
+	    private String tds = "₹2,000";
+	    private String adjustments = "₹0";
+	    private String totalDeductions = "₹4,500";
+	    private String netSalary = "₹78,833";
+	    private String state="Active";
 
 
 	@ManyToMany(fetch = FetchType.EAGER, cascade = CascadeType.ALL)
@@ -90,6 +114,8 @@ public class Employee implements UserDetails {
 		});
 		return authorities;
 	}
+//	@OneToOne(mappedBy = "employee")  // This is the inverse side of the relationship
+//    private RelieveReq relieveReq;
 
 	@Override
 	public String getPassword() {

@@ -1,5 +1,6 @@
 package com.example.main.controller;
 
+import java.io.UnsupportedEncodingException;
 import java.time.LocalDateTime;
 import java.time.LocalTime;
 import java.util.List;
@@ -23,11 +24,14 @@ import com.example.main.entity.Attendance;
 import com.example.main.entity.Course;
 import com.example.main.entity.Employee;
 import com.example.main.entity.Leave;
+import com.example.main.entity.RelieveReq;
 import com.example.main.entity.Sessions;
 import com.example.main.entity.SubCourse;
 import com.example.main.entity.Task;
 import com.example.main.entity.Team;
 import com.example.main.service.EmployeeService;
+
+import jakarta.mail.MessagingException;
 
 @RestController
 @CrossOrigin(origins = "*", allowedHeaders = "*")
@@ -411,21 +415,66 @@ public class EmployeeController {
 	public List<Leave> getSpecificLeaveTypes() {
 		return employeeService.getSpecificLeaveTypes();
 	}
-
-
 	@PreAuthorize("hasAnyRole('Developer', 'Tester','TeamLead','RMS Admin')")
 	@GetMapping("/getPaySlipRequests")
 	public List<Leave> getPaySlipRequests() {
 		return employeeService.getPaySlipRequests();
 	}
+	@PreAuthorize("hasAnyRole('Developer', 'Tester','TeamLead','RMS Admin')")
+	@GetMapping("/getLeavesRequests")
+	public List<Leave> getLeaveRequests() {
+		return employeeService.getLeavesRequests();
+	}
 
-	@PreAuthorize("hasAnyRole('Developer', 'Tester','TeamLead')")
+
+	@PreAuthorize("hasAnyRole('RMS Admin')")
+	@PutMapping("/updateLeaveRequest/{leaveId}/{tlApproval}/{hrApproval}")
+	public ResponseEntity<Leave> updateLeaveRequest(@PathVariable long leaveId,@PathVariable String tlApproval, @PathVariable String hrApproval)throws Exception{
+		Leave leave=employeeService.updateLeaveRequest(leaveId,tlApproval,hrApproval);
+		return ResponseEntity.ok(leave);
+	}
+	
+	@PreAuthorize("hasAnyRole('Developer', 'Tester','TeamLead','RMS Admin')")
 	@GetMapping("/getRelieveRequests")
-	public List<Leave> getRelieveRequests() {
+	public List<RelieveReq> getRelieveRequests() {
 		return employeeService.getRelieveRequests();
 
 	}
+	@PreAuthorize("hasAnyRole('Developer', 'Tester','TeamLead','RMS Admin')")
+	@GetMapping("/getRelievedRequests")
+	public List<RelieveReq> getRelievedRequests() {
+		return employeeService.getRelievedRequests();
 
+	}
+
+	@PreAuthorize("hasAnyRole('Developer', 'Tester','TeamLead','RMS Admin')")
+	@PostMapping("/createRelieveReq/{employeeId}")
+	public ResponseEntity<RelieveReq> createRelieveReq(@PathVariable String employeeId,
+			@RequestBody RelieveReq relieveReq) throws UnsupportedEncodingException, MessagingException {
+		RelieveReq createdRelieveReq = employeeService.createRelieveReq(employeeId, relieveReq);
+		return ResponseEntity.ok(createdRelieveReq);
+	}
+	@PreAuthorize("hasAnyRole('RMS Admin')") // Restrict access to 'TeamLead' role
+    @PutMapping("/updateRelievingStatus/{relieveId}/{status}")
+    public ResponseEntity<RelieveReq> updateRelievingStatus(
+            @PathVariable("relieveId") Long relieveId,
+            @PathVariable("status") String status) throws Exception {
+
+        // Call the service to update the relieving status
+        RelieveReq updatedRelieveReq = employeeService.updateRelievingStatus(relieveId, status);
+
+        // Return updated entity as response
+        return ResponseEntity.ok(updatedRelieveReq);
+    }
+	@PreAuthorize("hasAnyRole('RMS Admin')")
+	 @PostMapping("/relieveEmployee/{employeeId}")
+	    public ResponseEntity<RelieveReq> createRelieveEmployee(
+	            @PathVariable String employeeId,
+	            @RequestBody RelieveReq relieveReq) throws Exception {
+	            RelieveReq createdRelieveReq = employeeService.createRelieveEmployee(employeeId, relieveReq);
+	            return ResponseEntity.status(HttpStatus.CREATED).body(createdRelieveReq);
+	    }
+	
 //	@PreAuthorize("hasAnyRole('Developer', 'Tester')")
 //	 @GetMapping("/getTaskStatusCountByEmployeeId/{employeeId}")
 //	    public ResponseEntity<Integer> getTaskStatusCountByEmployeeId(@PathVariable String employeeId) {

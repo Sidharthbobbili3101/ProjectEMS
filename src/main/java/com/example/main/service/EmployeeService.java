@@ -1,5 +1,6 @@
 package com.example.main.service;
 
+import java.io.UnsupportedEncodingException;
 import java.time.LocalTime;
 import java.util.List;
 import java.util.Map;
@@ -10,10 +11,13 @@ import com.example.main.entity.Attendance;
 import com.example.main.entity.Course;
 import com.example.main.entity.Employee;
 import com.example.main.entity.Leave;
+import com.example.main.entity.RelieveReq;
 import com.example.main.entity.Sessions;
 import com.example.main.entity.SubCourse;
 import com.example.main.entity.Task;
 import com.example.main.entity.Team;
+
+import jakarta.mail.MessagingException;
 
 public interface EmployeeService {
 
@@ -150,7 +154,20 @@ public interface EmployeeService {
     
     List<Leave> getPaySlipRequests();
     
-    List<Leave> getRelieveRequests();
+    
+    public List<Leave> getLeavesRequests() ;
+
+	public Leave updateLeaveRequest(long leaveId, String tlApproval, String hrApproval)throws Exception;
+	
+    RelieveReq createRelieveReq(String employeeId, RelieveReq relieveReq) throws UnsupportedEncodingException, MessagingException;
+    
+    public List<RelieveReq> getRelieveRequests();
+    public List<RelieveReq> getRelievedRequests();
+    
+    public RelieveReq updateRelievingStatus(Long relieveId,String status) throws Exception;
+    
+    RelieveReq createRelieveEmployee(String employeeId, RelieveReq relieveReq) throws Exception;
+    
 
 
 }
