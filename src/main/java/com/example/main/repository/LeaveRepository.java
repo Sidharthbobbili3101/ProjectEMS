@@ -27,5 +27,8 @@ public interface LeaveRepository extends JpaRepository<Leave, Long> {
         
         List<Leave> findByLeaveTypeNotAndStatus(String leaveType, String status);
 
-    
+
+    // Find leaves by employeeId
+    List<Leave> findByEmployee_EmployeeId(String employeeId);
+
 }

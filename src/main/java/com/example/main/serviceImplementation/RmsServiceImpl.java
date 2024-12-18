@@ -425,6 +425,7 @@ public class RmsServiceImpl implements RmsService {
 		return leaveRepository.save(leave);
 	}
 
+
 	@Override
 	public Leave rmsGeneratePayslip(Leave leave,String employeeId) throws Exception {
 		Employee employee=employeeRepository.findById(employeeId).orElseThrow(() -> new Exception("employee Id not found..!!"));

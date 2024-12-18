@@ -1,4 +1,5 @@
 package com.example.main.controller;
+
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -30,7 +31,6 @@ import com.example.main.entity.Leave;
 import com.example.main.entity.RejectedCandidates;
 import com.example.main.repository.RejectedCandidatesRepository;
 import com.example.main.service.BdmService;
-
 
 @RestController
 @CrossOrigin(origins = "*", allowedHeaders = "*")
@@ -359,13 +359,19 @@ public class BdmController {
 			return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(errorResponse);
 		}
 	}
+	// Get leaves by employee ID
+	@PreAuthorize("hasAnyRole('BDM')")
+	@GetMapping("/bdm-getLeavesByEmployeeId/{employeeId}")
+	public ResponseEntity<List<Leave>> getLeavesByEmployeeId(@PathVariable String employeeId) {
+		List<Leave> leaves = bdmService.getLeavesByEmployeeId(employeeId);
+		return ResponseEntity.ok(leaves);
+	}
 
 	
-    // Get leaves by employee ID
-    @PreAuthorize("hasAnyRole('BDM')")
-    @GetMapping("/bdm-getLeavesByEmployeeId/{employeeId}")
-    public ResponseEntity<List<Leave>> getLeavesByEmployeeId(@PathVariable String employeeId) {
-        List<Leave> leaves = bdmService.getLeavesByEmployeeId(employeeId);
-        return ResponseEntity.ok(leaves);
+	@PreAuthorize("hasAnyRole('BDM')")
+	@GetMapping("/bdm-deployment-status/{role}")
+    public List<Map<String, Object>> getDeploymentStatusByRole(@PathVariable String role) {
+        return bdmService.getDeploymentDataByRole(role);
+
     }
 }
