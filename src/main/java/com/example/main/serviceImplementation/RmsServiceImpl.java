@@ -357,8 +357,7 @@ public class RmsServiceImpl implements RmsService {
 //	}
 	@Override
 	 public List<Employee> getAllRMSEmployees() {
-//	        return employeeRepository.findByState("Active");
-		return employeeRepository.findAll();
+	        return employeeRepository.findByState("Active");
 	    }
 
 	@Override
