@@ -29,6 +29,7 @@ import com.example.main.entity.Deployment;
 import com.example.main.entity.Employee;
 import com.example.main.entity.EmployeeTaskStatus;
 import com.example.main.entity.Leave;
+import com.example.main.entity.RelieveReq;
 import com.example.main.entity.Sessions;
 import com.example.main.entity.SubCourse;
 import com.example.main.entity.Task;
@@ -252,6 +253,12 @@ public class TeamLeadController {
 	public ResponseEntity<Leave> createLeave(@RequestBody Leave leave, @PathVariable String employeeId) {
 		Leave createdLeave = teamLeadService.createLeave(leave, employeeId);
 		return ResponseEntity.ok(createdLeave);
+	}
+	@PreAuthorize("hasAnyRole('TeamLead','Developer','Tester','LMS Admin','BDM','RMS Admin')")
+	@PostMapping("/createRelieve/{employeeId}")
+	public ResponseEntity<RelieveReq> createRelieve(@RequestBody RelieveReq relieveReq, @PathVariable String employeeId) throws Exception{
+		RelieveReq createdRelieve = teamLeadService.createRelieve(relieveReq, employeeId);
+		return ResponseEntity.ok(createdRelieve);
 	}
 
 	@PreAuthorize("hasAnyRole('TeamLead','Developer','Tester','LMS Admin','BDM')")

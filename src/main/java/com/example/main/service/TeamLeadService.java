@@ -13,6 +13,7 @@ import com.example.main.entity.Deployment;
 import com.example.main.entity.Employee;
 import com.example.main.entity.EmployeeTaskStatus;
 import com.example.main.entity.Leave;
+import com.example.main.entity.RelieveReq;
 import com.example.main.entity.Sessions;
 import com.example.main.entity.SubCourse;
 import com.example.main.entity.Task;
@@ -139,5 +140,7 @@ public interface TeamLeadService {
 	List<Employee> getEmployeesByTeam(String teamName);
 
 	EmployeeTaskStatus updateTaskStatusForEmployee(String employeeId, String taskId, String newStatus);
+
+	public RelieveReq createRelieve(RelieveReq relieveReq, String employeeId) throws Exception;
 
 }
