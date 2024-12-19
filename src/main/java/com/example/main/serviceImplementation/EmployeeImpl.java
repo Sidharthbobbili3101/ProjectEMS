@@ -106,6 +106,7 @@ public class EmployeeImpl implements EmployeeService {
 		existingEmployee.setAddress(employee.getAddress());
 		existingEmployee.setEmployeeEmail(employee.getEmployeeEmail());
 		existingEmployee.setPhoneNumber(employee.getPhoneNumber());
+		existingEmployee.setState(employee.getState());
 		return employeeRepository.save(existingEmployee);
 	}
 
