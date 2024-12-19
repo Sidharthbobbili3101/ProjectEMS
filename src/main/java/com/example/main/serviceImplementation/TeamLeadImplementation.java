@@ -27,6 +27,7 @@ import com.example.main.entity.Deployment;
 import com.example.main.entity.Employee;
 import com.example.main.entity.EmployeeTaskStatus;
 import com.example.main.entity.Leave;
+import com.example.main.entity.RelieveReq;
 import com.example.main.entity.Role;
 import com.example.main.entity.Sessions;
 import com.example.main.entity.SubCourse;
@@ -40,6 +41,7 @@ import com.example.main.repository.DeploymentRepository;
 import com.example.main.repository.EmployeeRepository;
 import com.example.main.repository.EmployeeTaskStatusRepository;
 import com.example.main.repository.LeaveRepository;
+import com.example.main.repository.RelieveReqRepository;
 import com.example.main.repository.SessionRepository;
 import com.example.main.repository.SubCourseRepository;
 import com.example.main.repository.TaskRepository;
@@ -59,6 +61,8 @@ public class TeamLeadImplementation implements TeamLeadService {
 
 	@Autowired
 	private SubCourseRepository subCourseRepository;
+	@Autowired
+	private RelieveReqRepository relieveReqRepository;
 
 	@Autowired
 	private TeamRepository teamRepository;
@@ -707,4 +711,12 @@ public class TeamLeadImplementation implements TeamLeadService {
 		return null;
 	}
 
+	@Override
+	public RelieveReq createRelieve(RelieveReq relieveReq, String employeeId) throws Exception {
+		Employee employee = employeeRepository.findById(employeeId)
+				.orElseThrow(() -> new RuntimeException("Employee not found: " + employeeId));
+		relieveReq.setEmployee(employee);
+		return relieveReqRepository.save(relieveReq);
+	}
+	
 }

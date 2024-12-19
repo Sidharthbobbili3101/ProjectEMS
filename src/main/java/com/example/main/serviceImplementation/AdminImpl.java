@@ -520,12 +520,15 @@ public class AdminImpl implements AdminService {
 		if (request.getDescription() != null) {
 			supportRequest.setDescription(request.getDescription());
 		}
+
+
 		if (request.getStatus() != null) {
 			supportRequest.setStatus(request.getStatus());
 		}
 
 		supportRequest.setDateTime(now); // Always update dateTime
 		return supportRequestRepository.save(supportRequest); // Save and return updated request
+
 	}
 
 	@Override

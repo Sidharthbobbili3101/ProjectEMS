@@ -12,8 +12,6 @@ import com.example.main.entity.Leave;
 public interface LeaveRepository extends JpaRepository<Leave, Long> {
 	@Query("SELECT l FROM Leave l WHERE l.leaveType IN ('Sick Leave', 'Casual Leave', 'Emergency Leave')")
 	List<Leave> findSpecificLeaveTypes();
-	
-    List<Leave> findByLeaveType(String leaveType);
 
 //    @Query("SELECT l FROM Leave l WHERE l.leaveType IN ('Sick Leave', 'Casual Leave', 'Emergency Leave')")
 //    List<Leave> findSpecificLeavesTypes();
@@ -26,6 +24,5 @@ public interface LeaveRepository extends JpaRepository<Leave, Long> {
         List<Leave> findByLeaveTypeAndStatus(String leaveType, String status);
         
         List<Leave> findByLeaveTypeNotAndStatus(String leaveType, String status);
-
     
 }

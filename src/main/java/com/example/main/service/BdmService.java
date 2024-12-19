@@ -14,7 +14,6 @@ import com.example.main.entity.Employee;
 import com.example.main.entity.Leave;
 import com.example.main.entity.RejectedCandidates;
 
-
 public interface BdmService {
 
 	Bdm_Client saveClient(Bdm_Client client);
@@ -83,5 +82,6 @@ public interface BdmService {
 
 	List<Leave> getLeavesByEmployeeId(String employeeId);
 
+	List<Map<String, Object>> getDeploymentDataByRole(String role);
 
 }

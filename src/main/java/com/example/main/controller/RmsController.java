@@ -105,7 +105,6 @@ public class RmsController {
 		}
 	}
 
-
 	@PreAuthorize("hasAnyRole('Developer', 'Tester', 'TeamLead','LMS Admin','BDM','RMS Admin')")
 	@GetMapping("/getAllRMSEmployees")
 	public ResponseEntity<List<Employee>> getAllRMSEmployees() {
@@ -204,9 +203,15 @@ public class RmsController {
 	@PreAuthorize("hasRole('RMS Admin')")
 	@GetMapping("/getAllApplicantDetails")
 	public ResponseEntity<List<Applicant>> getAllApplicantDetails() {
-		List<Applicant> allApplicantDetails = rmsService.getAllApplicantDetails();
-		return ResponseEntity.ok(allApplicantDetails);
-
+		try {
+			List<Applicant> applicantDetails = rmsService.getAllApplicantDetails();
+			if (applicantDetails.isEmpty()) {
+				return new ResponseEntity<>(HttpStatus.NO_CONTENT);
+			}
+			return new ResponseEntity<>(applicantDetails, HttpStatus.OK);
+		} catch (Exception e) {
+			return new ResponseEntity<>(null, HttpStatus.INTERNAL_SERVER_ERROR);
+		}
 	}
 
 	@PreAuthorize("hasRole('RMS Admin')")
@@ -224,7 +229,6 @@ public class RmsController {
 		Rms_Interview updatedInterview = rmsService.updateInterviewStatus(interviewId, status);
 		return ResponseEntity.ok(updatedInterview);
 	}
-	
 
 //    @PreAuthorize("hasRole('RMS Admin')")
 //    @PutMapping("/updateReconfirmationStatus/{id}")
@@ -249,40 +253,19 @@ public class RmsController {
 		Applicant updatedApplicant = rmsService.updateGenerateOfferLetterStatus(id, status);
 		return ResponseEntity.ok(updatedApplicant);
 	}
+
 	@PreAuthorize("hasRole('RMS Admin')")
-	@PostMapping("/generateAndSendPayslip/{employeeId}/{month}")
-	public ResponseEntity<String> generateAndSendPayslip(@PathVariable String employeeId, @PathVariable String month) {
+	@PutMapping("/processPayslip/{employeeId}/{status}/{replyMsg}/{leaveId}")
+	public ResponseEntity<String> processPayslip(@PathVariable String employeeId,
+			@PathVariable(required = false) String status, @PathVariable(required = false) String replyMsg,
+			@PathVariable long leaveId) throws Exception {
 		try {
-			rmsService.generateAndSendPayslip(employeeId, month);
-			return ResponseEntity.ok("Payslip sent successfully to employee ID: " + employeeId);
-		} catch (Exception e) {
-			return ResponseEntity.status(500).body("Error: " + e.getMessage());
-		}
-	}
-
-@PreAuthorize("hasRole('RMS Admin')")
-
-@PutMapping("/processPayslip/{employeeId}/{status}/{replyMsg}/{leaveId}")
-	public ResponseEntity<String> processPayslip(@PathVariable String employeeId, @PathVariable (required = false) String status,
-			@PathVariable(required = false) String replyMsg, @PathVariable long leaveId) throws Exception {
-		try { 
-			rmsService.rejectPayslip(employeeId, status, replyMsg,leaveId);
+			rmsService.rejectPayslip(employeeId, status, replyMsg, leaveId);
 			return ResponseEntity.ok("Payslip request processed successfully.");
 		} catch (MessagingException | UnsupportedEncodingException e) {
 			return ResponseEntity.status(500).body("Failed to process payslip: " + e.getMessage());
 		}
 	}
-
-
-	// @PreAuthorize("hasRole('RMS Admin')")
-	// @PutMapping("/updateEmployeePackage/{interviewId}/{employeePackage}")
-	// public ResponseEntity<Rms_Interview> updateEmployeePackage(@PathVariable int interviewId,
-	// 		@PathVariable String employeePackage) {
-
-	// 	Rms_Interview updateEmployeePackage = rmsService.updateEmployeePackage(interviewId, employeePackage);
-	// 	return ResponseEntity.ok(updateEmployeePackage);
-
-
 
 	@PreAuthorize("hasRole('RMS Admin')")
 	@PostMapping("/rmsGeneratePayslip")
@@ -292,6 +275,5 @@ public class RmsController {
 
 		return ResponseEntity.ok(leave2);
 	}
-
 
 }

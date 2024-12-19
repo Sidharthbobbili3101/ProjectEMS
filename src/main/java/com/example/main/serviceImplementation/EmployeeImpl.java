@@ -106,6 +106,7 @@ public class EmployeeImpl implements EmployeeService {
 		existingEmployee.setAddress(employee.getAddress());
 		existingEmployee.setEmployeeEmail(employee.getEmployeeEmail());
 		existingEmployee.setPhoneNumber(employee.getPhoneNumber());
+		existingEmployee.setState(employee.getState());
 		return employeeRepository.save(existingEmployee);
 	}
 
@@ -114,7 +115,6 @@ public class EmployeeImpl implements EmployeeService {
 		// Retrieve the employee based on employeeId
 		Employee employee = employeeRepository.findById(employeeId)
 				.orElseThrow(() -> new Exception("Employee Id not found"));
-
 		// Check if the provided current password matches the stored encoded password
 		if (passwordEncoder.matches(currentPassword, employee.getEmployeePassword())) {
 			// If the password matches, encode the new password and save it
