@@ -282,30 +282,7 @@ public class RmsController {
 	// 	Rms_Interview updateEmployeePackage = rmsService.updateEmployeePackage(interviewId, employeePackage);
 	// 	return ResponseEntity.ok(updateEmployeePackage);
 
-	@PreAuthorize("hasRole('RMS Admin')")
-	@PostMapping("/generateAndSendPayslip/{employeeId}/{month}")
-	public ResponseEntity<String> generateAndSendPayslip(@PathVariable String employeeId, @PathVariable String month) {
-		try {
-			rmsService.generateAndSendPayslip(employeeId, month);
-			return ResponseEntity.ok("Payslip sent successfully to employee ID: " + employeeId);
-		} catch (Exception e) {
-			return ResponseEntity.status(500).body("Error: " + e.getMessage());
-		}
-	}
 
-	@PreAuthorize("hasRole('RMS Admin')")
-
-	@PutMapping("/processPayslip/{employeeId}/{status}/{replyMsg}/{leaveId}")
-	public ResponseEntity<String> processPayslip(@PathVariable String employeeId,
-			@PathVariable(required = false) String status, @PathVariable(required = false) String replyMsg,
-			@PathVariable long leaveId) throws Exception {
-		try {
-			rmsService.rejectPayslip(employeeId, status, replyMsg, leaveId);
-			return ResponseEntity.ok("Payslip request processed successfully.");
-		} catch (MessagingException | UnsupportedEncodingException e) {
-			return ResponseEntity.status(500).body("Failed to process payslip: " + e.getMessage());
-		}
-	}
 
 	@PreAuthorize("hasRole('RMS Admin')")
 	@PostMapping("/rmsGeneratePayslip")
