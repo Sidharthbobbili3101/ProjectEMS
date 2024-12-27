@@ -47,5 +47,9 @@ public class DeploymentStatus {
 	private Integer totalRounds;
 
 	private Integer noOfRoundsHeld;
+	
+	private Date interviewDate;
+	
+	private String reason;
 
 }

@@ -1,6 +1,7 @@
 package com.example.main.serviceImplementation;
 
 import java.sql.Date;
+import java.text.SimpleDateFormat;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
@@ -35,6 +36,7 @@ import com.example.main.repository.RoleRepository;
 
 import com.example.main.service.BdmService;
 
+import io.jsonwebtoken.lang.Arrays;
 import jakarta.mail.MessagingException;
 
 @Service
@@ -412,42 +414,43 @@ public class BdmServiceImpl implements BdmService {
         return leaveRepository.findByEmployee_EmployeeId(employeeId);
     }
 
+  
+
     @Override
     public List<Map<String, Object>> getDeploymentDataByRole(String role) {
         // Fetch deployment data by role
         List<Object[]> data = deplomentStatusRepository.findByRole1(role);
+        
 
-        // Group by clientName and dateOfJoin
-        Map<String, Map<String, List<Object[]>>> groupedData = data.stream()
+        // Group by clientName only
+        Map<String, List<Object[]>> groupedData = data.stream()
             .collect(Collectors.groupingBy(
-                obj -> obj[1].toString(), // clientName
-                Collectors.groupingBy(
-                    obj -> obj[2].toString() // dateOfJoin
-                )
+                obj -> obj[1].toString() // clientName
             ));
 
         // Format the grouped data into the desired response structure
         List<Map<String, Object>> response = new ArrayList<>();
         for (String clientName : groupedData.keySet()) {
-            for (String dateOfJoin : groupedData.get(clientName).keySet()) {
-                Map<String, Object> clientData = new HashMap<>();
-                clientData.put("clientName", clientName);
-                clientData.put("dateOfJoin", dateOfJoin);
+            Map<String, Object> clientData = new HashMap<>();
+            clientData.put("clientName", clientName);
 
-                List<Map<String, Object>> employees = groupedData.get(clientName).get(dateOfJoin).stream()
-                    .map(obj -> {
-                        Map<String, Object> employee = new HashMap<>();
-                        employee.put("employeeName", obj[3].toString()); // employeeName
-                        employee.put("interviewStatus", obj[4].toString()); // interviewStatus
-                        return employee;
-                    }).collect(Collectors.toList());
+            List<Map<String, Object>> employees = groupedData.get(clientName).stream()
+                .map(obj -> {
+                    Map<String, Object> employee = new HashMap<>();
+                    employee.put("employeeName", obj[3].toString()); // employeeName
+                    employee.put("interviewStatus", obj[4].toString()); // interviewStatus
+                    // Update the index based on actual position of interviewDate
+                    employee.put("interviewDate", obj[5] != null ? obj[5].toString() : "N/A"); // interviewDate
+                    return employee;
+                }).collect(Collectors.toList());
 
-                clientData.put("employees", employees);
-                response.add(clientData);
-            }
+            clientData.put("employees", employees);
+            response.add(clientData);
         }
 
         return response;
     }
+
+
 
 }
