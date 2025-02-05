@@ -933,5 +933,11 @@ public class EmployeeImpl implements EmployeeService {
 //	        Task task = taskRepository.findByTaskId(taskId);
 //	        return task != null ? task.getStatus() : null;
 //	    }
+	
+	
+	 @Override
+	    public List<Leave> getLeavesByTeamLeadId(String teamLeadId) {
+	        return leaveRepository.findLeavesByTeamLeadId(teamLeadId);
+	    }
 
 }

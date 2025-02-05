@@ -11,6 +11,7 @@ import org.springframework.web.multipart.MultipartFile;
 
 import com.example.main.dto.EmployeeInterviewDetailsDto;
 import com.example.main.entity.Applicant;
+import com.example.main.entity.Bdm_TappedClient;
 import com.example.main.entity.Employee;
 import com.example.main.entity.Leave;
 import com.example.main.entity.Rms_Interview;
@@ -80,6 +81,14 @@ public interface RmsService {
 
 	
     // Rms_Interview updateEmployeePackage(int interviewId, String employeePackage);
+	
+	public Bdm_TappedClient addclient(String clientname);
+
+	public Bdm_TappedClient updateclient(String clientname, Bdm_TappedClient bdm_tappedclient) throws Exception;
+
+	public Bdm_TappedClient getclient(String clinetname) throws Exception;
+
+	List<Bdm_TappedClient> getallclients();
 
 	
 }

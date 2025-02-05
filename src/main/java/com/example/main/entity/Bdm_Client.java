@@ -1,6 +1,4 @@
 package com.example.main.entity;
-
-
 import java.util.HashSet;
 
 import java.util.Set;

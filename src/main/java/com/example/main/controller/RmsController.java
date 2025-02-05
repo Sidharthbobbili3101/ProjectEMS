@@ -20,10 +20,12 @@ import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.multipart.MultipartFile;
 
 import com.example.main.entity.Applicant;
+import com.example.main.entity.Bdm_TappedClient;
 import com.example.main.entity.Employee;
 import com.example.main.entity.Leave;
 import com.example.main.entity.Rms_Interview;
 import com.example.main.service.ApplicantService;
+import com.example.main.service.BdmService;
 import com.example.main.service.RmsService;
 
 import jakarta.mail.MessagingException;
@@ -36,6 +38,7 @@ public class RmsController {
 	private RmsService rmsService;
 	@Autowired
 	private ApplicantService applicantService;
+
 
 	@PreAuthorize("hasRole('RMS Admin')")
 	@GetMapping("/getTeamLeads")
@@ -275,5 +278,32 @@ public class RmsController {
 
 		return ResponseEntity.ok(leave2);
 	}
+	 @PostMapping("/add")
+	    public ResponseEntity<Bdm_TappedClient> addClient(@RequestParam String clientname) {
+	        Bdm_TappedClient newClient = rmsService.addclient(clientname);
+	        return new ResponseEntity<>(newClient, HttpStatus.CREATED);
+	    }
+
+	    // Update an existing client
+	    @PutMapping("/update/{clientname}")
+	    public ResponseEntity<Bdm_TappedClient> updateClient(@PathVariable String clientname,
+	                                                         @RequestBody Bdm_TappedClient bdmTappedClient) throws Exception {
+	        Bdm_TappedClient updatedClient = rmsService.updateclient(clientname, bdmTappedClient);
+	        return new ResponseEntity<>(updatedClient, HttpStatus.OK);
+	    }
+
+	    // Get a client by name
+	    @GetMapping("/get/{clientname}")
+	    public ResponseEntity<Bdm_TappedClient> getClient(@PathVariable String clientname) throws Exception {
+	        Bdm_TappedClient client = rmsService.getclient(clientname);
+	        return new ResponseEntity<>(client, HttpStatus.OK);
+	    }
+
+	    // Get all clients
+//	    @GetMapping("/all")
+//	    public ResponseEntity<List<Bdm_TappedClient>> getAllClients() {
+//	        List<Bdm_TappedClient> clients = bdmService.getallclients();
+//	        return new ResponseEntity<>(clients, HttpStatus.OK);
+//	    }
 
 }

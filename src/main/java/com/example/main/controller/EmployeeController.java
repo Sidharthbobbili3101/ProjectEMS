@@ -415,31 +415,34 @@ public class EmployeeController {
 	public List<Leave> getSpecificLeaveTypes() {
 		return employeeService.getSpecificLeaveTypes();
 	}
+
 	@PreAuthorize("hasAnyRole('Developer', 'Tester','TeamLead','RMS Admin')")
 	@GetMapping("/getPaySlipRequests")
 	public List<Leave> getPaySlipRequests() {
 		return employeeService.getPaySlipRequests();
 	}
+
 	@PreAuthorize("hasAnyRole('Developer', 'Tester','TeamLead','RMS Admin')")
 	@GetMapping("/getLeavesRequests")
 	public List<Leave> getLeaveRequests() {
 		return employeeService.getLeavesRequests();
 	}
 
-
 	@PreAuthorize("hasAnyRole('RMS Admin')")
 	@PutMapping("/updateLeaveRequest/{leaveId}/{tlApproval}/{hrApproval}")
-	public ResponseEntity<Leave> updateLeaveRequest(@PathVariable long leaveId,@PathVariable String tlApproval, @PathVariable String hrApproval)throws Exception{
-		Leave leave=employeeService.updateLeaveRequest(leaveId,tlApproval,hrApproval);
+	public ResponseEntity<Leave> updateLeaveRequest(@PathVariable long leaveId, @PathVariable String tlApproval,
+			@PathVariable String hrApproval) throws Exception {
+		Leave leave = employeeService.updateLeaveRequest(leaveId, tlApproval, hrApproval);
 		return ResponseEntity.ok(leave);
 	}
-	
+
 	@PreAuthorize("hasAnyRole('Developer', 'Tester','TeamLead','RMS Admin')")
 	@GetMapping("/getRelieveRequests")
 	public List<RelieveReq> getRelieveRequests() {
 		return employeeService.getRelieveRequests();
 
 	}
+
 	@PreAuthorize("hasAnyRole('Developer', 'Tester','TeamLead','RMS Admin')")
 	@GetMapping("/getRelievedRequests")
 	public List<RelieveReq> getRelievedRequests() {
@@ -454,27 +457,34 @@ public class EmployeeController {
 		RelieveReq createdRelieveReq = employeeService.createRelieveReq(employeeId, relieveReq);
 		return ResponseEntity.ok(createdRelieveReq);
 	}
+
 	@PreAuthorize("hasAnyRole('RMS Admin')") // Restrict access to 'TeamLead' role
-    @PutMapping("/updateRelievingStatus/{relieveId}/{status}")
-    public ResponseEntity<RelieveReq> updateRelievingStatus(
-            @PathVariable("relieveId") Long relieveId,
-            @PathVariable("status") String status) throws Exception {
+	@PutMapping("/updateRelievingStatus/{relieveId}/{status}")
+	public ResponseEntity<RelieveReq> updateRelievingStatus(@PathVariable("relieveId") Long relieveId,
+			@PathVariable("status") String status) throws Exception {
 
-        // Call the service to update the relieving status
-        RelieveReq updatedRelieveReq = employeeService.updateRelievingStatus(relieveId, status);
+		// Call the service to update the relieving status
+		RelieveReq updatedRelieveReq = employeeService.updateRelievingStatus(relieveId, status);
 
-        // Return updated entity as response
-        return ResponseEntity.ok(updatedRelieveReq);
-    }
+		// Return updated entity as response
+		return ResponseEntity.ok(updatedRelieveReq);
+	}
+
 	@PreAuthorize("hasAnyRole('RMS Admin')")
-	 @PostMapping("/relieveEmployee/{employeeId}")
-	    public ResponseEntity<RelieveReq> createRelieveEmployee(
-	            @PathVariable String employeeId,
-	            @RequestBody RelieveReq relieveReq) throws Exception {
-	            RelieveReq createdRelieveReq = employeeService.createRelieveEmployee(employeeId, relieveReq);
-	            return ResponseEntity.status(HttpStatus.CREATED).body(createdRelieveReq);
-	    }
-	
+	@PostMapping("/relieveEmployee/{employeeId}")
+	public ResponseEntity<RelieveReq> createRelieveEmployee(@PathVariable String employeeId,
+			@RequestBody RelieveReq relieveReq) throws Exception {
+		RelieveReq createdRelieveReq = employeeService.createRelieveEmployee(employeeId, relieveReq);
+		return ResponseEntity.status(HttpStatus.CREATED).body(createdRelieveReq);
+	}
+
+	@PreAuthorize("hasAnyRole('Developer', 'Tester','TeamLead')")
+	@GetMapping("/getLeavesByTeamLeadId/{teamLeadId}")
+	public ResponseEntity<List<Leave>> getLeavesByTeamLeadId(@PathVariable String teamLeadId) {
+		List<Leave> leaves = employeeService.getLeavesByTeamLeadId(teamLeadId);
+		return ResponseEntity.ok(leaves);
+	}
+
 //	@PreAuthorize("hasAnyRole('Developer', 'Tester')")
 //	 @GetMapping("/getTaskStatusCountByEmployeeId/{employeeId}")
 //	    public ResponseEntity<Integer> getTaskStatusCountByEmployeeId(@PathVariable String employeeId) {

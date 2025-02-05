@@ -28,10 +28,13 @@ import com.example.main.emailUtil.MailService;
 import com.example.main.emailUtil.ReconfirmDocumentsMail;
 import com.example.main.emailUtil.RejectionMail;
 import com.example.main.entity.Applicant;
+import com.example.main.entity.Bdm_TappedClient;
 import com.example.main.entity.Employee;
 import com.example.main.entity.Leave;
 import com.example.main.entity.Rms_Interview;
 import com.example.main.repository.ApplicantRepository;
+import com.example.main.repository.Bdm_Client_Repository;
+import com.example.main.repository.Bdm_TappedClientRepository;
 import com.example.main.repository.EmployeeInterviewDetailsDtoRepository;
 import com.example.main.repository.EmployeeRepository;
 import com.example.main.repository.LeaveRepository;
@@ -69,6 +72,9 @@ public class RmsServiceImpl implements RmsService {
 	private EmployeeInterviewDetailsDtoRepository employeeInterviewDetailsDtoRepository;
 	@Autowired
 	private LeaveRepository leaveRepository;
+	@Autowired
+	private Bdm_TappedClientRepository bdm_tappedclientrepository;
+	
 
 	private final String UPLOAD_DIR = "C:\\Users\\HI\\Desktop\\EMS Project\\Files";
 
@@ -445,5 +451,52 @@ public class RmsServiceImpl implements RmsService {
 //	public Leave rmsGeneratePayslipEmail(String EmployeeId,Leave leave) throws Exception {
 //		
 //	}
+	
+	@Override
+	public Bdm_TappedClient addclient(String clientname) {
+		Bdm_TappedClient tappedclient=bdm_tappedclientrepository.save(clientname);
+		return tappedclient;
+	}
+
+	@Override
+	public Bdm_TappedClient updateclient(String clientname, Bdm_TappedClient bdm_tappedclient) throws Exception {
+
+		
+		    // Find the client by clientname
+		    Bdm_TappedClient tappedclient = bdm_tappedclientrepository.findByClientname(clientname);
+
+		    // If no client is found, throw an exception
+		    if (tappedclient == null) {
+		        throw new Exception("Client not found with name: " + clientname);
+		    }
+
+		    // Update the client details
+		    tappedclient.setClientname(bdm_tappedclient.getClientname()); // Update the client name
+		    tappedclient.setTappedperson(bdm_tappedclient.getTappedperson()); // Update tapped person
+		    tappedclient.setStatus(bdm_tappedclient.getStatus()); // Update the status
+
+		    // Save the updated client back to the repository
+		    return bdm_tappedclientrepository.save(tappedclient);
+		}
+
+		
+	
+
+	@Override
+	public Bdm_TappedClient getclient(String clinetname) throws Exception {
+		Bdm_TappedClient tappedclient = bdm_tappedclientrepository.findByClientname(clinetname);
+
+	    // If no client is found, throw an exception
+	    if (tappedclient == null) {
+	        throw new Exception("Client not found with name: " + clinetname);
+	    }
+
+	    // Return the found client
+	    return tappedclient;
+	}
+	public List<Bdm_TappedClient> getallclients() {
+		return bdm_tappedclientrepository.findAll();
+	}
+
 
 }

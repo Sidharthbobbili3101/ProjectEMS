@@ -13,20 +13,19 @@ public interface LeaveRepository extends JpaRepository<Leave, Long> {
 	@Query("SELECT l FROM Leave l WHERE l.leaveType IN ('Sick Leave', 'Casual Leave', 'Emergency Leave')")
 	List<Leave> findSpecificLeaveTypes();
 
-	List<Leave> findByLeaveType(String leaveType);
-
 //    @Query("SELECT l FROM Leave l WHERE l.leaveType IN ('Sick Leave', 'Casual Leave', 'Emergency Leave')")
 //    List<Leave> findSpecificLeavesTypes();
-	List<Leave> findByLeaveTypeNot(String leaveType);
-
-	// Find leaves by employeeId
-	List<Leave> findByEmployee_EmployeeId(String employeeId);
-
-	List<Leave> findByLeaveTypeAndStatus(String leaveType, String status);
-
-	List<Leave> findByLeaveTypeNotAndStatus(String leaveType, String status);
+    List<Leave> findByLeaveTypeNot(String leaveType);
 
 
-
-
+    // Find leaves by employeeId
+    List<Leave> findByEmployee_EmployeeId(String employeeId);
+    
+        List<Leave> findByLeaveTypeAndStatus(String leaveType, String status);
+        
+        List<Leave> findByLeaveTypeNotAndStatus(String leaveType, String status);
+        
+        @Query("SELECT l FROM Leave l WHERE l.employee.team.teamLeadId = :teamLeadId")
+        List<Leave> findLeavesByTeamLeadId(String teamLeadId);
+    
 }

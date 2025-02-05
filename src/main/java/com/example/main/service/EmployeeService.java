@@ -139,35 +139,36 @@ public interface EmployeeService {
 //	public void uploadTaskFile(String taskId, MultipartFile file);
 //
 //	public Path getTaskFile(String taskId);
-	
-    String getTaskStatusByTaskId(String taskId);
+
+	String getTaskStatusByTaskId(String taskId);
 
 	Task getTaskById(int taskId);
 
 	Task assignTaskToTeamAndSubCourse(Task task, String teamName, String subCourseName);
 
 	List<SubCourse> getSubCoursesByTeam(String teamName);
-	
-    int getTaskCountByEmployeeId(String employeeId);
-    
-    List<Leave> getSpecificLeaveTypes();
-    
-    List<Leave> getPaySlipRequests();
-    
-    
-    public List<Leave> getLeavesRequests() ;
 
-	public Leave updateLeaveRequest(long leaveId, String tlApproval, String hrApproval)throws Exception;
-	
-    RelieveReq createRelieveReq(String employeeId, RelieveReq relieveReq) throws UnsupportedEncodingException, MessagingException;
-    
-    public List<RelieveReq> getRelieveRequests();
-    public List<RelieveReq> getRelievedRequests();
-    
-    public RelieveReq updateRelievingStatus(Long relieveId,String status) throws Exception;
-    
-    RelieveReq createRelieveEmployee(String employeeId, RelieveReq relieveReq) throws Exception;
-    
+	int getTaskCountByEmployeeId(String employeeId);
 
+	List<Leave> getSpecificLeaveTypes();
+
+	List<Leave> getPaySlipRequests();
+
+	public List<Leave> getLeavesRequests();
+
+	public Leave updateLeaveRequest(long leaveId, String tlApproval, String hrApproval) throws Exception;
+
+	RelieveReq createRelieveReq(String employeeId, RelieveReq relieveReq)
+			throws UnsupportedEncodingException, MessagingException;
+
+	public List<RelieveReq> getRelieveRequests();
+
+	public List<RelieveReq> getRelievedRequests();
+
+	public RelieveReq updateRelievingStatus(Long relieveId, String status) throws Exception;
+
+	RelieveReq createRelieveEmployee(String employeeId, RelieveReq relieveReq) throws Exception;
+
+	List<Leave> getLeavesByTeamLeadId(String teamLeadId);
 
 }
