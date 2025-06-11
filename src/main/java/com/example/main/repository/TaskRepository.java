@@ -28,7 +28,12 @@ public interface TaskRepository extends JpaRepository<Task, Integer> {
 
     
 
-    
+	@Query("SELECT t FROM Task t " +
+		       "LEFT JOIN FETCH t.employee e " +
+		       "LEFT JOIN FETCH t.employeeTask et " +
+		       "LEFT JOIN FETCH et.employee ete")
+		List<Task> findAllWithEmployeeAndStatus();
+
 //    Task findByTaskId(String taskId);
 
 }

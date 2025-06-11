@@ -113,7 +113,7 @@ public class BdmController {
 		return bdmService.getEmployeesByRole(role);
 	}
 
-	@PreAuthorize("hasRole('BDM')")
+	@PreAuthorize("hasAnyRole('BDM','RMS Admin')")
 	@GetMapping("/getAllClient")
 	public List<Bdm_Client> getAllClients() {
 		return bdmService.getAllClient();

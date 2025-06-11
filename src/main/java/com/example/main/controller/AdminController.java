@@ -136,7 +136,7 @@ public class AdminController {
 		return new ResponseEntity<Employee>(admin, HttpStatus.OK);
 	}
 
-	@PreAuthorize("hasRole('LMS Admin')")
+	@PreAuthorize("hasRole('LMS Admin','RMS Admin')")
 	@PutMapping("/updateAdmin/{employeeId}")
 	public ResponseEntity<Employee> updateAdmin(@PathVariable String employeeId, @RequestBody Employee employee)
 			throws InvalidAdminId {

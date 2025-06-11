@@ -1,14 +1,12 @@
 package com.example.main.serviceImplementation;
 
 import java.io.IOException;
-
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
 import java.nio.file.StandardCopyOption;
 import java.time.Duration;
 import java.time.LocalDate;
-import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.HashSet;
@@ -29,6 +27,7 @@ import com.example.main.entity.Course;
 import com.example.main.entity.CreateSessionsRequest;
 import com.example.main.entity.Deployment;
 import com.example.main.entity.Employee;
+import com.example.main.entity.EmployeeTask;
 import com.example.main.entity.EmployeeTaskStatus;
 import com.example.main.entity.Interview;
 import com.example.main.entity.Leave;
@@ -45,6 +44,7 @@ import com.example.main.repository.AttendedSessionRepository;
 import com.example.main.repository.CourseRepository;
 import com.example.main.repository.DeploymentRepository;
 import com.example.main.repository.EmployeeRepository;
+import com.example.main.repository.EmployeeTaskRepository;
 import com.example.main.repository.EmployeeTaskStatusRepository;
 import com.example.main.repository.InterviewRepository;
 import com.example.main.repository.LeaveRepository;
@@ -59,205 +59,323 @@ import com.example.main.service.TeamLeadService;
 import jakarta.transaction.Transactional;
 
 @Service
+
 public class TeamLeadImplementation implements TeamLeadService {
 
 	@Autowired
+
 	private EmployeeRepository employeeRepository;
 
 	@Autowired
+
 	private CourseRepository courseRepository;
 
 	@Autowired
+
 	private SubCourseRepository subCourseRepository;
-	
+
 	@Autowired
+
 	private RelieveReqRepository relieveReqRepository;
 
 	@Autowired
+
 	private TeamRepository teamRepository;
 
 	@Autowired
+
 	private TaskRepository taskRepository;
 
 	@Autowired
+
 	private SessionRepository sessionRepository;
 
 	@Autowired
+
 	private LeaveRepository leaveRepository;
 
 	@Autowired
+
 	private AttendedSessionRepository attendedSessionRepository;
 
 	@Autowired
-	private DeploymentRepository deploymentRepository;
-	
-	@Autowired
-	private EmployeeTaskStatusRepository taskStatusRepository;
-	
-	@Autowired
-	private InterviewRepository interviewRepository;
-	
-	 @Autowired
-		private Rms_Interview_Repository rms_Interview_Repository;
-	 
 
+	private DeploymentRepository deploymentRepository;
+
+	@Autowired
+
+	private EmployeeTaskStatusRepository taskStatusRepository;
+
+	@Autowired
+
+	private InterviewRepository interviewRepository;
+
+	@Autowired
+
+	private Rms_Interview_Repository rms_Interview_Repository;
+	
+	@Autowired
+
+	private EmployeeTaskRepository employeeTaskRepository;
 
 	@SuppressWarnings("unused")
+
 	private static final int MAX_IMAGE_SIZE = 1024 * 1024; // Example: 1 MB
+
 //	String uploadDir = "C:\\Users\\91910\\Desktop\\LMS_PROJECT\\Photos";
+
 	String uploadDir = "C:\\Users\\moini\\Desktop\\W3Softech\\RMS\\rms_back_end\\images";
 
 	@Override
+
 	public Employee getTeamLead(String employeeId) throws Exception {
 
 		Employee employee = employeeRepository.findById(employeeId)
+
 				.orElseThrow(() -> new Exception("Employee Id not found"));
+
 		return employee;
+
 	}
 
 	@SuppressWarnings("unlikely-arg-type")
+
 	@Override
+
 	public List<Employee> getAllEmployees() {
 
 		List<Employee> all = employeeRepository.findAll();
+
 		List<Employee> teamLead = new ArrayList<>();
 
 		for (Employee employee : all) {
+
 			Set<Role> roles = employee.getRoles(); // Assuming roles are stored as a Set of Strings
+
 			if (roles.contains("TeamLead")) {
+
 				teamLead.add(employee);
+
 			}
+
 		}
 
 		return teamLead;
+
 	}
 
 	@Override
+
 	public Course addCourse(Course course, List<SubCourse> subCourses) throws Exception {
 
 		Course savedCourse = courseRepository.save(course);
 
 		for (SubCourse subCourse : subCourses) {
+
 			subCourse.setCourse(savedCourse);
+
 			subCourseRepository.save(subCourse);
+
 		}
 
 		savedCourse.setSubCourses(subCourses);
+
 		return courseRepository.save(savedCourse);
+
 	}
 
 	@Override
+
 	public Team addTeamToEmployee(Team team, String teamleadId) throws Exception {
+
 		Employee teamlead = employeeRepository.findById(teamleadId)
+
 				.orElseThrow(() -> new ResourceNotFound("Team lead with ID " + teamleadId + " not found"));
 
 		List<Employee> employees = new ArrayList<>();
 
 		for (Employee emp : team.getEmployee()) {
+
 			Employee employee = employeeRepository.findById(emp.getEmployeeId())
+
 					.orElseThrow(() -> new ResourceNotFound("Employee with ID " + emp.getEmployeeId() + " not found"));
+
 			employees.add(employee);
+
 			employee.setTeam(team);
+
 		}
 
 		List<Course> course = new ArrayList<Course>();
+
 		for (Course course2 : team.getCourse()) {
+
 			Course course3 = courseRepository.findById(course2.getCourseName())
+
 					.orElseThrow(() -> new ResourceNotFound("Course ID not found"));
+
 			course.add(course3);
+
 		}
 
 		team.setCourse(course);
+
 		team.setEmployee(employees);
+
 		team.setTeamLeadId(teamlead.getEmployeeId());
 
 		return teamRepository.save(team);
+
 	}
 
 	@Override
+
 	public List<Team> getAllTeams(String employeeId) throws Exception {
+
 		return teamRepository.findByTeamLeadId(employeeId);
 
 	}
 
 	@Override
+
 	public Team getTeamByName(String teamName) throws Exception {
+
 		return teamRepository.findById(teamName).orElseThrow(() -> new Exception("Team name not found"));
+
 	}
 
 	@Override
+
 	public String deleteEmployeeFromTeam(String employeeId) throws Exception {
+
 		Employee employee = employeeRepository.findById(employeeId)
+
 				.orElseThrow(() -> new Exception("Employee not found with id: " + employeeId));
 
 		Team team = employee.getTeam();
+
 		if (team != null) {
+
 			team.getEmployee().remove(employee);
+
 			employee.setTeam(null);
+
 			teamRepository.save(team);
+
 			employeeRepository.save(employee);
+
 			return "Employee deleted from the team successfully";
+
 		} else {
+
 			throw new Exception("Employee does not belong to any team");
+
 		}
+
 	}
 
 	@Override
+
 	public Team updateTeam(String teamName, Team updatedTeam) throws Exception {
+
 		Team existingTeam = teamRepository.findById(teamName)
+
 				.orElseThrow(() -> new ResourceNotFound("Team with name " + teamName + " not found"));
+
 		existingTeam.setMeetingLink(updatedTeam.getMeetingLink());
+
 		if (updatedTeam.getCourse() != null && !updatedTeam.getCourse().isEmpty()) {
+
 			Course newCourse = updatedTeam.getCourse().iterator().next();
+
 			Course foundCourse = courseRepository.findById(newCourse.getCourseName()).orElseThrow(
+
 					() -> new ResourceNotFound("Course with name " + newCourse.getCourseName() + " not found"));
+
 			List<Course> updatedCourses = new ArrayList<>();
+
 			updatedCourses.add(foundCourse);
 
 			existingTeam.setCourse(updatedCourses);
+
 		}
+
 		if (updatedTeam.getEmployee() != null) {
+
 			List<Employee> updatedEmployees = new ArrayList<>();
+
 			for (Employee emp : updatedTeam.getEmployee()) {
+
 				Employee employee = employeeRepository.findById(emp.getEmployeeId()).orElseThrow(
+
 						() -> new ResourceNotFound("Employee with ID " + emp.getEmployeeId() + " not found"));
+
 				updatedEmployees.add(employee);
+
 				employee.setTeam(existingTeam);
+
 			}
+
 			existingTeam.setEmployee(updatedEmployees);
+
 		}
 
 		return teamRepository.save(existingTeam);
+
 	}
 
 	@Override
+
 	public String deleteTeam(String teamName) throws Exception {
+
 		Team team = teamRepository.findById(teamName)
+
 				.orElseThrow(() -> new ResourceNotFound("Team with name " + teamName + " not found"));
 
 //		List<Employee> employees = team.getEmployee();
+
 //		for (Employee employee : employees) {
+
 //			employee.setTeam(null);
+
 //			employeeRepository.save(employee);
+
 //		}
+
 //
+
 //		List<Course> courses = team.getCourse();
+
 //		for (Course course : courses) {
+
 //			team.getCourse().remove(course);
+
 //		}
+
 		teamRepository.delete(team);
+
 		return "Team deleted successfully";
+
 	}
 
 	@Override
+
 	public Set<Course> getCourses(String employeeId) throws Exception {
+
 		List<Team> byTeamLeadId = teamRepository.findByTeamLeadId(employeeId);
+
 		Set<Course> courses = new HashSet<Course>();
+
 		for (Team team : byTeamLeadId) {
+
 			List<Course> course = team.getCourse();
+
 			courses.addAll(course);
+
 		}
+
 		return courses;
+
 	}
 
 	@Override
@@ -552,8 +670,6 @@ public class TeamLeadImplementation implements TeamLeadService {
 		attendedSessionRepository.save(attendedSession);
 	}
 
-	
-
 	@Override
 	public List<Task> getTasksByTeamLead(String employeeId) {
 		Employee employee = employeeRepository.findById(employeeId)
@@ -656,16 +772,16 @@ public class TeamLeadImplementation implements TeamLeadService {
 
 	@Override
 	public List<EmployeeTaskStatus> getTaskStatusByEmployee(String employeeId) {
-		
+
 //		Employee employee = employeeRepository.findById(employeeId)
 //				.orElseThrow(() -> new RuntimeException("Employee not found"));
 //		List<EmployeeTaskStatus> statuses = employee.getTaskStatuses();
 		return null;
-		}
+	}
 
-	 public List<EmployeeTaskStatus> getTaskStatusesByTaskId(String taskId) {
-	        return null;
-	    }
+	public List<EmployeeTaskStatus> getTaskStatusesByTaskId(String taskId) {
+		return null;
+	}
 
 	@Override
 	public EmployeeTaskStatus updateTaskStatus(Long id, String status) {
@@ -679,30 +795,26 @@ public class TeamLeadImplementation implements TeamLeadService {
 	public EmployeeTaskStatus assignTaskToEmployee(EmployeeTaskStatus taskStatus) {
 		return taskStatusRepository.save(taskStatus);
 	}
-	
-	 @Override
-	    public List<Employee> getEmployeesByTeam(String teamName) {
-	        return employeeRepository.findByTeam_TeamName(teamName);
-	    }
 
+	@Override
+	public List<Employee> getEmployeesByTeam(String teamName) {
+		return employeeRepository.findByTeam_TeamName(teamName);
+	}
 
+	@Override
+	public void updateDeploymentStatus(Long deploymentId, String status) {
+		Deployment deployment = deploymentRepository.findById(deploymentId)
+				.orElseThrow(() -> new RuntimeException("Deployment not found with ID: " + deploymentId));
 
-	 @Override
-	 public void updateDeploymentStatus(Long deploymentId, String status) {
-	     Deployment deployment = deploymentRepository.findById(deploymentId)
-	         .orElseThrow(() -> new RuntimeException("Deployment not found with ID: " + deploymentId));
-
-	     deployment.setDeploymentStatus(status);
-	     deploymentRepository.save(deployment); // Persist updated status
-	 }
-
+		deployment.setDeploymentStatus(status);
+		deploymentRepository.save(deployment); // Persist updated status
+	}
 
 	@Override
 	public long getCompletedTasks(String employeeId) {
 		// TODO Auto-generated method stub
 		return 0;
 	}
-
 
 	@Override
 	public List<Task> getAllCompletedTasks() {
@@ -715,8 +827,6 @@ public class TeamLeadImplementation implements TeamLeadService {
 		// TODO Auto-generated method stub
 		return 0;
 	}
-	
-	
 
 	@Override
 	public List<Task> getCompletedTasksByEmployeeId(String employeeId) {
@@ -737,95 +847,145 @@ public class TeamLeadImplementation implements TeamLeadService {
 		relieveReq.setEmployee(employee);
 		return relieveReqRepository.save(relieveReq);
 	}
+
+	@Override
+	public List<TeamScreeningDto> getTeamScreeningDetails(String employeeId) {
+		List<Team> teams = teamRepository.findByTeamLeadId(employeeId);
+		List<TeamScreeningDto> result = new ArrayList<>();
+
+		for (Team team : teams) {
+			TeamScreeningDto dto = new TeamScreeningDto();
+			dto.setTeamName(team.getTeamName());
+
+			// Get the actual lead employee info for this team
+			String leadId = team.getTeamLeadId();
+			Optional<Employee> leadOpt = employeeRepository.findById(leadId);
+
+			String teamLeadName = leadOpt.map(lead -> lead.getFirstName() + " " + lead.getLastName()).orElse("N/A");
+			dto.setTeamLeadName(teamLeadName);
+
+			// Find latest interview for the team
+			Interview interview = interviewRepository.findTopByTeamOrderByInterviewTimeDesc(team);
+			if (interview != null) {
+				dto.setScreeningDate(interview.getInterviewTime().toLocalDate().toString());
+				dto.setStatus("Completed");
+			} else {
+				dto.setScreeningDate("N/A");
+				dto.setStatus("Pending");
+			}
+
+			result.add(dto);
+		}
+
+		return result;
+	}
+
+	public List<ClientHistoryDto> getClientHistoryByTeamLeadId(String employeeId) {
+		Optional<Employee> leadOpt = employeeRepository.findById(employeeId);
+		if (leadOpt.isEmpty()) {
+			return Collections.emptyList();
+		}
+
+		Employee lead = leadOpt.get();
+		List<Rms_Interview> interviews = rms_Interview_Repository.findByTeamLead(lead);
+
+		List<ClientHistoryDto> result = new ArrayList<>();
+		for (Rms_Interview interview : interviews) {
+			ClientHistoryDto dto = new ClientHistoryDto();
+			dto.setEmployeeNames(List.of(interview.getEmployeeName()));
+			dto.setInterviewStatus(interview.getInterviewStatus());
+			dto.setDate(interview.getInterviewDateTime());
+
+			String companyName = (interview.getBdmClient() != null && interview.getBdmClient().getCompanyName() != null)
+					? interview.getBdmClient().getCompanyName()
+					: "Unknown";
+			dto.setCompanyName(companyName);
+
+			result.add(dto);
+		}
+
+		return result;
+	}
+
+	@Override
+	public List<Course> getAllCourseLists() {
+		List<Course> list = courseRepository.findAll();
+		return list;
+	}
+
+	public Course getSubCourseByCourseName(String courseName) {
+		return courseRepository.findById(courseName).orElse(null);
+	}
+
+	@Override
+	public List<SubCourse> getAllSubCourses() {
+		return subCourseRepository.findAll();
+	}
+
+	@Override
+	public List<SubCourse> addSubCourses(String courseName, List<SubCourse> subCourses) {
+		Course course = courseRepository.findById(courseName).orElse(null);
+		if (course == null)
+			throw new RuntimeException("Course not found: " + courseName);
+
+		for (SubCourse sub : subCourses) {
+			sub.setCourse(course); // Set relationship
+		}
+
+		return subCourseRepository.saveAll(subCourses);
+	}
 	
-	 @Override
-	    public List<TeamScreeningDto> getTeamScreeningDetails(String employeeId) {
-	        List<Team> teams = teamRepository.findByTeamLeadId(employeeId);
-	        List<TeamScreeningDto> result = new ArrayList<>();
+//	@Override
+//	public RelieveReq createRelieve(RelieveReq relieveReq, String employeeId) throws Exception {
+//		Employee employee = employeeRepository.findById(employeeId)
+//				.orElseThrow(() -> new RuntimeException("Employee not found: " + employeeId));
+//		relieveReq.setEmployee(employee);
+//		return relieveReqRepository.save(relieveReq);
+//	}
 
-	        for (Team team : teams) {
-	            TeamScreeningDto dto = new TeamScreeningDto();
-	            dto.setTeamName(team.getTeamName());
+	@Override
+	public EmployeeTask assignTask(EmployeeTask employeeTask) {
+	    // Fetch existing Employee and Task
+	    Employee employee = employeeRepository.findById(employeeTask.getEmployee().getEmployeeId())
+	        .orElseThrow(() -> new RuntimeException("Employee not found"));
 
-	            // Get the actual lead employee info for this team
-	            String leadId = team.getTeamLeadId();
-	            Optional<Employee> leadOpt = employeeRepository.findById(leadId);
+	    Task task = taskRepository.findById(employeeTask.getTask().getTaskId())
+	        .orElseThrow(() -> new RuntimeException("Task not found"));
 
-	            String teamLeadName = leadOpt
-	                    .map(lead -> lead.getFirstName() + " " + lead.getLastName())
-	                    .orElse("N/A");
-	            dto.setTeamLeadName(teamLeadName);
+	    // Set managed instances
+	    employeeTask.setEmployee(employee);
+	    employeeTask.setTask(task);
 
-	            // Find latest interview for the team
-	            Interview interview = interviewRepository.findTopByTeamOrderByInterviewTimeDesc(team);
-	            if (interview != null) {
-	                dto.setScreeningDate(interview.getInterviewTime().toLocalDate().toString());
-	                dto.setStatus("Completed");
-	            } else {
-	                dto.setScreeningDate("N/A");
-	                dto.setStatus("Pending");
-	            }
+	    return employeeTaskRepository.save(employeeTask);
+	}
+	
+//	@Override
+//    public RelieveReq createRelieve(RelieveReq relieveReq, String employeeId) throws Exception {
+//        Employee employee = employeeRepository.findById(employeeId)
+//            .orElseThrow(() -> new Exception("Employee not found"));
+//
+//        relieveReq.setEmployee(employee);
+//        relieveReq.setStatus("Relieved");
+//        return relieveReqRepository.save(relieveReq);
+//    }
 
-	            result.add(dto);
-	        }
+    @Override
+    public List<RelieveReq> getAllRelievedEmployees() {
+        return relieveReqRepository.findByStatus("approved");
+    }
 
-	        return result;
-	    }
-	 
-	 
-	 public List<ClientHistoryDto> getClientHistoryByTeamLeadId(String employeeId) {
-		    Optional<Employee> leadOpt = employeeRepository.findById(employeeId);
-		    if (leadOpt.isEmpty()) {
-		        return Collections.emptyList();
-		    }
+    @Override
+    public List<RelieveReq> getPendingRelieveRequests() {
+        return relieveReqRepository.findByStatus("Pending");
+    }
 
-		    Employee lead = leadOpt.get();
-		    List<Rms_Interview> interviews = rms_Interview_Repository.findByTeamLead(lead); 
-
-		    List<ClientHistoryDto> result = new ArrayList<>();
-		    for (Rms_Interview interview : interviews) {
-		        ClientHistoryDto dto = new ClientHistoryDto();
-		        dto.setEmployeeNames(List.of(interview.getEmployeeName()));
-		        dto.setInterviewStatus(interview.getInterviewStatus());
-		        dto.setDate(interview.getInterviewDateTime());
-
-		        String companyName = (interview.getBdmClient() != null && interview.getBdmClient().getCompanyName() != null)
-		                ? interview.getBdmClient().getCompanyName()
-		                : "Unknown";
-		        dto.setCompanyName(companyName);
-
-		        result.add(dto);
-		    }
-
-		    return result;
-		}
-
-	 
-	 @Override
-		public List<Course> getAllCourseLists() {
-			List<Course> list = courseRepository.findAll();
-			return list;
-		}
-
-		public Course getSubCourseByCourseName(String courseName) {
-			return courseRepository.findById(courseName).orElse(null);
-		}
-		
-		 @Override
-		    public List<SubCourse> getAllSubCourses() {
-		        return subCourseRepository.findAll();
-		    }
-		 
-		 @Override
-		    public List<SubCourse> addSubCourses(String courseName, List<SubCourse> subCourses) {
-		        Course course = courseRepository.findById(courseName).orElse(null);
-		        if (course == null) throw new RuntimeException("Course not found: " + courseName);
-
-		        for (SubCourse sub : subCourses) {
-		            sub.setCourse(course); // Set relationship
-		        }
-
-		        return subCourseRepository.saveAll(subCourses);
-		    }
+    @Override
+    public RelieveReq updateRelieveStatus(Long relieveId, String status) {
+        RelieveReq relieveReq = relieveReqRepository.findById(relieveId)
+            .orElseThrow(() -> new RuntimeException("Relieve Request not found with ID: " + relieveId));
+        
+        relieveReq.setStatus(status);
+        return relieveReqRepository.save(relieveReq);  // Hibernate fires the update query here
+    }
 
 }

@@ -19,13 +19,14 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.multipart.MultipartFile;
 
+import com.example.main.dto.EmployeeTeamDto;
+import com.example.main.dto.TaskDto;
 import com.example.main.entity.Applicant;
 import com.example.main.entity.Bdm_TappedClient;
 import com.example.main.entity.Employee;
 import com.example.main.entity.Leave;
 import com.example.main.entity.Rms_Interview;
 import com.example.main.service.ApplicantService;
-import com.example.main.service.BdmService;
 import com.example.main.service.RmsService;
 
 import jakarta.mail.MessagingException;
@@ -38,7 +39,6 @@ public class RmsController {
 	private RmsService rmsService;
 	@Autowired
 	private ApplicantService applicantService;
-
 
 	@PreAuthorize("hasRole('RMS Admin')")
 	@GetMapping("/getTeamLeads")
@@ -225,13 +225,13 @@ public class RmsController {
 		return ResponseEntity.ok(applicantDetails);
 	}
 
-	@PreAuthorize("hasRole('RMS Admin')")
-	@PutMapping("/updateInterviewStatus/{interviewId}/{status}")
-	public ResponseEntity<Rms_Interview> updateInterviewStatus(@PathVariable int interviewId,
-			@PathVariable String status) throws Exception {
-		Rms_Interview updatedInterview = rmsService.updateInterviewStatus(interviewId, status);
-		return ResponseEntity.ok(updatedInterview);
-	}
+//	@PreAuthorize("hasRole('RMS Admin')")
+//	@PutMapping("/updateInterviewStatus/{interviewId}/{status}")
+//	public ResponseEntity<Rms_Interview> updateInterviewStatus(@PathVariable int interviewId,
+//			@PathVariable String status) throws Exception {
+//		Rms_Interview updatedInterview = rmsService.updateInterviewStatus(interviewId, status);
+//		return ResponseEntity.ok(updatedInterview);
+//	}
 
 //    @PreAuthorize("hasRole('RMS Admin')")
 //    @PutMapping("/updateReconfirmationStatus/{id}")
@@ -279,32 +279,87 @@ public class RmsController {
 
 		return ResponseEntity.ok(leave2);
 	}
-	 @PostMapping("/add")
-	    public ResponseEntity<Bdm_TappedClient> addClient(@RequestParam String clientname) {
-	        Bdm_TappedClient newClient = rmsService.addclient(clientname);
-	        return new ResponseEntity<>(newClient, HttpStatus.CREATED);
-	    }
 
-	    // Update an existing client
-	    @PutMapping("/update/{clientname}")
-	    public ResponseEntity<Bdm_TappedClient> updateClient(@PathVariable String clientname,
-	                                                         @RequestBody Bdm_TappedClient bdmTappedClient) throws Exception {
-	        Bdm_TappedClient updatedClient = rmsService.updateclient(clientname, bdmTappedClient);
-	        return new ResponseEntity<>(updatedClient, HttpStatus.OK);
-	    }
+	@PostMapping("/add")
+	public ResponseEntity<Bdm_TappedClient> addClient(@RequestParam String clientname) {
+		Bdm_TappedClient newClient = rmsService.addclient(clientname);
+		return new ResponseEntity<>(newClient, HttpStatus.CREATED);
+	}
 
-	    // Get a client by name
-	    @GetMapping("/get/{clientname}")
-	    public ResponseEntity<Bdm_TappedClient> getClient(@PathVariable String clientname) throws Exception {
-	        Bdm_TappedClient client = rmsService.getclient(clientname);
-	        return new ResponseEntity<>(client, HttpStatus.OK);
-	    }
+	// Update an existing client
+	@PutMapping("/update/{clientname}")
+	public ResponseEntity<Bdm_TappedClient> updateClient(@PathVariable String clientname,
+			@RequestBody Bdm_TappedClient bdmTappedClient) throws Exception {
+		Bdm_TappedClient updatedClient = rmsService.updateclient(clientname, bdmTappedClient);
+		return new ResponseEntity<>(updatedClient, HttpStatus.OK);
+	}
 
-	    // Get all clients
+	// Get a client by name
+//	    @GetMapping("/get/{clientname}")
+//	    public ResponseEntity<Bdm_TappedClient> getClient(@PathVariable String clientname) throws Exception {
+//	        Bdm_TappedClient client = rmsService.getclient(clientname);
+//	        return new ResponseEntity<>(client, HttpStatus.OK);
+//	    }
+//
 //	    @GetMapping("/all")
 //	    public ResponseEntity<List<Bdm_TappedClient>> getAllClients() {
-//	        List<Bdm_TappedClient> clients = bdmService.getallclients();
+//	        List<Bdm_TappedClient> clients = rmsService.getallclients();
 //	        return new ResponseEntity<>(clients, HttpStatus.OK);
 //	    }
 
+	@PreAuthorize("hasRole('RMS Admin')")
+	@GetMapping("/GetPaySlipRequests")
+	public ResponseEntity<List<Leave>> getPaySlipRequests() {
+	    List<Leave> payslipRequests = rmsService.getPaySlipRequests();
+	    return ResponseEntity.ok(payslipRequests);
+	}
+
+
+	@PreAuthorize("hasRole('RMS Admin')")
+	@GetMapping("/getTeamLeadDetails")
+	public ResponseEntity<List<EmployeeTeamDto>> getTeamLeadDetails() {
+		List<EmployeeTeamDto> details = rmsService.getAllEmployeeTeamDetails();
+		return new ResponseEntity<>(details, HttpStatus.OK);
+	}
+
+	@PreAuthorize("hasRole('RMS Admin')")
+	@GetMapping("/getAllTasksOfEmployees")
+	public ResponseEntity<List<TaskDto>> getAllTasks() {
+		List<TaskDto> taskList = rmsService.getAllTasks();
+		return new ResponseEntity<>(taskList, HttpStatus.OK);
+	}
+
+	@PreAuthorize("hasRole('RMS Admin')")
+	@GetMapping("/getAllBdmTappings")
+	public ResponseEntity<List<Bdm_TappedClient>> getAllBdmTappings() {
+		List<Bdm_TappedClient> list = rmsService.getAllBdmTappings();
+		return new ResponseEntity<>(list, HttpStatus.OK);
+	}
+
+	@PutMapping("/interviews/{interviewId}/status")
+	public ResponseEntity<Rms_Interview> updateInterviewStatus(
+	        @PathVariable int interviewId,
+	        @RequestParam String status) {
+
+	    // Extend this list as needed
+	    List<String> validStatuses = List.of("Shortlisted", "Rejected", "Confirmation Mail Sent");
+
+	    if (!validStatuses.contains(status)) {
+	        return new ResponseEntity<>(HttpStatus.BAD_REQUEST);
+	    }
+
+	    Rms_Interview updatedInterview = rmsService.updateInterviewStatus(interviewId, status);
+	    if (updatedInterview == null) {
+	        return new ResponseEntity<>(HttpStatus.NOT_FOUND);
+	    }
+
+	    return new ResponseEntity<>(updatedInterview, HttpStatus.OK);
+	}
+
+	    @PreAuthorize("hasRole('RMS Admin')")
+	    @GetMapping("/interviews/shortlisted")
+	    public ResponseEntity<List<Rms_Interview>> getShortlistedInterviews() {
+	        List<Rms_Interview> shortlisted = rmsService.getShortlistedInterviews();
+	        return new ResponseEntity<>(shortlisted, HttpStatus.OK);
+	    }
 }

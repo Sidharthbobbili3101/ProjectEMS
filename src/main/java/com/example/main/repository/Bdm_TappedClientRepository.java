@@ -15,5 +15,5 @@ public interface Bdm_TappedClientRepository extends JpaRepository<Bdm_TappedClie
 	Bdm_TappedClient save(String clientname);
 
 
-	 Bdm_TappedClient findByClientname(String clientname);
+    Bdm_TappedClient findByClientname(String clientname);
 }

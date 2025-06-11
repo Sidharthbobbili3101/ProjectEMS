@@ -22,6 +22,8 @@ import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
 
 import com.example.main.dto.EmployeeInterviewDetailsDto;
+import com.example.main.dto.EmployeeTeamDto;
+import com.example.main.dto.TaskDto;
 import com.example.main.emailUtil.EmailUtil;
 import com.example.main.emailUtil.GenerateOfferLetterMail;
 import com.example.main.emailUtil.MailService;
@@ -30,15 +32,18 @@ import com.example.main.emailUtil.RejectionMail;
 import com.example.main.entity.Applicant;
 import com.example.main.entity.Bdm_TappedClient;
 import com.example.main.entity.Employee;
+import com.example.main.entity.EmployeeTask;
 import com.example.main.entity.Leave;
 import com.example.main.entity.Rms_Interview;
+import com.example.main.entity.Task;
 import com.example.main.repository.ApplicantRepository;
-import com.example.main.repository.Bdm_Client_Repository;
 import com.example.main.repository.Bdm_TappedClientRepository;
 import com.example.main.repository.EmployeeInterviewDetailsDtoRepository;
 import com.example.main.repository.EmployeeRepository;
 import com.example.main.repository.LeaveRepository;
 import com.example.main.repository.Rms_Interview_Repository;
+import com.example.main.repository.TaskRepository;
+import com.example.main.repository.TeamRepository;
 import com.example.main.service.RmsService;
 
 import io.jsonwebtoken.io.IOException;
@@ -74,7 +79,12 @@ public class RmsServiceImpl implements RmsService {
 	private LeaveRepository leaveRepository;
 	@Autowired
 	private Bdm_TappedClientRepository bdm_tappedclientrepository;
-	
+
+	@Autowired
+	private TeamRepository teamRepository;
+
+	@Autowired
+	private TaskRepository taskRepository;
 
 	private final String UPLOAD_DIR = "C:\\Users\\HI\\Desktop\\EMS Project\\Files";
 
@@ -300,19 +310,19 @@ public class RmsServiceImpl implements RmsService {
 		return applicantRepository.findByStatus("Offer Letter Generated");
 	}
 
-	@Override
-	public Rms_Interview updateInterviewStatus(int interviewId, String status) throws Exception {
-		Rms_Interview interviewOpt = rms_Interview_Repository.findById(interviewId)
-				.orElseThrow(() -> new Exception("Interview Id not found..!!"));
-		interviewOpt.setInterviewStatus(status);
-		if (status.equals("Confirmation Mail Sent")) {
-			mailService.sendConfirmationEmail(interviewOpt.getEmployeeEmail(), interviewOpt.getEmployeeName());
-		}
-		if (status.equals("Rejected")) {
-			rejectionMail.sendRejectionEmail(interviewOpt.getEmployeeEmail(), interviewOpt.getEmployeeName());
-		}
-		return rms_Interview_Repository.save(interviewOpt);
-	}
+//	@Override
+//	public Rms_Interview updateInterviewStatus(int interviewId, String status) throws Exception {
+//		Rms_Interview interviewOpt = rms_Interview_Repository.findById(interviewId)
+//				.orElseThrow(() -> new Exception("Interview Id not found..!!"));
+//		interviewOpt.setInterviewStatus(status);
+//		if (status.equals("Confirmation Mail Sent")) {
+//			mailService.sendConfirmationEmail(interviewOpt.getEmployeeEmail(), interviewOpt.getEmployeeName());
+//		}
+//		if (status.equals("Rejected")) {
+//			rejectionMail.sendRejectionEmail(interviewOpt.getEmployeeEmail(), interviewOpt.getEmployeeName());
+//		}
+//		return rms_Interview_Repository.save(interviewOpt);
+//	}
 
 	@Override
 	public Applicant updateReconfirmationStatus(Long id, String status, String uncheckedList) throws Exception {
@@ -362,9 +372,9 @@ public class RmsServiceImpl implements RmsService {
 //
 //	}
 	@Override
-	 public List<Employee> getAllRMSEmployees() {
-	        return employeeRepository.findByState("Active");
-	    }
+	public List<Employee> getAllRMSEmployees() {
+		return employeeRepository.findByState("Active");
+	}
 
 	@Override
 	public Applicant updateGenerateOfferLetterStatus(Long id, String status) throws Exception {
@@ -432,70 +442,138 @@ public class RmsServiceImpl implements RmsService {
 	}
 
 	@Override
-	public Leave rmsGeneratePayslip(Leave leave,String employeeId) throws Exception {
-		Employee employee=employeeRepository.findById(employeeId).orElseThrow(() -> new Exception("employee Id not found..!!"));
+	public Leave rmsGeneratePayslip(Leave leave, String employeeId) throws Exception {
+		Employee employee = employeeRepository.findById(employeeId)
+				.orElseThrow(() -> new Exception("employee Id not found..!!"));
 		leave.setEmployee(employee);
-		String replyMsg=leave.getReason();
-		String status1=leave.getStatus();
+		String replyMsg = leave.getReason();
+		String status1 = leave.getStatus();
 		// Send email based on status
 		if ("Rejected".equalsIgnoreCase(status1)) {
-			emailUtil.sendPayslipRejectionEmail(employeeId, employee.getEmployeeEmail(),replyMsg);
+			emailUtil.sendPayslipRejectionEmail(employeeId, employee.getEmployeeEmail(), replyMsg);
 		} else if ("Generated".equalsIgnoreCase(status1)) {
 			emailUtil.sendPayslipAcceptedEmail(employeeId, employee.getEmployeeEmail(), replyMsg);
 		} else {
 			throw new IllegalArgumentException("Invalid status: " + status1);
 		}
-		return leaveRepository.save(leave);		
+		return leaveRepository.save(leave);
 	}
 //	@Override
 //	public Leave rmsGeneratePayslipEmail(String EmployeeId,Leave leave) throws Exception {
 //		
 //	}
-	
+
 	@Override
 	public Bdm_TappedClient addclient(String clientname) {
-		Bdm_TappedClient tappedclient=bdm_tappedclientrepository.save(clientname);
+		Bdm_TappedClient tappedclient = bdm_tappedclientrepository.save(clientname);
 		return tappedclient;
 	}
 
 	@Override
 	public Bdm_TappedClient updateclient(String clientname, Bdm_TappedClient bdm_tappedclient) throws Exception {
 
-		
-		    // Find the client by clientname
-		    Bdm_TappedClient tappedclient = bdm_tappedclientrepository.findByClientname(clientname);
+		// Find the client by clientname
+		Bdm_TappedClient tappedclient = bdm_tappedclientrepository.findByClientname(clientname);
 
-		    // If no client is found, throw an exception
-		    if (tappedclient == null) {
-		        throw new Exception("Client not found with name: " + clientname);
-		    }
-
-		    // Update the client details
-		    tappedclient.setClientname(bdm_tappedclient.getClientname()); // Update the client name
-		    tappedclient.setTappedperson(bdm_tappedclient.getTappedperson()); // Update tapped person
-		    tappedclient.setStatus(bdm_tappedclient.getStatus()); // Update the status
-
-		    // Save the updated client back to the repository
-		    return bdm_tappedclientrepository.save(tappedclient);
+		// If no client is found, throw an exception
+		if (tappedclient == null) {
+			throw new Exception("Client not found with name: " + clientname);
 		}
 
-		
-	
+		// Update the client details
+		tappedclient.setClientname(bdm_tappedclient.getClientname()); // Update the client name
+		tappedclient.setTappedperson(bdm_tappedclient.getTappedperson()); // Update tapped person
+		tappedclient.setStatus(bdm_tappedclient.getStatus()); // Update the status
+
+		// Save the updated client back to the repository
+		return bdm_tappedclientrepository.save(tappedclient);
+	}
 
 	@Override
 	public Bdm_TappedClient getclient(String clinetname) throws Exception {
 		Bdm_TappedClient tappedclient = bdm_tappedclientrepository.findByClientname(clinetname);
 
-	    // If no client is found, throw an exception
-	    if (tappedclient == null) {
-	        throw new Exception("Client not found with name: " + clinetname);
-	    }
+		// If no client is found, throw an exception
+		if (tappedclient == null) {
+			throw new Exception("Client not found with name: " + clinetname);
+		}
 
-	    // Return the found client
-	    return tappedclient;
+		// Return the found client
+		return tappedclient;
 	}
+
 	public List<Bdm_TappedClient> getallclients() {
 		return bdm_tappedclientrepository.findAll();
+	}
+
+	@Override
+	public List<Leave> getPaySlipRequests() {
+		return leaveRepository.findByLeaveTypeAndStatus("PaySlip Request", "Generated");
+	}
+
+	@Override
+	public List<EmployeeTeamDto> getAllEmployeeTeamDetails() {
+		List<Employee> employees = employeeRepository.findAll();
+		List<EmployeeTeamDto> result = new ArrayList<>();
+
+		for (Employee employee : employees) {
+			String teamName = (employee.getTeam() != null) ? employee.getTeam().getTeamName() : "No Team";
+			String fullName = employee.getFirstName() + " " + employee.getLastName();
+			result.add(new EmployeeTeamDto(fullName, teamName));
+		}
+
+		return result;
+	}
+
+	// src/main/java/com/example/main/serviceImpl/RmsServiceImpl.java
+
+	@Override
+	public List<TaskDto> getAllTasks() {
+		List<Task> tasks = taskRepository.findAll();
+		List<TaskDto> dtos = new ArrayList<>();
+
+		for (Task task : tasks) {
+			// Retrieve EmployeeTask if it exists
+			EmployeeTask employeeTask = task.getEmployeeTask();
+
+			// Get employee from EmployeeTask or directly from Task if stored that way
+			Employee employee = (employeeTask != null) ? employeeTask.getEmployee() : task.getEmployee();
+
+			String employeeName = (employee != null) ? employee.getFirstName() + " " + employee.getLastName() : "N/A";
+
+			String role = (employee != null) ? employee.getJobRole() : "Unknown";
+
+			String taskName = task.getTaskName();
+			String status = (employeeTask != null && employeeTask.getTaskStatus() != null)
+					? employeeTask.getTaskStatus()
+					: "Not Assigned";
+			String date = task.getEndDate();
+
+			dtos.add(new TaskDto(employeeName, taskName, status, date, role));
+		}
+
+		return dtos;
+	}
+
+	@Override
+	public List<Bdm_TappedClient> getAllBdmTappings() {
+		return bdm_tappedclientrepository.findAll();
+	}
+
+	@Override
+	public Rms_Interview updateInterviewStatus(int interviewId, String status) {
+		Rms_Interview interview = rms_Interview_Repository.findById(interviewId).orElse(null);
+		if (interview == null) {
+			return null;
+		}
+		interview.setInterviewStatus(status);
+		return rms_Interview_Repository.save(interview);
+	}
+	
+	
+	@Override
+	public List<Rms_Interview> getShortlistedInterviews() {
+	    return rms_Interview_Repository.findByInterviewStatus("Shortlisted");
 	}
 
 

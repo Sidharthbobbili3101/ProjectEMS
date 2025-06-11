@@ -20,5 +20,8 @@ public interface Rms_Interview_Repository  extends JpaRepository<Rms_Interview, 
 	List<Rms_Interview> findByTeamLead(Employee teamLead);
 
 //	List<Rms_Interview> findByEmployee_EmployeeId(String employeeId);
+	
+	List<Rms_Interview> findByInterviewStatus(String status);
+
 
 }

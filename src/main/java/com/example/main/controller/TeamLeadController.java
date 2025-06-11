@@ -101,7 +101,7 @@ public class TeamLeadController {
 		List<Course> list = teamLeadService.getAllCourses();
 		return ResponseEntity.ok(list);
 	}
-	
+
 	@PreAuthorize("hasRole('TeamLead')")
 	@GetMapping("/getallCourselist")
 	public ResponseEntity<List<Course>> getallCourseLists() {
@@ -263,9 +263,11 @@ public class TeamLeadController {
 		Leave createdLeave = teamLeadService.createLeave(leave, employeeId);
 		return ResponseEntity.ok(createdLeave);
 	}
+
 	@PreAuthorize("hasAnyRole('TeamLead','Developer','Tester','LMS Admin','BDM','RMS Admin')")
 	@PostMapping("/createRelieve/{employeeId}")
-	public ResponseEntity<RelieveReq> createRelieve(@RequestBody RelieveReq relieveReq, @PathVariable String employeeId) throws Exception{
+	public ResponseEntity<RelieveReq> createRelieve(@RequestBody RelieveReq relieveReq, @PathVariable String employeeId)
+			throws Exception {
 		RelieveReq createdRelieve = teamLeadService.createRelieve(relieveReq, employeeId);
 		return ResponseEntity.ok(createdRelieve);
 	}
@@ -366,42 +368,61 @@ public class TeamLeadController {
 		return ResponseEntity.ok(updatedStatus);
 
 	}
-	
+
 	@PreAuthorize("hasRole('TeamLead')")
 	@GetMapping("/teamscreeningdetails/{employeeId}")
-    public ResponseEntity<List<TeamScreeningDto>> getScreeningDataByLead(@PathVariable String employeeId) {
-        List<TeamScreeningDto> data = teamLeadService.getTeamScreeningDetails(employeeId);
-        return ResponseEntity.ok(data);
-    }
-	
+	public ResponseEntity<List<TeamScreeningDto>> getScreeningDataByLead(@PathVariable String employeeId) {
+		List<TeamScreeningDto> data = teamLeadService.getTeamScreeningDetails(employeeId);
+		return ResponseEntity.ok(data);
+	}
+
 	@PreAuthorize("hasRole('TeamLead')")
 	@GetMapping("/clienthistory/{employeeId}")
 	public ResponseEntity<List<ClientHistoryDto>> getClientHistoryByTeamLeadId(@PathVariable String employeeId) {
-	    List<ClientHistoryDto> data = teamLeadService.getClientHistoryByTeamLeadId(employeeId);
-	    return ResponseEntity.ok(data);
+		List<ClientHistoryDto> data = teamLeadService.getClientHistoryByTeamLeadId(employeeId);
+		return ResponseEntity.ok(data);
 	}
-	
+
 	@PreAuthorize("hasRole('TeamLead')")
 	@GetMapping("/getSubCourseByCourseName/{courseName}")
 	public ResponseEntity<Course> getSubCourseByCourseName(@PathVariable String courseName) {
 		Course courseByCourseName = teamLeadService.getSubCourseByCourseName(courseName);
 		return new ResponseEntity<Course>(courseByCourseName, HttpStatus.OK);
 	}
-	
-	@PreAuthorize("hasRole('TeamLead')")
-	@GetMapping("/allSubCourses")
-    public ResponseEntity<List<SubCourse>> getAllSubCourses() {
-		List<SubCourse> subcourse =  teamLeadService.getAllSubCourses();
-		return new ResponseEntity<List<SubCourse>>(subcourse, HttpStatus.OK);
-    }
 
 	@PreAuthorize("hasRole('TeamLead')")
-	 @PostMapping("/addSubCourses/{courseName}")
-	    public ResponseEntity<List<SubCourse>> addSubCoursesToCourse(
-	            @PathVariable String courseName,
-	            @RequestBody List<SubCourse> subCourses
-	    ) {
-	        List<SubCourse> addedSubCourses = teamLeadService.addSubCourses(courseName, subCourses);
-	        return new ResponseEntity<>(addedSubCourses, HttpStatus.CREATED);
-	    }
+	@GetMapping("/allSubCourses")
+	public ResponseEntity<List<SubCourse>> getAllSubCourses() {
+		List<SubCourse> subcourse = teamLeadService.getAllSubCourses();
+		return new ResponseEntity<List<SubCourse>>(subcourse, HttpStatus.OK);
+	}
+
+	@PreAuthorize("hasRole('TeamLead')")
+	@PostMapping("/addSubCourses/{courseName}")
+	public ResponseEntity<List<SubCourse>> addSubCoursesToCourse(@PathVariable String courseName,
+			@RequestBody List<SubCourse> subCourses) {
+		List<SubCourse> addedSubCourses = teamLeadService.addSubCourses(courseName, subCourses);
+		return new ResponseEntity<>(addedSubCourses, HttpStatus.CREATED);
+	}
+
+	@PreAuthorize("hasAnyRole('TeamLead','Developer','Tester','LMS Admin','BDM','RMS Admin')")
+	@GetMapping("/getAllRelievedEmployees")
+	public ResponseEntity<List<RelieveReq>> getAllRelievedEmployees() {
+		List<RelieveReq> relievedList = teamLeadService.getAllRelievedEmployees();
+		return ResponseEntity.ok(relievedList);
+	}
+
+	@GetMapping("/pendingRelieveRequests")
+	@PreAuthorize("hasAnyRole('RMS Admin','TeamLead')")
+	public ResponseEntity<List<RelieveReq>> getPendingRelieveRequests() {
+		List<RelieveReq> list = teamLeadService.getPendingRelieveRequests();
+		return ResponseEntity.ok(list);
+	}
+
+	@PreAuthorize("hasAnyRole('TeamLead','RMS Admin')")
+	@PutMapping("/updateRelieveStatus/{relieveId}")
+	public ResponseEntity<RelieveReq> updateRelieveStatus(@PathVariable Long relieveId, @RequestParam String status) {
+		RelieveReq updated = teamLeadService.updateRelieveStatus(relieveId, status);
+		return ResponseEntity.ok(updated);
+	}
 }

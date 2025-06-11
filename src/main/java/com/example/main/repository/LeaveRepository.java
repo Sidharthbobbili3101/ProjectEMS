@@ -21,11 +21,17 @@ public interface LeaveRepository extends JpaRepository<Leave, Long> {
     // Find leaves by employeeId
     List<Leave> findByEmployee_EmployeeId(String employeeId);
     
-        List<Leave> findByLeaveTypeAndStatus(String leaveType, String status);
+//        List<Leave> findByLeaveTypeAndStatus(String leaveType, String status);
         
         List<Leave> findByLeaveTypeNotAndStatus(String leaveType, String status);
         
         @Query("SELECT l FROM Leave l WHERE l.employee.team.teamLeadId = :teamLeadId")
         List<Leave> findLeavesByTeamLeadId(String teamLeadId);
+
+		List<Leave> findByLeaveType(String leaveType);
+		
+		// Repository method to fetch all payslip requests with status Generated
+		List<Leave> findByLeaveTypeAndStatus(String leaveType, String status);
+
     
 }
