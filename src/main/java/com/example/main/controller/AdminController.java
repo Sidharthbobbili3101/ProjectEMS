@@ -10,6 +10,7 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.CrossOrigin;
+import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -19,25 +20,38 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.multipart.MultipartFile;
 
+import com.example.main.dto.ClientHistoryDto;
+import com.example.main.dto.EmployeeDto;
+import com.example.main.dto.TeamScreeningDto;
+import com.example.main.entity.Bdm_Client;
 import com.example.main.entity.Course;
 import com.example.main.entity.Employee;
 import com.example.main.entity.Event;
 import com.example.main.entity.SupportRequest;
 import com.example.main.entity.Team;
+import com.example.main.entity.lms_clients;
 import com.example.main.exception.InvalidAdminId;
 import com.example.main.exception.InvalidIdException;
 import com.example.main.service.AdminService;
+import com.example.main.service.BdmService;
+import com.example.main.service.TeamLeadService;
 
 import jakarta.annotation.PostConstruct;
 import jakarta.mail.MessagingException;
 
 @RestController
-@CrossOrigin(origins = "", allowedHeaders = "")
+@CrossOrigin(origins = "*", allowedHeaders = "*")
 
 public class AdminController {
 
 	@Autowired
 	private AdminService adminService;
+	
+	@Autowired
+	private BdmService bdmService;
+	
+	@Autowired
+	private TeamLeadService teamLeadService;
 
 	// private static final String UPLOAD_DIR = "./uploads";
 
@@ -374,5 +388,76 @@ public class AdminController {
 			return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).build();
 		}
 	}
+	
+	@PreAuthorize("hasRole('LMS Admin')")
+	 @PostMapping("/scheduleInterview/{teamName}/{employeeId}/{interviewTime}")
+	    public ResponseEntity<String> scheduleInterview(
+	            @PathVariable String teamName,
+	            @PathVariable String employeeId,
+	            @PathVariable String interviewTime) {
 
+	        try {
+	        	adminService.scheduleInterview(teamName, employeeId, interviewTime);
+	            return ResponseEntity.ok("Interview scheduled successfully.");
+	        } catch (Exception e) {
+	            return ResponseEntity.badRequest().body("Error: " + e.getMessage());
+	        }
+	    }
+
+	@PreAuthorize("hasRole('LMS Admin')")
+	@GetMapping("/AllClientHistory")
+	public ResponseEntity<List<ClientHistoryDto>> AllClientsHistory() {
+	    List<ClientHistoryDto> data = adminService.getAllClientHistory();
+	    return ResponseEntity.ok(data);
+	}
+
+	
+//	@GetMapping("/AllClient")
+//	public List<lms_clients> AllClients() {
+//		return adminService.getAllClient();
+//	}
+	
+	
+	@PreAuthorize("hasRole('LMS Admin')")
+	@PutMapping("/updateTeams/{teamName}")
+	public ResponseEntity<Team> updateTeams(@PathVariable String teamName, @RequestBody Team updatedTeam)
+			throws Exception {
+		Team updateTeam = adminService.updateTeams(teamName, updatedTeam);
+		return ResponseEntity.ok(updateTeam);
+	}
+	
+	@PreAuthorize("hasRole('LMS Admin')")
+	@DeleteMapping("/deleteTeams/{teamName}")
+	public ResponseEntity<String> deleteTeams(@PathVariable String teamName) throws Exception {
+		String deleteTeam = teamLeadService.deleteTeam(teamName);
+		return ResponseEntity.ok(deleteTeam);
+	}
+	
+	// TeamLeadController.java or any appropriate controller
+	@PreAuthorize("hasRole('LMS Admin')")
+	@GetMapping("/teamscreening-details")
+	public ResponseEntity<List<TeamScreeningDto>> getTeamScreeningDetails() {
+	    List<TeamScreeningDto> list = adminService.getTeamScreeningDetails();
+	    return ResponseEntity.ok(list);
+	}
+
+	@PreAuthorize("hasRole('LMS Admin')")
+	 @GetMapping("/employee/by-name")
+	    public ResponseEntity<EmployeeDto> getEmployeeByName(
+	            @RequestParam String firstName,
+	            @RequestParam String lastName) {
+	        EmployeeDto employee = adminService.getEmployeeByName(firstName, lastName);
+	        if (employee != null) {
+	            return ResponseEntity.ok(employee);
+	        }
+	        return ResponseEntity.notFound().build();
+	    }
+	
+	
+	@GetMapping("/performance-latest/{employeeId}")
+	public ResponseEntity<List<EmployeeDto>> getScreeningReport(@PathVariable String employeeId) {
+	    List<EmployeeDto> reports = adminService.getLatestEmployeePerformances(employeeId);
+	    return ResponseEntity.ok(reports);
+	}
+	
 }

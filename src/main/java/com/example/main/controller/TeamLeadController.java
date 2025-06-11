@@ -21,8 +21,10 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.multipart.MultipartFile;
 
+import com.example.main.dto.ClientHistoryDto;
 import com.example.main.dto.CourseDto;
 import com.example.main.dto.SessionsDTO;
+import com.example.main.dto.TeamScreeningDto;
 import com.example.main.entity.Course;
 import com.example.main.entity.CreateSessionsRequest;
 import com.example.main.entity.Deployment;
@@ -98,6 +100,13 @@ public class TeamLeadController {
 
 		List<Course> list = teamLeadService.getAllCourses();
 		return ResponseEntity.ok(list);
+	}
+	
+	@PreAuthorize("hasRole('TeamLead')")
+	@GetMapping("/getallCourselist")
+	public ResponseEntity<List<Course>> getallCourseLists() {
+		List<Course> courses = teamLeadService.getAllCourseLists();
+		return new ResponseEntity<List<Course>>(courses, HttpStatus.OK);
 	}
 
 	@PreAuthorize("hasAnyRole('TeamLead','LMS Admin')")
@@ -357,4 +366,42 @@ public class TeamLeadController {
 		return ResponseEntity.ok(updatedStatus);
 
 	}
+	
+	@PreAuthorize("hasRole('TeamLead')")
+	@GetMapping("/teamscreeningdetails/{employeeId}")
+    public ResponseEntity<List<TeamScreeningDto>> getScreeningDataByLead(@PathVariable String employeeId) {
+        List<TeamScreeningDto> data = teamLeadService.getTeamScreeningDetails(employeeId);
+        return ResponseEntity.ok(data);
+    }
+	
+	@PreAuthorize("hasRole('TeamLead')")
+	@GetMapping("/clienthistory/{employeeId}")
+	public ResponseEntity<List<ClientHistoryDto>> getClientHistoryByTeamLeadId(@PathVariable String employeeId) {
+	    List<ClientHistoryDto> data = teamLeadService.getClientHistoryByTeamLeadId(employeeId);
+	    return ResponseEntity.ok(data);
+	}
+	
+	@PreAuthorize("hasRole('TeamLead')")
+	@GetMapping("/getSubCourseByCourseName/{courseName}")
+	public ResponseEntity<Course> getSubCourseByCourseName(@PathVariable String courseName) {
+		Course courseByCourseName = teamLeadService.getSubCourseByCourseName(courseName);
+		return new ResponseEntity<Course>(courseByCourseName, HttpStatus.OK);
+	}
+	
+	@PreAuthorize("hasRole('TeamLead')")
+	@GetMapping("/allSubCourses")
+    public ResponseEntity<List<SubCourse>> getAllSubCourses() {
+		List<SubCourse> subcourse =  teamLeadService.getAllSubCourses();
+		return new ResponseEntity<List<SubCourse>>(subcourse, HttpStatus.OK);
+    }
+
+	@PreAuthorize("hasRole('TeamLead')")
+	 @PostMapping("/addSubCourses/{courseName}")
+	    public ResponseEntity<List<SubCourse>> addSubCoursesToCourse(
+	            @PathVariable String courseName,
+	            @RequestBody List<SubCourse> subCourses
+	    ) {
+	        List<SubCourse> addedSubCourses = teamLeadService.addSubCourses(courseName, subCourses);
+	        return new ResponseEntity<>(addedSubCourses, HttpStatus.CREATED);
+	    }
 }

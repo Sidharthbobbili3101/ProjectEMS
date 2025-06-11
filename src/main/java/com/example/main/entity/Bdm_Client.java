@@ -1,9 +1,10 @@
 package com.example.main.entity;
 import java.util.HashSet;
-
+import java.util.List;
 import java.util.Set;
 import com.fasterxml.jackson.annotation.JsonBackReference;
 import jakarta.persistence.CascadeType;
+import jakarta.persistence.ElementCollection;
 import jakarta.persistence.Entity;
 import jakarta.persistence.FetchType;
 import jakarta.persistence.GeneratedValue;
@@ -33,6 +34,9 @@ public class Bdm_Client {
 	private Long contactNumber;
 	private String referencePersonEmail;
 	private String location;
+	
+	@ElementCollection
+	private List<String> employee;
 
 	@ManyToMany(mappedBy = "bdmClients", fetch = FetchType.LAZY, cascade = CascadeType.ALL)
 	@JsonBackReference

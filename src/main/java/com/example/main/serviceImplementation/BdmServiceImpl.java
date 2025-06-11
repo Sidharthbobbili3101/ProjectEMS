@@ -24,20 +24,24 @@ import com.example.main.entity.EmailData;
 import com.example.main.entity.Employee;
 import com.example.main.entity.Leave;
 import com.example.main.entity.RejectedCandidates;
+import com.example.main.entity.Rms_Interview;
 import com.example.main.entity.Role;
 import com.example.main.repository.Bdm_Client_Repository;
 import com.example.main.repository.DeployedCandidatesRepository;
 import com.example.main.repository.DeploymentRepository;
 import com.example.main.repository.DepolymentStatusRepository;
 import com.example.main.repository.EmployeeRepository;
+import com.example.main.repository.InterviewRepository;
 import com.example.main.repository.LeaveRepository;
 import com.example.main.repository.RejectedCandidatesRepository;
+import com.example.main.repository.Rms_Interview_Repository;
 import com.example.main.repository.RoleRepository;
 
 import com.example.main.service.BdmService;
 
 import io.jsonwebtoken.lang.Arrays;
 import jakarta.mail.MessagingException;
+import jakarta.transaction.Transactional;
 
 @Service
 public class BdmServiceImpl implements BdmService {
@@ -68,6 +72,9 @@ public class BdmServiceImpl implements BdmService {
 
 	@Autowired
 	private RejectedCandidatesRepository rejectedCandidatesRepository;
+	
+	 @Autowired
+		private Rms_Interview_Repository rms_Interview_Repository;
 
 	@Override
 	public Bdm_Client saveClient(Bdm_Client client) {
@@ -449,6 +456,28 @@ public class BdmServiceImpl implements BdmService {
         }
 
         return response;
+    }
+    
+    @Transactional
+    public void assignCompanyToInterviews() {
+        List<Rms_Interview> interviews = rms_Interview_Repository.findAll();
+        List<Bdm_Client> clients = bdm_Client_Repository.findAll();
+
+        for (Rms_Interview interview : interviews) {
+            String referenceName = interview.getReference(); // e.g., 'sri', 'dhana'
+
+            for (Bdm_Client client : clients) {
+                if (client.getEmployee() != null &&
+                    client.getEmployee().stream().anyMatch(e -> e.trim().equalsIgnoreCase(referenceName.trim()))) {
+
+                    interview.setBdmClient(client);
+                    rms_Interview_Repository.save(interview); // updates company_id
+                    break;
+                }
+            }
+        }
+
+        System.out.println("✅ All interviews updated with matching company_id");
     }
 
 

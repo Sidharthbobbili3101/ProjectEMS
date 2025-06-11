@@ -8,6 +8,7 @@ import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
 
+import com.example.main.dto.EmployeeDto;
 import com.example.main.entity.Employee;
 
 @Repository
@@ -84,4 +85,24 @@ public interface EmployeeRepository extends JpaRepository<Employee, String> {
     List<Employee> findByRoleAndExperience(@Param("role") String role, @Param("experience") String experience);
     
     List<Employee> findByState(String state);
+    
+    Employee findByFirstNameAndLastName(String firstName, String lastName);
+
+    @Query("SELECT e FROM Employee e LEFT JOIN FETCH e.team")
+    List<Employee> findAllWithTeams();
+    
+    
+    @Query("SELECT new com.example.main.dto.EmployeeDto(" +
+    	       "e.employeeId, e.firstName, e.lastName, e.employeeEmail, e.phoneNumber, " +
+    	       "e.jobRole, e.experience, e.status, t.teamName, d.deploymentStatus, s.interviewTime) " +
+    	       "FROM Employee e " +
+    	       "LEFT JOIN e.team t " +
+    	       "LEFT JOIN Deployment d ON d.employee.employeeId = e.employeeId " +
+    	       "LEFT JOIN Interview s ON s.team.teamName = t.teamName " +
+    	       "WHERE e.employeeId = :employeeId " +
+    	       "AND d.id = (SELECT MAX(d2.id) FROM Deployment d2 WHERE d2.employee.employeeId = e.employeeId) " +
+    	       "AND s.id = (SELECT MAX(s2.id) FROM Interview s2 WHERE s2.team.teamName = t.teamName)")
+    	List<EmployeeDto> findLatestPerformanceByEmployeeId(@Param("employeeId") String employeeId);
+
+
 }

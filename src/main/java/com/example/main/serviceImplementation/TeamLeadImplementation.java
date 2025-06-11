@@ -8,7 +8,9 @@ import java.nio.file.Paths;
 import java.nio.file.StandardCopyOption;
 import java.time.Duration;
 import java.time.LocalDate;
+import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Optional;
@@ -19,15 +21,19 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
 
+import com.example.main.dto.ClientHistoryDto;
 import com.example.main.dto.SessionsDTO;
+import com.example.main.dto.TeamScreeningDto;
 import com.example.main.entity.AttendedSession;
 import com.example.main.entity.Course;
 import com.example.main.entity.CreateSessionsRequest;
 import com.example.main.entity.Deployment;
 import com.example.main.entity.Employee;
 import com.example.main.entity.EmployeeTaskStatus;
+import com.example.main.entity.Interview;
 import com.example.main.entity.Leave;
 import com.example.main.entity.RelieveReq;
+import com.example.main.entity.Rms_Interview;
 import com.example.main.entity.Role;
 import com.example.main.entity.Sessions;
 import com.example.main.entity.SubCourse;
@@ -40,8 +46,10 @@ import com.example.main.repository.CourseRepository;
 import com.example.main.repository.DeploymentRepository;
 import com.example.main.repository.EmployeeRepository;
 import com.example.main.repository.EmployeeTaskStatusRepository;
+import com.example.main.repository.InterviewRepository;
 import com.example.main.repository.LeaveRepository;
 import com.example.main.repository.RelieveReqRepository;
+import com.example.main.repository.Rms_Interview_Repository;
 import com.example.main.repository.SessionRepository;
 import com.example.main.repository.SubCourseRepository;
 import com.example.main.repository.TaskRepository;
@@ -61,6 +69,7 @@ public class TeamLeadImplementation implements TeamLeadService {
 
 	@Autowired
 	private SubCourseRepository subCourseRepository;
+	
 	@Autowired
 	private RelieveReqRepository relieveReqRepository;
 
@@ -84,6 +93,13 @@ public class TeamLeadImplementation implements TeamLeadService {
 	
 	@Autowired
 	private EmployeeTaskStatusRepository taskStatusRepository;
+	
+	@Autowired
+	private InterviewRepository interviewRepository;
+	
+	 @Autowired
+		private Rms_Interview_Repository rms_Interview_Repository;
+	 
 
 
 	@SuppressWarnings("unused")
@@ -671,12 +687,15 @@ public class TeamLeadImplementation implements TeamLeadService {
 
 
 
-	@Override
-	public void updateDeploymentStatus(Long deploymentId, String status) {
-		// TODO Auto-generated method stub
-		
+	 @Override
+	 public void updateDeploymentStatus(Long deploymentId, String status) {
+	     Deployment deployment = deploymentRepository.findById(deploymentId)
+	         .orElseThrow(() -> new RuntimeException("Deployment not found with ID: " + deploymentId));
 
-	}
+	     deployment.setDeploymentStatus(status);
+	     deploymentRepository.save(deployment); // Persist updated status
+	 }
+
 
 	@Override
 	public long getCompletedTasks(String employeeId) {
@@ -719,4 +738,94 @@ public class TeamLeadImplementation implements TeamLeadService {
 		return relieveReqRepository.save(relieveReq);
 	}
 	
+	 @Override
+	    public List<TeamScreeningDto> getTeamScreeningDetails(String employeeId) {
+	        List<Team> teams = teamRepository.findByTeamLeadId(employeeId);
+	        List<TeamScreeningDto> result = new ArrayList<>();
+
+	        for (Team team : teams) {
+	            TeamScreeningDto dto = new TeamScreeningDto();
+	            dto.setTeamName(team.getTeamName());
+
+	            // Get the actual lead employee info for this team
+	            String leadId = team.getTeamLeadId();
+	            Optional<Employee> leadOpt = employeeRepository.findById(leadId);
+
+	            String teamLeadName = leadOpt
+	                    .map(lead -> lead.getFirstName() + " " + lead.getLastName())
+	                    .orElse("N/A");
+	            dto.setTeamLeadName(teamLeadName);
+
+	            // Find latest interview for the team
+	            Interview interview = interviewRepository.findTopByTeamOrderByInterviewTimeDesc(team);
+	            if (interview != null) {
+	                dto.setScreeningDate(interview.getInterviewTime().toLocalDate().toString());
+	                dto.setStatus("Completed");
+	            } else {
+	                dto.setScreeningDate("N/A");
+	                dto.setStatus("Pending");
+	            }
+
+	            result.add(dto);
+	        }
+
+	        return result;
+	    }
+	 
+	 
+	 public List<ClientHistoryDto> getClientHistoryByTeamLeadId(String employeeId) {
+		    Optional<Employee> leadOpt = employeeRepository.findById(employeeId);
+		    if (leadOpt.isEmpty()) {
+		        return Collections.emptyList();
+		    }
+
+		    Employee lead = leadOpt.get();
+		    List<Rms_Interview> interviews = rms_Interview_Repository.findByTeamLead(lead); 
+
+		    List<ClientHistoryDto> result = new ArrayList<>();
+		    for (Rms_Interview interview : interviews) {
+		        ClientHistoryDto dto = new ClientHistoryDto();
+		        dto.setEmployeeNames(List.of(interview.getEmployeeName()));
+		        dto.setInterviewStatus(interview.getInterviewStatus());
+		        dto.setDate(interview.getInterviewDateTime());
+
+		        String companyName = (interview.getBdmClient() != null && interview.getBdmClient().getCompanyName() != null)
+		                ? interview.getBdmClient().getCompanyName()
+		                : "Unknown";
+		        dto.setCompanyName(companyName);
+
+		        result.add(dto);
+		    }
+
+		    return result;
+		}
+
+	 
+	 @Override
+		public List<Course> getAllCourseLists() {
+			List<Course> list = courseRepository.findAll();
+			return list;
+		}
+
+		public Course getSubCourseByCourseName(String courseName) {
+			return courseRepository.findById(courseName).orElse(null);
+		}
+		
+		 @Override
+		    public List<SubCourse> getAllSubCourses() {
+		        return subCourseRepository.findAll();
+		    }
+		 
+		 @Override
+		    public List<SubCourse> addSubCourses(String courseName, List<SubCourse> subCourses) {
+		        Course course = courseRepository.findById(courseName).orElse(null);
+		        if (course == null) throw new RuntimeException("Course not found: " + courseName);
+
+		        for (SubCourse sub : subCourses) {
+		            sub.setCourse(course); // Set relationship
+		        }
+
+		        return subCourseRepository.saveAll(subCourses);
+		    }
+
 }

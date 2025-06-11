@@ -6,11 +6,16 @@ import java.util.List;
 
 import org.springframework.web.multipart.MultipartFile;
 
+import com.example.main.dto.ClientHistoryDto;
+import com.example.main.dto.EmployeeDto;
+import com.example.main.dto.TeamScreeningDto;
+import com.example.main.entity.Bdm_Client;
 import com.example.main.entity.Course;
 import com.example.main.entity.Employee;
 import com.example.main.entity.Event;
 import com.example.main.entity.SupportRequest;
 import com.example.main.entity.Team;
+import com.example.main.entity.lms_clients;
 import com.example.main.exception.InvalidAdminId;
 import com.example.main.exception.InvalidIdException;
 import com.example.main.exception.InvalidPassword;
@@ -99,4 +104,18 @@ public interface AdminService {
 
 	Employee addAdmin(String roleName, Employee admin);
 
+	public void scheduleInterview(String teamName, String employeeId, String interviewTimeStr) throws Exception;
+	
+//	List<lms_clients> getAllClient();
+	
+	 List<ClientHistoryDto> getAllClientHistory();
+	 
+	 public Team updateTeams(String teamName, Team updatedTeam) throws Exception;
+	 
+	 
+	 List<TeamScreeningDto> getTeamScreeningDetails();
+	 
+	 EmployeeDto getEmployeeByName(String firstName, String lastName);
+	 
+	 List<EmployeeDto> getLatestEmployeePerformances(String employeeId);
 }

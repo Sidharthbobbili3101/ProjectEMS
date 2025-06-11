@@ -187,7 +187,8 @@ public class EmployeeController {
 			this.sessionNumber = sessionNumber;
 		}
 	}
-
+	
+	
 	@PreAuthorize("hasAnyRole('Developer', 'Tester')")
 	@GetMapping("/getTotalTask")
 	public ResponseEntity<List<Task>> getTotalTask() {
@@ -195,13 +196,14 @@ public class EmployeeController {
 		return ResponseEntity.ok(totalTask);
 
 	}
-
+	
 //	@PreAuthorize("hasAnyRole('Developer', 'Tester')")
 //	@GetMapping("/getTaskStatusCountByEmployeeId/{employeeId}")
 //	public ResponseEntity<Map<String, Long>> getTaskStatusCountByEmployeeId(@PathVariable String employeeId) {
 //		Map<String, Long> taskStatusCount = employeeService.getTaskStatusCountByEmployeeId(employeeId);
 //		return ResponseEntity.ok(taskStatusCount);
 //	}
+
 
 	@PreAuthorize("hasAnyRole('Developer', 'Tester')")
 	@GetMapping("/getSessionsByTeamName/{teamName}")
@@ -217,6 +219,7 @@ public class EmployeeController {
 		return ResponseEntity.ok(attendances);
 	}
 
+	
 	@PreAuthorize("hasAnyRole('Developer', 'Tester','TeamLead', 'BDM')")
 	@GetMapping("/getAttendancesById/{id}")
 	public ResponseEntity<Optional<Attendance>> getAttendancesById(@PathVariable Long id) {
@@ -243,7 +246,7 @@ public class EmployeeController {
 	public void updateAttendanceStatus() {
 		employeeService.updateAttendanceStatus();
 	}
-
+	
 	@PreAuthorize("hasAnyRole('Developer', 'Tester','TeamLead','BDM')")
 	@GetMapping("/getAttendanceByEmployeeId/{employeeId}")
 	public ResponseEntity<List<Attendance>> getAttendanceByEmployeeId(@PathVariable String employeeId) {

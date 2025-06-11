@@ -83,5 +83,7 @@ public interface BdmService {
 	List<Leave> getLeavesByEmployeeId(String employeeId);
 
 	List<Map<String, Object>> getDeploymentDataByRole(String role);
+	
+	public void assignCompanyToInterviews();
 
 }

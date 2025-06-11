@@ -6,7 +6,9 @@ import java.util.Set;
 
 import org.springframework.web.multipart.MultipartFile;
 
+import com.example.main.dto.ClientHistoryDto;
 import com.example.main.dto.SessionsDTO;
+import com.example.main.dto.TeamScreeningDto;
 import com.example.main.entity.Course;
 import com.example.main.entity.CreateSessionsRequest;
 import com.example.main.entity.Deployment;
@@ -142,5 +144,16 @@ public interface TeamLeadService {
 	EmployeeTaskStatus updateTaskStatusForEmployee(String employeeId, String taskId, String newStatus);
 
 	public RelieveReq createRelieve(RelieveReq relieveReq, String employeeId) throws Exception;
+	
+	 List<TeamScreeningDto> getTeamScreeningDetails(String employeeId);
+	 
+	 List<ClientHistoryDto> getClientHistoryByTeamLeadId(String employeeId);
 
+	 public List<Course> getAllCourseLists();
+	 
+	 public Course getSubCourseByCourseName(String courseName);
+	 
+	 List<SubCourse> getAllSubCourses();
+	 
+	 List<SubCourse> addSubCourses(String courseName, List<SubCourse> subCourses);
 }

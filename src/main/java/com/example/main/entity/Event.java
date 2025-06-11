@@ -2,6 +2,7 @@ package com.example.main.entity;
 
 import java.time.LocalDateTime;
 
+import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
@@ -23,4 +24,9 @@ public class Event {
 	String subject;
 	String description;
 	LocalDateTime dateTime;
+	
+	private String status;
+	
+	 @Column(name = "is_status_manual")
+	    private Boolean isStatusManual = false;
 }

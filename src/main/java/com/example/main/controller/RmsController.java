@@ -238,9 +238,10 @@ public class RmsController {
 //    public ResponseEntity<Applicant> updateReconfirmationStatus(
 //            @PathVariable Long id) throws Exception {
 //				return null;
-////        Applicant updatedApplicant = rmsService.updateStatus(id);
-////        return ResponseEntity.ok(updatedApplicant);
+//        Applicant updatedApplicant = rmsService.updateStatus(id);
+//        return ResponseEntity.ok(updatedApplicant);
 //    }
+	
 	@PreAuthorize("hasRole('RMS Admin')")
 	@PutMapping("/updateReconfirmationStatus/{id}/{status}/{uncheckedList}")
 	public ResponseEntity<Applicant> updateReconfirmationStatus(@PathVariable Long id, @PathVariable String status,

@@ -9,6 +9,8 @@ import org.springframework.security.core.GrantedAuthority;
 import org.springframework.security.core.userdetails.UserDetails;
 
 import com.fasterxml.jackson.annotation.JsonBackReference;
+import com.fasterxml.jackson.annotation.JsonIgnore;
+import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import com.fasterxml.jackson.annotation.JsonManagedReference;
 
 import jakarta.persistence.CascadeType;
@@ -83,30 +85,38 @@ public class Employee implements UserDetails {
 	private Set<Role> roles = new HashSet<>();
 
 	@OneToMany(mappedBy = "employee", cascade = CascadeType.ALL, fetch = FetchType.LAZY)
+	@JsonIgnore
 	private Set<AttendedSession> attendedSessions = new HashSet<>();
 
-	@ManyToOne(fetch = FetchType.LAZY)
-	@JsonBackReference(value = "team-employee") // Back reference for Team
-	private Team team;
+    @ManyToOne(fetch = FetchType.EAGER)
+    @JoinColumn(name = "team_team_name")
+    @JsonManagedReference(value = "team-employee")
+    @JsonIgnoreProperties({"employee", "sessions", "task", "course"})
+    private Team team;
 	
 //	@ManyToOne(fetch = FetchType.LAZY)
 //	private DeploymentStatus deploymentStatus;
 
 	@OneToMany(mappedBy = "employee", cascade = CascadeType.ALL, fetch = FetchType.LAZY)
+	@JsonIgnore
 	private List<Leave> leaves;
 
 	@OneToMany(mappedBy = "employee", cascade = CascadeType.ALL, fetch = FetchType.LAZY)
 	@JsonManagedReference(value = "employee-task") // Managed reference for Task
+	@JsonIgnore
 	private List<Task> tasks;
 
 	@OneToMany(mappedBy = "employee", fetch = FetchType.LAZY, cascade = CascadeType.ALL)
+	@JsonIgnore
 	private List<Attendance> attendances;
 
 	@ManyToMany(fetch = FetchType.LAZY, cascade = CascadeType.ALL)
 	@JoinTable(name = "Employee_Bdm_Clients", joinColumns = @JoinColumn(name = "employee_id"), inverseJoinColumns = @JoinColumn(name = "company_id"))
+	@JsonIgnore
 	private List<Bdm_Client> bdmClients;
 
 	@Override
+	@JsonIgnore
 	public Collection<? extends GrantedAuthority> getAuthorities() {
 		Set<Authority> authorities = new HashSet<>();
 		this.roles.forEach(userRole -> {

@@ -50,4 +50,9 @@ public class Rms_Interview {
 	@JoinColumn(name = "team_lead_id", nullable = false)
 	@JsonIgnore
 	private Employee teamLead;
+	
+	@ManyToOne(fetch = FetchType.LAZY)
+	@JoinColumn(name = "company_id") // Make sure this column exists in the DB
+	private Bdm_Client bdmClient;
+
 }

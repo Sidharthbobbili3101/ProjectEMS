@@ -24,8 +24,8 @@ public class Team {
     @Id
     private String teamName;
 
-    @OneToMany(cascade = CascadeType.ALL, fetch = FetchType.LAZY, mappedBy = "team")
-    @JsonManagedReference(value = "team-employee") // Managed reference for Employees
+    @OneToMany(mappedBy = "team", cascade = CascadeType.ALL, fetch = FetchType.LAZY)
+    @JsonManagedReference(value = "team-employee")
     private List<Employee> employee;
 
     @OneToMany(cascade = CascadeType.ALL, fetch = FetchType.LAZY, mappedBy = "team")
@@ -41,4 +41,5 @@ public class Team {
 
     private String teamLeadId;
     private String meetingLink;
+
 }

@@ -71,7 +71,8 @@ public class ApplicantController {
 //            return new ResponseEntity<>(null, HttpStatus.NOT_FOUND);
 //        }
 //    }
-    @GetMapping("getApplicant/{id}")
+    
+    @GetMapping("/getApplicant/{id}")
     public ResponseEntity<?> getApplicant(@PathVariable Long id) {
         try {
             Applicant applicant = applicantService.getApplicantById(id);

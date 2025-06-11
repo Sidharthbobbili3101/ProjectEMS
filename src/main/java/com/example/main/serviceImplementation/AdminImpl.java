@@ -6,7 +6,9 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
 import java.nio.file.StandardCopyOption;
+import java.time.LocalDate;
 import java.time.LocalDateTime;
+import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.Comparator;
@@ -22,18 +24,33 @@ import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
 
+import com.example.main.dto.ClientHistoryDto;
+import com.example.main.dto.EmployeeDto;
+import com.example.main.dto.EmployeePerformanceDto;
+import com.example.main.dto.TeamScreeningDto;
 import com.example.main.emailUtil.EmailUtil;
+import com.example.main.entity.Bdm_Client;
 import com.example.main.entity.Course;
+import com.example.main.entity.Deployment;
 import com.example.main.entity.Employee;
 import com.example.main.entity.Event;
+import com.example.main.entity.Interview;
+import com.example.main.entity.Rms_Interview;
 import com.example.main.entity.Role;
 import com.example.main.entity.SupportRequest;
 import com.example.main.entity.Team;
+import com.example.main.entity.lms_clients;
 import com.example.main.exception.InvalidAdminId;
 import com.example.main.exception.InvalidIdException;
+import com.example.main.exception.ResourceNotFound;
+import com.example.main.repository.Bdm_Client_Repository;
 import com.example.main.repository.CourseRepository;
+import com.example.main.repository.DeploymentRepository;
 import com.example.main.repository.EmployeeRepository;
 import com.example.main.repository.EventRepository;
+import com.example.main.repository.InterviewRepository;
+import com.example.main.repository.Lms_ClientRepository;
+import com.example.main.repository.Rms_Interview_Repository;
 import com.example.main.repository.RoleRepository;
 import com.example.main.repository.SupportRequestRepository;
 import com.example.main.repository.TeamRepository;
@@ -56,13 +73,31 @@ public class AdminImpl implements AdminService {
 
 	@Autowired
 	private EmailUtil emailUtil;
+	
 	@Autowired
 	private TeamRepository teamRepository;
+	
 	@Autowired
 	private SupportRequestRepository supportRequestRepository;
+	
 	@Autowired
 	private EventRepository eventRepository;
+	
+	@Autowired
+	private InterviewRepository interviewRepository;
+	
+	 @Autowired
+	 private Lms_ClientRepository clientRepository;
+	 
+	 @Autowired
+		private Rms_Interview_Repository rms_Interview_Repository;
+	 
+	 @Autowired
+		private Bdm_Client_Repository bdm_Client_Repository;
 
+	 @Autowired
+		private DeploymentRepository deploymentRepository;
+	 
 	@SuppressWarnings("unused")
 	private static final int MAX_IMAGE_SIZE = 1024 * 1024; // Example: 1 MB
 	String uploadDir = "C:\\Users\\HP\\OneDrive\\Desktop\\Lms_Picture";
@@ -235,9 +270,7 @@ public class AdminImpl implements AdminService {
 	@Override
 	public List<Employee> getAllEmployee() {
 
-		List<Employee> list = employeeRepository.findAll();
-
-		return list;
+		 return employeeRepository.findAllWithTeams();
 	}
 
 	@Override
@@ -619,25 +652,29 @@ public class AdminImpl implements AdminService {
 		}
 
 	}
-
+	
 	@Override
 	public Event updateEvent(int eventId, Event event) throws InvalidIdException {
-		Event event1 = eventRepository.findById(eventId)
-				.orElseThrow(() -> new InvalidIdException(" TockenId not found"));
+	    Event event1 = eventRepository.findById(eventId)
+	            .orElseThrow(() -> new InvalidIdException("EventId not found"));
 
-		if (event.getSubject() != null) {
-			event1.setSubject(event.getSubject());
-		}
-		if (event.getDateTime() != null) {
-			event1.setDateTime(event.getDateTime());
-
-		}
-		if (event.getDescription() != null) {
-			event1.setDescription(event.getDescription());
-		}
-		Event save = eventRepository.save(event1);
-		return save;
-
+	    if (event.getSubject() != null) {
+	        event1.setSubject(event.getSubject());
+	    }
+	    if (event.getDateTime() != null) {
+	        event1.setDateTime(event.getDateTime());
+	    }
+	    if (event.getDescription() != null) {
+	        event1.setDescription(event.getDescription());
+	    }
+	    if (event.getStatus() != null) {
+	        event1.setStatus(event.getStatus());
+	        event1.setIsStatusManual(true); 
+	    } else {
+	        event1.setIsStatusManual(false); // Explicitly set to false if status is null
+	    }
+	    
+	    return eventRepository.save(event1);
 	}
 
 	@Override
@@ -646,15 +683,196 @@ public class AdminImpl implements AdminService {
 		return event;
 	}
 
+	
 	@Override
 	public List<Event> getAllEvents() {
-		List<Event> events = eventRepository.findAll();
-		List<Event> list = events.stream().sorted((r1, r2) -> r2.getDateTime().compareTo(r1.getDateTime())) // Descending
-																											// order
-				.collect(Collectors.toList());
+	    List<Event> events = eventRepository.findAll();
+	    LocalDateTime now = LocalDateTime.now();
 
-		return list;
+	    for (Event e : events) {
+	        // Skip if status was manually set or event is CANCELLED
+	    	if (Boolean.TRUE.equals(e.getIsStatusManual()) || "CANCELLED".equalsIgnoreCase(e.getStatus())) {
+	            continue;
+	        }
 
+	        // Auto-set status only for non-manual events
+	        if (e.getDateTime().isBefore(now)) {
+	            e.setStatus("COMPLETED");
+	        } else if (e.getDateTime().isEqual(now)) {
+	            e.setStatus("INPROGRESS");
+	        } else if (e.getDateTime().isAfter(now)) {
+	            e.setStatus("YET_TO_BE");
+	        }
+	    }
+
+	    return events.stream()
+	        .sorted((r1, r2) -> r2.getDateTime().compareTo(r1.getDateTime()))
+	        .collect(Collectors.toList());
 	}
 
+
+	public void scheduleInterview(String teamName, String employeeId, String interviewTimeStr) throws Exception {
+	    Team team = teamRepository.findByTeamName(teamName)
+	            .orElseThrow(() -> new Exception("Team not found: " + teamName));
+
+	    Employee teamLead = employeeRepository.findById(employeeId)
+	            .orElseThrow(() -> new Exception("Team Lead not found with ID: " + employeeId));
+
+//	    Bdm_Client client = bdm_Client_Repository.findById(companyId)
+//	            .orElseThrow(() -> new Exception("Client not found with ID: " + companyId));
+
+	    LocalDateTime interviewTime = LocalDateTime.parse(interviewTimeStr);
+
+	    Interview interview = new Interview();
+	    interview.setTeam(team);
+	    interview.setTeamLead(teamLead);
+	    interview.setInterviewTime(interviewTime);
+	    
+	   
+	    Rms_Interview rmsInterview = new Rms_Interview();
+	    rmsInterview.setInterviewDateTime(interviewTime);
+	    rmsInterview.setTeamLead(teamLead);
+
+
+	    rms_Interview_Repository.save(rmsInterview);
+	}
+
+
+//	@Override
+//	public List<lms_clients> getAllClient() {
+//		// TODO Auto-generated method stub
+//		 return clientRepository.findAll();
+//	}
+
+		@Override
+		public Team updateTeams(String teamName, Team updatedTeam) throws Exception {
+			Team existingTeam = teamRepository.findById(teamName)
+					.orElseThrow(() -> new ResourceNotFound("Team with name " + teamName + " not found"));
+			existingTeam.setMeetingLink(updatedTeam.getMeetingLink());
+			if (updatedTeam.getCourse() != null && !updatedTeam.getCourse().isEmpty()) {
+				Course newCourse = updatedTeam.getCourse().iterator().next();
+				Course foundCourse = courseRepository.findById(newCourse.getCourseName()).orElseThrow(
+						() -> new ResourceNotFound("Course with name " + newCourse.getCourseName() + " not found"));
+				List<Course> updatedCourses = new ArrayList<>();
+				updatedCourses.add(foundCourse);
+
+				existingTeam.setCourse(updatedCourses);
+			}
+			if (updatedTeam.getEmployee() != null) {
+				List<Employee> updatedEmployees = new ArrayList<>();
+				for (Employee emp : updatedTeam.getEmployee()) {
+					Employee employee = employeeRepository.findById(emp.getEmployeeId()).orElseThrow(
+							() -> new ResourceNotFound("Employee with ID " + emp.getEmployeeId() + " not found"));
+					updatedEmployees.add(employee);
+					employee.setTeam(existingTeam);
+				}
+				existingTeam.setEmployee(updatedEmployees);
+			}
+
+			return teamRepository.save(existingTeam);
+		}
+
+		@Override
+		public List<TeamScreeningDto> getTeamScreeningDetails() {
+		    List<Team> teams = teamRepository.findAll();
+		    List<TeamScreeningDto> result = new ArrayList<>();
+
+		    for (Team team : teams) {
+		        TeamScreeningDto dto = new TeamScreeningDto();
+		        dto.setTeamName(team.getTeamName());
+
+		        // Fetch all interviews and get count
+		        List<Interview> interviews = interviewRepository.findByTeam(team);
+		        dto.setScreeningCount(interviews.size());
+
+		        if (!interviews.isEmpty()) {
+		            Interview latest = interviews.get(interviews.size() - 1);
+		            dto.setScreeningDate(latest.getInterviewTime().toLocalDate().toString());
+		            dto.setTeamLeadName(latest.getTeamLead().getFirstName() + " " + latest.getTeamLead().getLastName());
+		            dto.setStatus("Completed");
+		        } else {
+		            dto.setScreeningDate("N/A");
+		            dto.setTeamLeadName("N/A");
+		            dto.setStatus("Pending");
+		        }
+
+		        // Get latest deployment status for each employee as performance
+		        List<EmployeePerformanceDto> employeePerformance = team.getEmployee().stream()
+		            .map(emp -> {
+		                Deployment latestDeployment = deploymentRepository.findTopByEmployeeOrderByDeploymentIdDesc(emp);
+		                String performance = (latestDeployment != null) ? latestDeployment.getDeploymentStatus() : "Not Reviewed";
+		                return new EmployeePerformanceDto(emp.getFirstName() + " " + emp.getLastName(), performance);
+		            })
+		            .collect(Collectors.toList());
+
+		        dto.setEmployees(employeePerformance);
+		        result.add(dto);
+		    }
+
+		    return result;
+		}
+
+		
+		@Override
+		public List<ClientHistoryDto> getAllClientHistory() {
+		   
+		    List<Rms_Interview> interviews = rms_Interview_Repository.findAll();
+		    List<ClientHistoryDto> historyList = new ArrayList<>();
+		    DateTimeFormatter dtf = DateTimeFormatter.ofPattern("dd-MM-yyyy HH:mm");
+
+		    for (Rms_Interview interview : interviews) {
+		        String employeeName = interview.getEmployeeName();
+		  
+		        String companyName = "Unknown";
+
+		        if (interview.getBdmClient() != null && interview.getBdmClient().getCompanyName() != null) {
+		            companyName = interview.getBdmClient().getCompanyName();
+		            System.out.println(" Company from bdmClient: " + companyName);
+		        } else {
+		            System.out.println(" No company assigned to this interview.");
+		        }
+
+		        // Build DTO
+		        ClientHistoryDto dto = new ClientHistoryDto();
+		        dto.setEmployeeNames(List.of(employeeName));
+		        dto.setInterviewStatus(interview.getInterviewStatus());
+		        dto.setDate(interview.getInterviewDateTime());
+		        dto.setCompanyName(companyName);
+
+		        if (interview.getInterviewDateTime() != null) {
+		            System.out.println(" Interview Date: " + interview.getInterviewDateTime().format(dtf));
+		        } else {
+		            System.out.println("Interview Date is null");
+		        }
+
+		        historyList.add(dto);
+		    }
+		    return historyList;
+		}
+		
+	    @Override
+	    public EmployeeDto getEmployeeByName(String firstName, String lastName) {
+	        Employee employee = employeeRepository.findByFirstNameAndLastName(firstName, lastName);
+	        if (employee == null) {
+	            return null;
+	        }
+	        
+	        EmployeeDto dto = new EmployeeDto();
+	        dto.setEmployeeId(employee.getEmployeeId());
+	        dto.setFirstName(employee.getFirstName());
+	        dto.setLastName(employee.getLastName());
+	        dto.setEmployeeEmail(employee.getEmployeeEmail());
+	        dto.setPhoneNumber(employee.getPhoneNumber());
+	        dto.setJobRole(employee.getJobRole());
+	        dto.setExperience(employee.getExperience());
+	        dto.setStatus(employee.getStatus());
+	        dto.setTeamName(employee.getTeam() != null ? employee.getTeam().getTeamName() : "No Team");	        
+	        return dto;
+	    }
+
+
+	    @Override
+	    public List<EmployeeDto> getLatestEmployeePerformances(String employeeId) {
+	        return employeeRepository.findLatestPerformanceByEmployeeId(employeeId);
+	    }
 }

@@ -374,4 +374,11 @@ public class BdmController {
         return bdmService.getDeploymentDataByRole(role);
 
     }
+
+	@PreAuthorize("hasAnyRole('BDM')")
+	@PostMapping("/assignCompanyToInterviews")
+    public ResponseEntity<String> assignCompanyToInterviews() {
+		bdmService.assignCompanyToInterviews();
+        return ResponseEntity.ok("✅ Company IDs assigned to interviews based on reference.");
+    }
 }
